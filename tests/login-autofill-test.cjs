@@ -373,6 +373,9 @@ async function runSuite(browserType,launchOptions){
     const latePage=await browser.newPage({viewport:{width:1280,height:800}})
     latePage.on('pageerror',e=>errors.push(e.message))
     probeEarly=false
+    await page.goto(school+'/')
+    assert.equal(await page.locator('#mm').getAttribute('autocomplete'),'current-password')
+    assert.equal(await page.locator('[data-ny-pending],#njupt-miuix').count(),0)
     await latePage.route('**/*',route=>{
       const url=new URL(route.request().url())
       if(url.pathname.endsWith('/login.js'))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:tailLoginScript})
