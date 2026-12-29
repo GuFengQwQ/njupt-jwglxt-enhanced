@@ -3,6 +3,8 @@ import {scan} from './menu.js'
 import emblem from './njupt.svg'
 import { h,ref,shallowRef,nextTick } from 'vue'
 import { MiuixSearchBar as Search,MiuixButton as Button } from 'miuix-vue'
+import {settingsButton} from './settings.js'
+import {track} from './segments.js'
 
 const catalogKey='njupt:menu:8'
 const requestKey='njupt:destination:7'
@@ -98,8 +100,8 @@ export function useWorkspace(reset){
   function render(visible){
     const tab=active()
     return h('div',{class:'work-surface',style:{display:visible?'flex':'none'}},[
-      h('div',{class:'work-tabs'},tabs.value.map(t=>h('div',{key:t.key,class:['work-tab',{active:t.key===current.value}]},[
-        h('button',{type:'button',onClick:()=>select(t)},t.title),
+      track('work-tabs','已打开的页面',tabs.value.map(t=>h('div',{key:t.key,class:['work-tab',{active:t.key===current.value}]},[
+        h('button',{type:'button','aria-pressed':t.key===current.value,onClick:()=>select(t)},t.title),
         h('button',{type:'button','aria-label':'关闭'+t.title,onClick:()=>remove(t)},'×')
       ]))),
       tab?.status.value==='problem'?h('div',{class:'work-status'},[
@@ -188,6 +190,7 @@ export function independentNav(icon){
     return h('div',{class:'direct'},[
       h('div',{class:'global-search',onFocusin:fetchMenu,onKeydown:e=>{if(e.key==='Escape')term.value=''}},[
         h(Search,{label:'搜索全部教务功能',cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{term.value=v;fetchMenu()},onSearch:()=>{if(found.length===1)go(found[0])}}),
+        settingsButton(),
         h('button',{class:'mobile-nav',onClick:()=>{mobileOpen.value=!mobileOpen.value;fetchMenu()}},'菜单'),
         q?h('div',{class:'direct-found'},found.length?found.map(link):'未找到匹配的功能'):null
       ]),

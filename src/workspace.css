@@ -1,8 +1,6 @@
 .work-surface{flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .work-frame{flex:1;width:100%;min-height:0;border:0;background:var(--ny-bg)}
-.work-tabs{display:flex;gap:9px;overflow:auto;padding:0 28px 12px;flex:none}
-.work-tab{display:flex;gap:6px;border-radius:15px;background:var(--m-color-surface-container);padding:6px 11px;white-space:nowrap}
-.work-tab.active{color:var(--ny-blue);background:var(--ny-tint)}
+.work-tab{display:flex;gap:6px;border-radius:15px;padding:6px 11px;white-space:nowrap}
 .work-tab button:last-child{font-size:20px;width:24px;border-radius:9px}
 .opened{margin-top:20px}
 .opened>small{padding:6px 15px}
@@ -55,8 +53,22 @@
 .desktop .page-heading .m-search-bar__label{white-space:nowrap}
 }
 @media(max-width:560px){.desktop:not(.app) .page-heading>.m-search-bar{order:5;flex-basis:100%}.app .page-heading .direct{flex-basis:100%}}
-@media(min-width:741px){.desktop:not(.app) .page-heading>.m-search-bar,.app .page-heading .direct{flex:0 1 clamp(270px,34vw,700px);margin-left:0}.desktop .page-heading h1{flex:none}.app .page-heading h1{max-width:45%;white-space:normal}}
+@media(min-width:741px){.desktop:not(.app) .page-heading>.m-search-bar,.app .page-heading .direct{flex:0 1 clamp(270px,34vw,700px);margin-left:0}.desktop .page-heading h1{flex:0 1 auto;white-space:normal;overflow-wrap:anywhere}.app .page-heading h1{max-width:45%;white-space:normal}}
 .desktop .page-heading .global-search{margin-inline:0;width:100%;max-width:none}
 .desktop .page-heading .direct{margin-right:0}
 .desktop .page-heading .m-search-bar__row{padding-inline:0}
 .desktop .page-heading .m-search-bar__field{width:100%}
+.desktop .global-search>.m-search-bar{min-width:0;flex:1}
+.desktop:not(.app) .page-heading{background:linear-gradient(100deg,var(--ny-bg) 34%,color-mix(in srgb,var(--ny-tint) 48%,var(--ny-bg)) 100%)}
+.desktop:not(.app) .page-heading h1{font-weight:680}
+.desktop .page-heading .m-search-bar__input-wrap{min-width:0}
+.desktop .shared-rail{border-right:1px solid var(--ny-line)}
+@media(max-width:740px){
+  .desktop:not(.app) .shared-rail{background:var(--ny-bg);border:0}
+  .desktop:not(.app) .page-heading{background:var(--ny-bg)}
+  .desktop .global-search{gap:5px}
+}
+@media(max-width:600px){
+  .desktop:not(.app) .page-heading h1{flex:1}
+  .desktop .page-heading>.m-search-bar,.desktop.app .page-heading .direct{order:5;flex-basis:100%}
+}

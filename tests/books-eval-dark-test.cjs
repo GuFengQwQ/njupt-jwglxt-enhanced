@@ -320,6 +320,22 @@ async function runForBrowser(label,browserType,launchOptions){
     assert.equal(scrolled.hScroll,scrolled.bScroll,label)
     assert(scrolled.dx0<=1&&scrolled.dx1<=1&&scrolled.dx5<=1,`${label}: scrolled alignment ${JSON.stringify(scrolled)}`)
 
+    // Refitting text should preserve only columns the user explicitly resized.
+    const setSize=async name=>{
+      await page.locator('.ny-settings-button').click()
+      await page.locator('.pref-size').getByRole('button',{name,exact:true}).click()
+      await page.keyboard.press('Escape')
+      await page.locator('.ny-settings').waitFor({state:'detached'})
+    }
+    await setSize('小')
+    const time=page.locator('#tabGrid_14 .ui-jqgrid-sortable')
+    const small=await time.evaluate(n=>n.clientWidth)
+    await handle.click()
+    await setSize('特大')
+    assert(await time.evaluate((n,old)=>n.clientWidth>old&&n.scrollWidth<=n.clientWidth+1,small),'automatic column should fit enlarged text')
+    assert(Math.abs(await page.locator('#tabGrid_1').evaluate(n=>n.offsetWidth)-narrowedW)<=1,'manually sized column should keep its width')
+    await setSize('标准')
+
     // 3. Also verify jqGrid frozenColumns (.frozen-div / .frozen-bdiv) variant + drag-resize
     await page.setViewportSize({width:2000,height:960})
     currentBody=booksHTML(true)

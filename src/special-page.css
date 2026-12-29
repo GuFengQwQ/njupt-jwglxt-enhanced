@@ -1,8 +1,3 @@
-html[data-ny-exam-page="on"],html[data-ny-study-page="on"]{color-scheme:light}
-@media screen and (prefers-color-scheme: dark){
-  html[data-ny-exam-page="on"],html[data-ny-study-page="on"]{color-scheme:dark}
-}
-
 html[data-ny-exam-page="on"] body,html[data-ny-study-page="on"] body{
   background:var(--ny-bg)!important;color:var(--ny-text)!important;margin:0!important;min-width:0!important;
   font:14px/1.55 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif!important;padding:0!important;

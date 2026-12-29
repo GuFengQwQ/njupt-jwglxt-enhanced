@@ -126,13 +126,34 @@ async function fits(page){
     await p.locator('#search_go').click()
     await e.locator('.exam-empty').waitFor()
     await p.close()
-    const m=await fixture(examPath,examHtml,true,390)
+    const more=Array.from({length:6},(_,i)=>['课程'+i,`2027-0${i+3}-01(08:00-10:00)`])
+    const m=await fixture(examPath,examHtml.replace('const exams=[',`const exams=[...${JSON.stringify(more)},`),true,390)
     const mh=m.locator('#ny-exam-view-host')
     await mh.locator('.exam-timeline').waitFor()
     await fits(m)
     for(const name of ['日历','列表','查看原表格']){
       await button(mh,name).click()
       await fits(m)
+      if(name==='日历'){
+        const next=button(mh,'下一个有考试的月份')
+        const visibleMonth=label=>m.waitForFunction(label=>{
+          const strip=document.querySelector('#ny-exam-view-host').shadowRoot.querySelector('.month-pills')
+          const current=strip.querySelector('[aria-pressed=true]')
+          return current.textContent===label&&current.offsetLeft>=strip.scrollLeft-1&&
+            current.offsetLeft+current.offsetWidth<=strip.scrollLeft+strip.clientWidth+1
+        },label)
+        await button(mh,'2027-01').focus()
+        for(let i=0;i<7;i++)await m.keyboard.press('Tab')
+        assert(await button(mh,'2027-08').evaluate(n=>n.matches(':focus')))
+        await m.keyboard.press('Home')
+        await visibleMonth('2027-01')
+        for(let i=0;i<7;i++)await next.click()
+        await visibleMonth('2027-08')
+        await button(mh,'外观设置').click()
+        await mh.locator('.pref-size button').last().click()
+        await m.keyboard.press('Escape')
+        await visibleMonth('2027-08')
+      }
     }
     await m.close()
     console.log('PASS exam calendar, Beijing time, search, timeline, selection, loading, native query, empty result and mobile')

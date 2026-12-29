@@ -52,7 +52,7 @@ export function usageNotice(root,read,save){
 const noticeCSS=
 '.desktop.ny-disclaimer{display:contents}'+
 '.usage-notice{box-sizing:border-box;width:min(465px,calc(100vw - 30px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;margin:auto;background:var(--ny-surface);color:var(--ny-text);padding:26px;border:0;border-radius:26px;box-shadow:0 24px 84px #14243833;font:15px/1.65 MiSans,"Microsoft YaHei",system-ui,sans-serif;text-align:left}'+
-'.usage-notice::backdrop{background:var(--ny-overlay);backdrop-filter:blur(4px)}'+
+'.usage-notice::backdrop{background:var(--ny-overlay);backdrop-filter:var(--ny-frost)}'+
 '.usage-symbol{display:grid;place-items:center;border-radius:16px;width:44px;height:44px;background:var(--ny-warning-bg);color:var(--ny-warning);font:700 25px/1 system-ui;margin:0 auto 14px}'+
 '.usage-notice h2{color:inherit;text-align:center;font-size:21px;font-weight:650;margin:0 0 14px}'+
 '.usage-notice p{color:var(--ny-body);line-height:1.65;margin:10px 0;font-size:14px}'+

@@ -1,4 +1,5 @@
 import css from './grid-fit.css'
+import {appearance} from './appearance.js'
 const grids='.ui-jqgrid'
 const names={first:'首页',prev:'上一页',next:'下一页',last:'末页'}
 const clean=el=>(el?.textContent||'').replace(/\s+/g,' ').trim()
@@ -8,8 +9,12 @@ const set=(el,key,value)=>{
 const pixels=n=>Math.max(0,Math.round(n))+'px'
 const canvas=document.createElement('canvas').getContext('2d')
 const manualWidths=new WeakMap()
-function width(text,bold=false){
-  canvas.font=(bold?'600 ':'400 ')+'14px "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif'
+function font(el){
+  const {fontWeight,fontSize,fontFamily}=getComputedStyle(el)
+  return `${fontWeight} ${fontSize} ${fontFamily}`
+}
+function width(text,typeface){
+  canvas.font=typeface
   return Math.ceil(canvas.measureText(text).width)
 }
 function stylePager(pager){
@@ -79,21 +84,24 @@ function fit(grid){
       return {size:fixed,minSize:fixed,flex:0}
     }
     const checkbox=th.querySelector('input[type=checkbox]')||first?.cells[i]?.querySelector('input[type=checkbox]')||source[0]?.cells[i]?.querySelector('input[type=checkbox]')
-    const label=clean(th.querySelector('.ui-jqgrid-sortable')||th)
-    const headerMin=checkbox?44:Math.max(52,width(label,true)+24)
+    const title=th.querySelector('.ui-jqgrid-sortable')||th
+    const label=clean(title)
+    const headerMin=checkbox?44:Math.max(52,width(label,font(title))+24)
     let size=headerMin
     let hasAction=false
     const flex=checkbox?0:/名称|地点|时间|教室|项目|课程/.test(label)?1.65:1
     if(!checkbox){
-      for(const row of source.slice(0,120)){
-        const cell=row.cells[i]
+      let typeface
+      for(let r=0;r<source.length&&r<120;r++){
+        const cell=source[r].cells[i]
         if(cell.colSpan!==1)continue
         const action=!!(cell.querySelector('button,.btn,input[type=button],select,textarea')||
           (cell.dataset.nyColumn==='action'||/操作/.test(label))&&cell.querySelector('a'))
         if(action)hasAction=true
         const iconExtra=cell.querySelector('.glyphicon,.fa,i[class*=icon],svg,img')?20:0
         const extra=(action?46:cell.dataset.nyStatus?40:22)+iconExtra
-        size=Math.max(size,Math.min(360,width(clean(cell),cell.dataset.nyColumn==='title')+extra))
+        typeface??=font(cell)
+        size=Math.max(size,Math.min(360,width(clean(cell),typeface)+extra))
       }
       if(/学年/.test(label))size=Math.max(size,104)
     }
@@ -249,10 +257,11 @@ export function installGridFit(){
     e.stopImmediatePropagation()
     let manual=manualWidths.get(grid)
     if(!manual||manual.count!==cells.length){
-      manual={count:cells.length,cols:new Map()}
+      manual={count:cells.length,cols:new Map(),resized:new Set()}
       manualWidths.set(grid,manual)
     }
     for(let i=0;i<cells.length;i++){
+      // Freeze the other columns so the handle stays under the pointer.
       const cell=cells[i]
       if(getComputedStyle(cell).display==='none'||cell.hidden)continue
       if(!manual.cols.has(i))manual.cols.set(i,Math.max(40,Math.round(cell.getBoundingClientRect().width)))
@@ -265,8 +274,10 @@ export function installGridFit(){
     if(!activeDrag||e.pointerId!==activeDrag.pointerId)return
     const dx=e.clientX-activeDrag.startX
     if(Math.abs(dx)>1)activeDrag.moved=true
+    if(!activeDrag.moved)return
     const manual=manualWidths.get(activeDrag.grid)
     if(!manual)return
+    manual.resized.add(activeDrag.colIndex)
     manual.cols.set(activeDrag.colIndex,Math.max(40,Math.round(activeDrag.startWidth+dx)))
     schedule(activeDrag.grid)
   },true)
@@ -322,5 +333,18 @@ export function installGridFit(){
     if(!page.matches('[aria-disabled=true]'))page.click()
   })
   discover(document.body)
+  let {font:family,size}=appearance
+  window.addEventListener('ny-appearance',()=>{
+    if(appearance.font===family&&appearance.size===size)return
+    family=appearance.font
+    size=appearance.size
+    for(const grid of document.querySelectorAll(grids)){
+      const manual=manualWidths.get(grid)
+      if(manual){
+        for(const index of manual.cols.keys())if(!manual.resized.has(index))manual.cols.delete(index)
+      }
+      schedule(grid)
+    }
+  })
   document.fonts?.ready.then(()=>discover(document.body))
 }

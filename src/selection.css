@@ -36,7 +36,7 @@ html[data-ny-selection] body [data-ny-selected] :is(.right_title,.panel-heading,
 html[data-ny-selection] body [data-ny-selected] :is(.right_toggle,.right_open,.right_close,.right_show,.right_hide,.slide_toggle){display:none!important}
 html[data-ny-selection] body .ny-sheet-bar{
  position:fixed;top:var(--ny-cart-top);right:18px;width:var(--ny-cart-width);height:58px;z-index:1013;
- display:flex;align-items:stretch;border-radius:22px 22px 0 0;background:var(--ny-surface)
+ display:flex;align-items:stretch;border-radius:22px 22px 0 0;background:var(--ny-floating);backdrop-filter:var(--ny-frost);box-shadow:var(--ny-lift)
 }
 html[data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{
  background:transparent!important;font-size:18px!important;font-weight:650!important;letter-spacing:.1px;

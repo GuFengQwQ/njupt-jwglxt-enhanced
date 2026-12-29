@@ -19,9 +19,6 @@
 .sum-foot em{font-style:normal;color:var(--ny-blue);font-weight:600}
 .num-ok{color:var(--ny-success)}.num-blue{color:var(--ny-blue)}.num-warn{color:var(--ny-warning)}
 .study-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-:is(.study-tabs-row,.study-filter-bar) .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ny-control)}
-:is(.study-tabs-row,.study-filter-bar) .seg button{border:0;border-radius:10px;padding:8px 16px;background:transparent;color:var(--ny-body);font:inherit;font-size:14px;font-weight:550;cursor:pointer}
-:is(.study-tabs-row,.study-filter-bar) .seg button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 2px 8px #10264c14}
 .tab-actions{display:flex;gap:8px}
 .study-panel{background:var(--ny-surface);border-radius:22px;padding:18px 22px;box-shadow:0 3px 16px #1b376006}
 .study-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:12px;border-bottom:1px solid var(--ny-line);font-size:12px;color:var(--ny-body)}
@@ -138,7 +135,6 @@ span.status-badge{cursor:default}
 .study-node-box.tone-ok>.node-row .xf-state{background:var(--ny-success-bg);color:var(--ny-success)}
 .study-node-box.tone-warn>.node-row :is(.progress-track i,.leaf-dot){background:var(--ny-warning)}
 .study-tree-nodes.is-nested{margin-right:10px;margin-bottom:10px}
-.study-filter-bar .seg{flex-wrap:wrap}
 .study-table td.mod-path{min-width:155px;overflow-wrap:anywhere}
 .study-chart{overflow:hidden}
 @media(max-width:720px){

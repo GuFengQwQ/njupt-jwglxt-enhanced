@@ -1,6 +1,7 @@
 import {guardRestore} from './prototype-guard.js'
 import {schoolSite,sitePath,unrelatedVPN} from './site.js'
 import {installLoginEarly,isLoginPath,styleLogin} from './login.js'
+import {installAppearance} from './appearance.js'
 
 import colors from './theme.css'
 import skin from './school.css'
@@ -10,6 +11,7 @@ import {scan,menuRoots} from './menu.js'
 const read=(k,d)=>{try{return typeof GM_getValue==='function'?GM_getValue(k,d):d}catch{return d}}
 const save=(k,v)=>{try{if(typeof GM_setValue==='function')GM_setValue(k,v)}catch{}}
 const topLevel=window.top===window
+let gesturesInstalled=false
 const isHome=()=>/\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) ||
   /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots)
 function specialPage(path){
@@ -48,6 +50,10 @@ function start(){
   if(!document.body)return
   if(schoolSite&&sitePath(location)==='/'&&document.querySelector('.sl_log_rt form'))return styleLogin()
   guardRestore()
+  if(!gesturesInstalled){
+    require('./gestures.js').installGestures()
+    gesturesInstalled=true
+  }
   const page=document.documentElement
   if(document.querySelector('#njupt-miuix,#ny-exam-view-host,#ny-study-view-host'))return
   const home=isHome()
@@ -159,8 +165,9 @@ function boot(){
   if(!topLevel&&['ny-week-source','ny-gpa-source','ny-menu-source'].includes(window.name))return
   const path=sitePath(location)
   const loginPage=schoolSite&&isLoginPath(path)
-  if(loginPage)installLoginEarly()
   if(!loginPage&&/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return
+  installAppearance()
+  if(loginPage)installLoginEarly()
   const mount=loginPage?styleLogin:start
   const waiting=document.readyState==='loading'||!document.body
   const release=waiting&&!loginPage?coverPage():null

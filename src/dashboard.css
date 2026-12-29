@@ -8,22 +8,23 @@
 .dashboard .item+.item::before{display:block;content:"";position:absolute;height:1px;inset:0 13px auto 62px;background:var(--ny-line)}
 .dashboard .block{margin-bottom:15px}
 .dashboard .link{padding-block:9px}
-.week-box{padding:22px}
+.week-box{padding:22px;background:linear-gradient(155deg,color-mix(in srgb,var(--ny-tint) 76%,var(--ny-surface)),transparent 60%) top/100% 208px no-repeat,var(--ny-surface)}
+.dashboard .week-title b{font-weight:650;letter-spacing:-.3px}
+.dashboard .quick button{min-height:72px;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 5%,transparent),var(--ny-card-shadow)}
+.dashboard .quick button svg{width:26px;height:26px}
+.dashboard .block h2{font-weight:600;color:var(--ny-body)}
 .today-label,.week-total,.week-day,.week-course,.what div{display:flex;align-items:center}
 .today-label{justify-content:space-between;gap:8px;flex-wrap:wrap}
-.today-label strong{font-size:21px}
+.today-label strong{font-size:23px;letter-spacing:-.45px}
 .today-label span,.week-day{color:var(--ny-sub);font-size:13px}
-.week-pick{margin:20px 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.week-pick button{flex-direction:column;gap:4px;font-size:12px;border-radius:16px;padding:8px 1px;color:var(--ny-sub)}
-.week-pick b{font-size:18px;font-weight:550;color:var(--ny-text)}
-.week-pick button.today{background:var(--ny-tint);color:var(--ny-blue)}
-.week-pick button[aria-pressed=true]{background:var(--ny-primary);color:white}
-.week-pick button[aria-pressed=true] b{color:white}
+.week-pick{margin:20px 0;grid-template-columns:repeat(7,minmax(0,1fr))}
+.week-pick button{flex-direction:column}
+.week-pick b{color:var(--ny-text)}
 .week-pick i{height:5px;width:5px;background:var(--ny-blue)}
-.week-pick button[aria-pressed=true] i{background:white}
 .week-pick .blank{opacity:0}
 .week-total,.week-day{gap:9px}
-.week-total{font-weight:600;border-top:1px solid var(--ny-line);padding-top:19px}
+.week-total{font-weight:600;border-top:1px solid var(--ny-line);padding-top:17px}
+.week-total small{font-variant-numeric:tabular-nums}
 .week-total button{margin-left:auto}
 .week-day{margin:18px 0 8px}
 .week-day small{color:var(--ny-blue)}
@@ -60,3 +61,10 @@
 .semester-editor [role=alert]{color:var(--ny-danger)}
 .start-note{padding-top:6px}
 @media(max-width:480px){.week-title{gap:6px!important}.weekly .week-title button{font-size:13px}.semester-editor input{margin:0}}
+@media(max-width:430px){
+  .dashboard .week-title{flex-wrap:wrap;row-gap:4px}
+  .dashboard .week-title b{font-size:17px}
+  .today-label strong{font-size:19px}
+  .today-label span{font-size:12px}
+  .dashboard .quick button{gap:6px;flex-direction:column;line-height:1.45}
+}

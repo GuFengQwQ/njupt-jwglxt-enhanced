@@ -2,7 +2,8 @@ import {createApp,h,ref,shallowRef,computed,onBeforeUnmount,watch} from 'vue'
 import {MiuixButton as Button,MiuixIconButton,IconArrowRight} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import businessCSS from './business.css'
-import panelCSS from './panel.css'
+import {css as panelCSS} from './panel.js'
+import {segments} from './segments.js'
 import studyCSS from './study-view.css'
 import {specialHeading} from './special-heading.js'
 
@@ -246,10 +247,11 @@ export function mountStudyView({host}){
       if(!chart){chart=win().echarts.init(el);chartSize.observe(el)}
       chart.setOption({
         animation:false,backgroundColor:'transparent',
+        textStyle:{fontFamily:color('font'),fontSize:12*Number(color('scale'))},
         tooltip:{trigger:'axis',renderMode:'richText',axisPointer:{type:'shadow'}},
         legend:{top:0,itemWidth:14,itemHeight:9,textStyle:{color:color('body')}},
         grid:{left:4,right:18,top:36,bottom:4,containLabel:true},
-        yAxis:{type:'category',inverse:true,data:groups.map(g=>g.label),axisTick:{show:false},axisLine:{show:false},axisLabel:{interval:0,color:color('sub'),fontSize:11}},
+        yAxis:{type:'category',inverse:true,data:groups.map(g=>g.label),axisTick:{show:false},axisLine:{show:false},axisLabel:{interval:0,color:color('sub'),fontSize:11*Number(color('scale'))}},
         xAxis:{type:'value',axisLabel:{color:color('sub')},splitLine:{lineStyle:{color:color('line')}}},
         series:[['要求学分','req','outline'],['获得学分','got','blue']].map(([name,key,tone])=>({
           name,type:'bar',barMaxWidth:16,itemStyle:{color:color(tone),borderRadius:[0,5,5,0]},data:groups.map(g=>g[key])
@@ -258,9 +260,8 @@ export function mountStudyView({host}){
     }catch{disposeChart();el.parentElement.hidden=true}
   }
   watch(modules,renderChart,{flush:'post'})
-  const themeQuery=matchMedia('screen and (prefers-color-scheme: dark)')
   const onThemeChange=()=>{if(tab.value==='table')renderChart()}
-  themeQuery.addEventListener('change',onThemeChange)
+  window.addEventListener('ny-appearance',onThemeChange)
 
   function toggleNode(id){
     const next=new Set(openNodes.value)
@@ -347,7 +348,7 @@ export function mountStudyView({host}){
     setup(){
       onBeforeUnmount(()=>{
         observer.disconnect()
-        themeQuery.removeEventListener('change',onThemeChange)
+        window.removeEventListener('ny-appearance',onThemeChange)
         clearTimeout(timer)
         disposeChart()
       })
@@ -374,10 +375,8 @@ export function mountStudyView({host}){
             h('div',{class:'sum-card'},[h('small','未修 / 未过'),h('b',{class:s.todo?'num-warn':'num-ok'},s.todo+' 门'),h('span','含可选课程')])
           ]),
           h('div',{class:'study-tabs-row'},[
-            h('div',{class:'seg'},[
-              h('button',{type:'button','aria-pressed':tab.value==='tree',onClick:()=>tab.value='tree'},'培养方案树'),
-              h('button',{type:'button','aria-pressed':tab.value==='table',onClick:()=>tab.value='table'},`课程明细${listCourses.value.length?` (${listCourses.value.length})`:''}`)
-            ]),
+            segments('seg','学业视图',[['tree','培养方案树'],['table',listCourses.value.length?`课程明细 (${listCourses.value.length})`:'课程明细']],
+              tab.value,value=>tab.value=value),
             tab.value==='tree'?h('div',{class:'tab-actions'},[
               h(Button,{onClick:()=>setAll(true)},()=>'全部展开'),
               h(Button,{onClick:()=>setAll(false)},()=>'全部收起')
@@ -394,12 +393,8 @@ export function mountStudyView({host}){
             win().echarts?.init&&modules.value.length?h('div',{class:'study-chart-card'},[h('h3','各培养模块学分对比'),h('div',{class:'study-chart',style:{height:Math.max(240,modules.value.length*56+56)+'px'},onVnodeMounted:renderChart,onVnodeBeforeUnmount:disposeChart})]):null,
             h('div',{class:'study-panel'},[
               h('div',{class:'study-filter-bar'},[
-                h('div',{class:'seg small-seg'},[
-                  h('button',{type:'button','aria-pressed':statusFilter.value==='all',onClick:()=>statusFilter.value='all'},'全部'),
-                  h('button',{type:'button','aria-pressed':statusFilter.value==='done',onClick:()=>statusFilter.value='done'},'已通过'),
-                  h('button',{type:'button','aria-pressed':statusFilter.value==='todo',onClick:()=>statusFilter.value='todo'},'未完成'),
-                  h('button',{type:'button','aria-pressed':statusFilter.value==='doing',onClick:()=>statusFilter.value='doing'},'在修')
-                ]),
+                segments('seg small-seg','修读状态',[['all','全部'],['done','已通过'],['todo','未完成'],['doing','在修']],
+                  statusFilter.value,value=>statusFilter.value=value),
                 selectFilter('type','课程性质',typeFilter),selectFilter('year','建议学年',yearFilter),selectFilter('term','建议学期',termFilter),
                 h('input',{type:'search','aria-label':'搜索课程、课程号或模块',placeholder:'搜索课程、课程号或模块',value:keyword.value,onInput:e=>keyword.value=e.target.value}),
                 h('span',{class:'count'},`${filtered.value.length} 门`)

@@ -111,9 +111,6 @@
     html[data-ny-login] .container_1170 {max-width:424px}
     .sl_log_top .logo_1 {font-size:23px}
   }
-  @media(prefers-color-scheme:dark){
-    .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(7);mix-blend-mode:screen}
-  }
   @media(max-height:580px){
     html[data-ny-login] body {padding-top:22px!important}
   }

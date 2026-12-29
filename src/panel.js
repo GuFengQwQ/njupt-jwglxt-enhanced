@@ -6,7 +6,11 @@ import workspaceCSS from './workspace.css'
 import {createApp,h,ref,shallowRef,nextTick} from 'vue'
 import {MiuixButton as Button,MiuixCard as Card,MiuixSearchBar as Search} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
-import css from './panel.css'
+import panelCSS from './panel.css'
+import glassCSS from './glass.css'
+import {settingsButton} from './settings.js'
+
+const css=panelCSS+'\n'+glassCSS
 
 const paths={
  all:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
@@ -154,7 +158,7 @@ export function mount({root,read,save,scan,notice}){
         h('header',{class:'page-heading'},[
           h('h1',[heading,inTab?null:h('small',shown.length+' 项')]),
           h(Search,{label:'搜索全部教务功能',onSearch:()=>{if(q&&shown.length===1)go(shown[0])},cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{term.value=v;tip.value='';scrollHome()}}),
-          btn('重新读取菜单','refresh',()=>refresh(true)),account()
+          btn('重新读取菜单','refresh',()=>refresh(true)),settingsButton(),account()
         ]),
         workspace.render(inTab),
         h('main',{tabindex:0,style:{display:inTab?'none':''}},[

@@ -2,7 +2,8 @@ import {createApp,h,ref,shallowRef,onBeforeUnmount} from 'vue'
 import {MiuixButton as Button} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import businessCSS from './business.css'
-import panelCSS from './panel.css'
+import {css as panelCSS} from './panel.js'
+import {segments} from './segments.js'
 import calendarCSS from './calendar.css'
 import examCSS from './exam-view.css'
 import {courseStyle} from './periods.js'
@@ -214,7 +215,7 @@ export function mountExamView({host}){
           h('strong',`${y} 年 ${monthNames[m-1]}`),
           h('button',{type:'button','aria-label':'下一个有考试的月份',disabled:allMonths.length<=1||!canNext,onClick:()=>{if(canNext)month.value=allMonths[monthIndex+1]}},'›')
         ]),
-        allMonths.length>1?h('div',{class:'month-pills'},allMonths.map(k=>h('button',{type:'button',key:k,'aria-pressed':k===ym,onClick:()=>{month.value=k}},k))):null,
+        allMonths.length>1?segments('month-pills','考试月份',allMonths.map(k=>[k,k]),ym,k=>{month.value=k}):null,
         h('span',{class:'month-count'},`本月 ${monthItems.length} 场`)
       ]),
       selectedItem?renderDetail(selectedItem):null,
@@ -311,11 +312,7 @@ export function mountExamView({host}){
           ]):h('div',{class:'exam-main-card'},[
             h('div',{class:'exam-controls'},[
               h('div',{class:'exam-controls-left'},[
-                h('div',{class:'seg'},[
-                  h('button',{type:'button','aria-pressed':currentView==='calendar',onClick:()=>setView('calendar')},'日历'),
-                  h('button',{type:'button','aria-pressed':currentView==='timeline',onClick:()=>setView('timeline')},'时间线'),
-                  h('button',{type:'button','aria-pressed':currentView==='table',onClick:()=>setView('table')},'列表')
-                ]),
+                segments('seg','考试视图',[['calendar','日历'],['timeline','时间线'],['table','列表']],currentView,setView),
                 h('input',{class:'exam-keyword',type:'search',placeholder:'筛选课程、考场或考试批次','aria-label':'筛选考试',value:query.value,onInput:e=>query.value=e.target.value})
               ])
             ]),

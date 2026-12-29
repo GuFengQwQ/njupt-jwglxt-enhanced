@@ -1,6 +1,14 @@
 import {build} from 'esbuild'
 import fs from 'node:fs'
 const read=p=>fs.readFileSync(p,'utf8')
+// Keep the source's pixel rhythm. Scale only typography and transitions,
+// never table geometry, icon dimensions, or the host site's own styles.
+function appearance(css){
+  return css.replace(/(\bfont(?:-family|-size)?|--m-text-[\w-]+-size):([^;{}]+)/g,(_,name,value)=>{
+    const scaled=value.replace(/\b\d+(?:\.\d+)?(?:px|vw)\b/g,'calc($& * var(--ny-scale,1))')
+    return name+':'+scaled.replace(/"?MiSans"?[^!\n]*/,'var(--ny-font,system-ui)')
+  }).replace(/\btransition:[^;}]+/g,rule=>rule.replace(/(?:\d*\.)?\d+m?s\b/g,'calc($& * var(--ny-motion,1))'))
+}
 fs.mkdirSync('dist',{recursive:true})
 const out='dist/njupt-miuix.user.js'
 const result=await build({
@@ -8,12 +16,19 @@ const result=await build({
   loader:{'.css':'text','.svg':'text'},minify:false,keepNames:true,charset:'utf8',write:false,metafile:true,
   define:{'process.env.NODE_ENV':'"production"',__VUE_OPTIONS_API__:'true',__VUE_PROD_DEVTOOLS__:'false',__VUE_PROD_HYDRATION_MISMATCH_DETAILS__:'false'},
   plugins:[{name:'shadow-theme',setup(build){
-    build.onLoad({filter:/miuix-vue\.css$/},({path})=>{
-      // Apply the library palette in every shadow root, including dialogs mounted later.
-      const contents=read(path).replaceAll(':root',':host')
-        .replace(/\.m-theme-dark(\{[^}]+\})/,'@media screen and (prefers-color-scheme: dark){:host$1}')
-      if(!contents.includes('dark){:host{'))throw Error('miuix-vue dark palette changed')
-      return {contents,loader:'text'}
+    build.onLoad({filter:/\.css$/},({path})=>{
+      let css=read(path)
+      if(path.endsWith('miuix-vue.css')){
+        // Inherit the chosen color-scheme in every shadow root, even if
+        // mounted later. Do not put Miuix's theme class on the school DOM.
+        const dark=css.match(/\.m-theme-dark\{([^}]+)\}/)
+        if(!dark)throw Error('miuix-vue dark palette changed')
+        const palette=new Map(dark[1].split(';').map(pair=>pair.split(':')))
+        css=css.replace(dark[0],'').replaceAll(':root',':host')
+          .replace(/(--m-color-[\w-]+):(#[\da-f]+)/gi,(rule,key,light)=>
+            palette.has(key)?`${key}:light-dark(${light},${palette.get(key)})`:rule)
+      }
+      return {contents:appearance(css),loader:'text'}
     })
     build.onLoad({filter:/miuix-vue\.js$/},({path})=>{
       // Isolate the library's html theme hook from the host application.

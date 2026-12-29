@@ -10,7 +10,7 @@ html[data-nymx=on] body :is([data-ny-notice=question],[data-ny-notice=info]){--n
 html[data-nymx=on] body .modal[data-ny-notice]{
  position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;
  padding:0!important;margin:0!important;box-sizing:border-box!important;overflow:auto!important;
- overscroll-behavior:contain;backdrop-filter:blur(3px)
+ overscroll-behavior:contain;backdrop-filter:var(--ny-frost)
 }
 html[data-nymx=on] body .modal[data-ny-notice] .modal-dialog,
 html[data-nymx=on] body [data-ny-notice][data-ny-notice-box]:not(.swal2-popup,.swal-modal,.jconfirm-box){
@@ -161,7 +161,7 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
 }
 @keyframes ny-spin{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:no-preference){
- html[data-nymx=on] :is(.ui-jqgrid .loading,.loading[id^="load_"],[data-ny-loading],.widget-backdrop-loading .msg:not(:empty),#loading_status,.bootbox:not([data-ny-notice]) .loading-spinner,
-   [data-ny-notice=loading] [data-ny-notice-box],[data-ny-notice=loading][data-ny-notice-box])::before{animation:ny-spin .8s linear infinite}
+ html[data-nymx=on]:not([data-ny-motion=off]) :is(.ui-jqgrid .loading,.loading[id^="load_"],[data-ny-loading],.widget-backdrop-loading .msg:not(:empty),#loading_status,.bootbox:not([data-ny-notice]) .loading-spinner,
+   [data-ny-notice=loading] [data-ny-notice-box],[data-ny-notice=loading][data-ny-notice-box])::before{animation:ny-spin calc(.8s * var(--ny-motion)) linear infinite}
 }
 }

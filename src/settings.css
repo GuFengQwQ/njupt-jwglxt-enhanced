@@ -1,0 +1,31 @@
+.ny-settings{width:min(510px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 48px);padding:0;margin:auto;
+  border:0;border-radius:30px;background:var(--ny-bg);color:var(--ny-text);font:15px/1.5 MiSans,system-ui,sans-serif;
+  box-shadow:0 24px 80px #09193942;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ny-settings::backdrop{background:var(--ny-overlay);backdrop-filter:var(--ny-frost)}
+.ny-settings .pref-head{display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:2;padding:18px 22px 12px;
+  background:var(--ny-floating);backdrop-filter:var(--ny-frost)}
+.ny-settings .pref-head h2{margin:0 auto 0 0;font-size:23px;letter-spacing:-.4px;font-weight:650;color:inherit}
+.ny-settings .pref-head button{font-size:14px;min-height:40px;color:var(--ny-blue);border-radius:20px;padding-inline:8px}
+.ny-settings .pref-head button:first-child{width:40px;color:var(--ny-text);background:var(--ny-surface);box-shadow:var(--ny-lift)}
+.pref-body{display:grid;gap:18px;padding:12px 20px 24px}
+.ny-settings h3{margin:0 0 7px 14px;font-weight:500;color:var(--ny-sub);font-size:13px}
+.pref-card{padding-inline:18px;border-radius:23px;background:var(--ny-surface);box-shadow:var(--ny-card-shadow)}
+.pref{padding-block:15px;display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.pref+.pref{border-top:1px solid var(--ny-line)}
+.pref-label{font-weight:550;font-size:16px;margin-left:3px}
+.pref .ny-track{display:flex;width:100%}
+.pref .ny-track button{flex:1 1 0;gap:6px;padding:7px 2px;min-height:38px;font-size:14px}
+.pref .pref-font button:nth-child(2){font-family:system-ui,sans-serif}
+.pref .pref-font button:nth-child(3){font-family:"Songti SC",SimSun,"Noto Serif CJK SC",serif}
+.pref .pref-font button:nth-child(4){font-family:"Maple Mono NF CN",Consolas,monospace}
+.pref .pref-size button:first-child{font-size:12px}
+.pref .pref-size button:nth-child(3){font-size:16px}
+.pref .pref-size button:last-child{font-size:18px}
+@media(max-width:540px){
+  .ny-settings{width:100%;height:100dvh;max-height:none;border-radius:0}
+  .ny-settings .pref-head{padding:calc(14px + env(safe-area-inset-top)) 14px 12px;gap:8px}
+  .pref-body{padding:12px 12px calc(18px + env(safe-area-inset-bottom))}
+  .pref-card{padding-inline:13px}
+  .pref .pref-theme button{flex-direction:column;gap:3px}
+}
+@media(max-width:355px){.ny-settings .pref-head h2{font-size:19px}.ny-settings .pref-head button{padding-inline:3px}.pref .ny-track button{font-size:13px}}
