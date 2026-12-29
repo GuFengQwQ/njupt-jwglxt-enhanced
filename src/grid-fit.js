@@ -1,4 +1,6 @@
 import css from './grid-fit.css'
+import {current} from './preferences.js'
+import {blockClick} from './pan.js'
 const grids='.ui-jqgrid'
 const names={first:'首页',prev:'上一页',next:'下一页',last:'末页'}
 const clean=el=>(el?.textContent||'').replace(/\s+/g,' ').trim()
@@ -8,8 +10,10 @@ const set=(el,key,value)=>{
 const pixels=n=>Math.max(0,Math.round(n))+'px'
 const canvas=document.createElement('canvas').getContext('2d')
 const manualWidths=new WeakMap()
-function width(text,bold=false){
-  canvas.font=(bold?'600 ':'400 ')+'14px "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif'
+function width(text,el){
+  if(!text)return 0
+  const style=getComputedStyle(el)
+  canvas.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
   return Math.ceil(canvas.measureText(text).width)
 }
 function stylePager(pager){
@@ -62,50 +66,53 @@ function fit(grid){
   if(!heading||!body||!body.getClientRects().length||!grid.clientWidth)return
   if([...heading.cells].some(c=>c.colSpan>1))return
   const headers=[...heading.cells]
-  const source=[...body.rows].filter(r=>r.cells.length===headers.length&&!r.matches('.jqgfirstrow,.jqgroup,.footrow,.ui-subgrid'))
+  const source=[]
+  for(const row of body.rows){
+    if(row.cells.length===headers.length&&!row.matches('.jqgfirstrow,.jqgroup,.footrow,.ui-subgrid'))source.push(row)
+    if(source.length===120)break
+  }
   const first=body.querySelector('tr.jqgfirstrow')||source[0]
   const viewport=body.closest('.ui-jqgrid-bdiv:not(.frozen-bdiv)')||view
   const hview=head.closest('.ui-jqgrid-hdiv:not(.frozen-div)')
   const available=viewport.clientWidth||grid.clientWidth
   if(available<80)return
-  const saved=manualWidths.get(grid)
-  const manual=saved?.count===headers.length?saved.cols:null
+  const scale=Number(getComputedStyle(grid).getPropertyValue('--ny-scale'))||1
+  const maxCell=Math.round(360*scale),minCell=Math.round(124*scale)
   let total=0,weight=0,slack=0
   const geometry=headers.map((th,i)=>{
     if(getComputedStyle(th).display==='none'||th.hidden)return null
-    if(manual?.has(i)){
-      const fixed=manual.get(i)
+    const fixed=manualWidths.get(th)
+    if(fixed){
       total+=fixed
       return {size:fixed,minSize:fixed,flex:0}
     }
     const checkbox=th.querySelector('input[type=checkbox]')||first?.cells[i]?.querySelector('input[type=checkbox]')||source[0]?.cells[i]?.querySelector('input[type=checkbox]')
-    const label=clean(th.querySelector('.ui-jqgrid-sortable')||th)
-    const headerMin=checkbox?44:Math.max(52,width(label,true)+24)
+    const caption=th.querySelector('.ui-jqgrid-sortable')||th
+    const label=clean(caption)
+    const headerMin=checkbox?44:Math.max(52,width(label,caption)+24)
     let size=headerMin
     let hasAction=false
     const flex=checkbox?0:/名称|地点|时间|教室|项目|课程/.test(label)?1.65:1
     if(!checkbox){
-      for(const row of source.slice(0,120)){
+      for(const row of source){
         const cell=row.cells[i]
         if(cell.colSpan!==1)continue
-        const action=!!(cell.querySelector('button,.btn,input[type=button],select,textarea')||
-          (cell.dataset.nyColumn==='action'||/操作/.test(label))&&cell.querySelector('a'))
+        const action=cell.querySelector('button,.btn,input[type=button],select,textarea')||
+          (cell.dataset.nyColumn==='action'||/操作/.test(label))&&cell.querySelector('a')
         if(action)hasAction=true
         const iconExtra=cell.querySelector('.glyphicon,.fa,i[class*=icon],svg,img')?20:0
         const extra=(action?46:cell.dataset.nyStatus?40:22)+iconExtra
-        size=Math.max(size,Math.min(360,width(clean(cell),cell.dataset.nyColumn==='title')+extra))
+        size=Math.max(size,Math.min(maxCell,width(clean(cell),action||cell)+extra))
       }
       if(/学年/.test(label))size=Math.max(size,104)
     }
-    const minSize=checkbox||hasAction?size:Math.min(size,Math.max(headerMin,124))
+    const minSize=checkbox||hasAction?size:Math.min(size,Math.max(headerMin,minCell))
     total+=size;weight+=flex;slack+=size-minSize
     return {size,minSize,flex}
   })
   if(!total)return
   let widths
-  if(manual?.size){
-    widths=geometry.map(c=>c?c.size:0)
-  }else if(total<available){
+  if(total<available){
     const extra=available-total
     let distributed=0,consumed=0
     widths=geometry.map(c=>{
@@ -176,6 +183,7 @@ function fit(grid){
     if(frozenDiv)set(frozenDiv,'width',fTotal)
     if(frozenBdiv){
       set(frozenBdiv,'width',fTotal)
+      set(frozenBdiv,'--ny-frozen-height',pixels(viewport.clientHeight))
       if(hview?.offsetHeight)set(frozenBdiv,'top',pixels(hview.offsetHeight))
     }
     for(const fTable of [fHead,fBody].filter(Boolean)){
@@ -204,6 +212,7 @@ function fit(grid){
           if(h>0)set(frozenRows[r],'height',pixels(h))
         }
       }
+      frozenBdiv.scrollTop=viewport.scrollTop
     }
   }
 }
@@ -231,7 +240,7 @@ export function installGridFit(){
     e.stopImmediatePropagation()
   },true)
   document.addEventListener('pointerdown',e=>{
-    if(e.button!==0&&e.pointerType==='mouse')return
+    if(e.button!==0||!e.isPrimary)return
     const handle=e.target.closest?.('.ui-jqgrid-htable th .ui-jqgrid-resize')
     if(!handle||handle.closest('[data-ny-eval-grid]'))return
     const th=handle.closest('th')
@@ -239,50 +248,32 @@ export function installGridFit(){
     const view=grid?.querySelector('.ui-jqgrid-view')||grid
     const mainHead=view?.querySelector('.ui-jqgrid-hdiv:not(.frozen-div) .ui-jqgrid-htable')||view?.querySelector('.ui-jqgrid-htable')
     const mainRow=mainHead?.querySelector('.ui-jqgrid-labels')||mainHead?.rows[0]
-    const localRow=th?.parentElement
-    if(!th||!localRow||!mainRow||!grid)return
-    const colIndex=[...localRow.cells].indexOf(th)
-    const cells=[...mainRow.cells]
-    if(colIndex<0||colIndex>=cells.length)return
+    const cell=mainRow?.cells[th.cellIndex]
+    if(!cell)return
     e.preventDefault()
-    e.stopPropagation()
+    if(e.isTrusted)handle.setPointerCapture(e.pointerId)
     e.stopImmediatePropagation()
-    let manual=manualWidths.get(grid)
-    if(!manual||manual.count!==cells.length){
-      manual={count:cells.length,cols:new Map()}
-      manualWidths.set(grid,manual)
-    }
-    for(let i=0;i<cells.length;i++){
-      const cell=cells[i]
-      if(getComputedStyle(cell).display==='none'||cell.hidden)continue
-      if(!manual.cols.has(i))manual.cols.set(i,Math.max(40,Math.round(cell.getBoundingClientRect().width)))
-    }
-    const startWidth=manual.cols.get(colIndex)||Math.max(40,Math.round(th.getBoundingClientRect().width))
-    activeDrag={grid,colIndex,startX:e.clientX,startWidth,pointerId:e.pointerId,moved:false}
-    try{handle.setPointerCapture?.(e.pointerId)}catch{}
+    const startWidth=cell.getBoundingClientRect().width
+    activeDrag={grid,cell,startX:e.clientX,startWidth,pointerId:e.pointerId,moved:false}
   },true)
   window.addEventListener('pointermove',e=>{
     if(!activeDrag||e.pointerId!==activeDrag.pointerId)return
     const dx=e.clientX-activeDrag.startX
-    if(Math.abs(dx)>1)activeDrag.moved=true
-    const manual=manualWidths.get(activeDrag.grid)
-    if(!manual)return
-    manual.cols.set(activeDrag.colIndex,Math.max(40,Math.round(activeDrag.startWidth+dx)))
+    if(!activeDrag.moved&&Math.abs(dx)<=1)return
+    activeDrag.moved=true
+    manualWidths.set(activeDrag.cell,Math.max(40,Math.round(activeDrag.startWidth+dx)))
     schedule(activeDrag.grid)
   },true)
   const endDrag=e=>{
     if(!activeDrag||e.pointerId!==activeDrag.pointerId)return
     const {grid,moved}=activeDrag
     activeDrag=null
-    if(grid.isConnected)fit(grid)
-    if(moved){
-      const swallow=ev=>{ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation()}
-      window.addEventListener('click',swallow,{capture:true,once:true})
-      window.setTimeout(()=>window.removeEventListener('click',swallow,true),80)
-    }
+    if(moved&&grid.isConnected)fit(grid)
+    if(moved||e.type!=='pointerup')blockClick(e.pointerId)
   }
   window.addEventListener('pointerup',endDrag,true)
   window.addEventListener('pointercancel',endDrag,true)
+  window.addEventListener('lostpointercapture',endDrag,true)
   const resize=new ResizeObserver(entries=>{for(const e of entries)schedule(e.target)})
   function discover(root){
     if(root.nodeType!==1)return
@@ -296,6 +287,8 @@ export function installGridFit(){
           const h=grid.querySelector('.ui-jqgrid-hdiv:not(.frozen-div)'),footer=grid.querySelector('.ui-jqgrid-sdiv')
           if(h)h.scrollLeft=e.target.scrollLeft
           if(footer)footer.scrollLeft=e.target.scrollLeft
+          const frozen=grid.querySelector('.frozen-bdiv')
+          if(frozen)frozen.scrollTop=e.target.scrollTop
         },true)
       }
       schedule(grid)
@@ -322,5 +315,12 @@ export function installGridFit(){
     if(!page.matches('[aria-disabled=true]'))page.click()
   })
   discover(document.body)
-  document.fonts?.ready.then(()=>discover(document.body))
+  let {font,size}=current
+  window.addEventListener('ny-preferences',()=>{
+    if(font===current.font&&size===current.size)return
+    font=current.font
+    size=current.size
+    discover(document.body)
+  })
+  document.fonts?.addEventListener('loadingdone',()=>discover(document.body))
 }

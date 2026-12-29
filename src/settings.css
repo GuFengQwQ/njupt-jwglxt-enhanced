@@ -1,0 +1,49 @@
+.ny-settings{
+  --pad:22px;box-sizing:border-box;width:min(536px,calc(100vw - 36px));height:fit-content;max-width:100vw;max-height:90dvh;
+  margin:auto;padding:0;border:0;border-radius:30px;overflow:hidden;box-shadow:0 32px 96px #070f2733;
+  background:var(--ny-bg);color:var(--ny-text);font:15px/1.5 MiSans,system-ui,sans-serif;text-align:start;
+  overscroll-behavior:contain;container-type:inline-size
+}
+.ny-settings[open]{display:flex;flex-direction:column;animation:ny-appear .26s cubic-bezier(.17,.85,.2,1)}
+.ny-settings::backdrop{background:light-dark(#101c3647,#05091188);backdrop-filter:var(--ny-frost)}
+@keyframes ny-appear{from{opacity:0;transform:translateY(16px) scale(.985)}}
+.ny-settings-head,.ny-setting,.ny-setting-label,.ny-family{display:flex;align-items:center;gap:10px}
+.ny-settings-head{padding:20px var(--pad) 14px;flex:none}
+.ny-settings-head h2{color:inherit;letter-spacing:-.3px;font-size:21px;font-weight:650;line-height:1.35;margin:0 auto 0 0}
+.ny-settings .ny-round{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;color:var(--ny-text);background:var(--ny-track);flex:none}
+.ny-settings .ny-reset{font-size:14px;font-weight:500;color:var(--ny-blue);padding:7px;border-radius:12px}
+.ny-settings .ny-reset:disabled{color:var(--ny-sub);opacity:.65;cursor:default}
+.ny-settings-body{padding:6px var(--pad) calc(var(--pad) + env(safe-area-inset-bottom));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ny-settings h3{color:var(--ny-sub);font-size:13px;margin:20px 16px 7px;font-weight:550}
+.ny-settings p{font-size:13px;margin:10px 12px 0}
+.ny-modes,.ny-group{background:var(--ny-surface);border-radius:22px}
+.ny-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 15px 12px;gap:14px}
+.ny-modes button{flex-direction:column;gap:8px;font-size:14px;font-weight:500;border-radius:15px}
+.ny-modes button[aria-pressed=true]{color:var(--ny-blue);font-weight:650}
+.ny-sample{display:flex;position:relative;isolation:isolate;width:100%;height:77px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--ny-rim)}
+.ny-sample span{position:relative;width:50%;overflow:hidden;--paper:#ebeff7;--panel:white;--stroke:#a6b4c9;--pill:#146fe9;background:var(--paper)}
+.ny-sample.dark span,.ny-sample.system span+span{--paper:#242730;--panel:#383d48;--stroke:#828d9f;--pill:#95c2ff}
+.ny-sample span:before,.ny-sample span:after{content:'';position:absolute;top:16%;left:25%;width:150%;height:32%;border-radius:7px;background:linear-gradient(var(--pill),var(--pill)) 10% center / 28% 40% no-repeat,linear-gradient(var(--stroke),var(--stroke)) 80% center / 37% 18% no-repeat,var(--panel)}
+.ny-sample span:after{top:55%;background:linear-gradient(var(--stroke),var(--stroke)) 13% center / 54% 18% no-repeat,var(--panel)}
+.ny-sample span+span:before,.ny-sample span+span:after{left:-75%}
+.ny-sample b{position:absolute;bottom:5px;right:5px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;color:var(--ny-ink);background:var(--ny-accent)}
+.ny-modes [aria-pressed=true] .ny-sample{outline:2px solid var(--ny-accent);outline-offset:1px}
+.ny-setting{width:100%;justify-content:space-between;padding:13px 16px;position:relative;min-height:64px;border-radius:20px}
+.ny-setting+.ny-setting::after{content:'';height:1px;background:var(--ny-line);position:absolute;inset:0 17px auto 48px}
+.ny-setting-label{flex:none;font-weight:550}
+.ny-setting-label svg{color:var(--ny-blue)}
+.ny-family{color:var(--ny-sub);min-width:0;gap:5px}
+.ny-family span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ny-setting .ny-rail{width:58%;backdrop-filter:none;box-shadow:none}
+.ny-setting .ny-rail:not(.ny-pocket)>button{flex:1 0 0;padding-inline:4px}
+@container (max-width:450px){
+  .ny-setting:not(.ny-font-link){align-items:stretch;flex-direction:column;gap:12px;padding-block:15px}
+  .ny-setting .ny-rail{width:100%}
+  .ny-modes{gap:11px;padding-inline:13px}
+  .ny-sample{height:62px}
+}
+@media(max-width:560px){
+  .ny-settings{width:100vw;--pad:16px;max-height:94dvh;border-radius:28px 28px 0 0;margin:auto auto 0}
+  .ny-settings-head{padding-block:16px 10px}
+}
+@media(max-width:350px){.ny-settings{--pad:10px}.ny-setting{padding-inline:12px}.ny-modes button{font-size:13px}}

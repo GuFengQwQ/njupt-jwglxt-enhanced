@@ -1,3 +1,4 @@
+import {rail} from './rail.js'
 import {schoolSite} from './site.js'
 import {datePickers} from './shell.js'
 import {pdfAction} from './timetable-pdf.js'
@@ -13,6 +14,8 @@ import {createApp,ref,shallowRef,h} from 'vue'
 import {icon,action,Card,Search,theme,css} from './panel.js'
 import local from './business.css'
 import gradeStyles from './grade.css'
+import railCSS from './rail.css'
+import {speed} from './preferences.js'
 import {evaluationPage} from './evaluation.js'
 import {evaluationReview} from './evaluation-review.js'
 import {queryDialogs} from './query-dialogs.js'
@@ -90,14 +93,14 @@ function report(table){
 }
 function jump(node){
   const target=node.closest('tr,.form-group,.panel,.question')||node
-  target.scrollIntoView({block:'center',behavior:'smooth'})
+  target.scrollIntoView({block:'center',behavior:speed?'smooth':'instant'})
   target.querySelector('.ny-eval-scale')?.shadowRoot?.querySelector('[role=slider]')?.focus({preventScroll:true})
   target.classList.add('ny-jump')
   setTimeout(()=>target.classList.remove('ny-jump'),1600)
 }
 export function mountBusiness({root,topLevel}){
   const style=document.createElement('style')
-  style.textContent=theme+'\n'+css+'\n'+local+'\n'+calendarCSS+'\n'+workspaceCSS+'\n'+choicesCSS+'\n'+gradeStyles
+  style.textContent=theme+'\n'+css+'\n'+local+'\n'+calendarCSS+'\n'+workspaceCSS+'\n'+choicesCSS+'\n'+gradeStyles+'\n'+railCSS
   const target=document.createElement('div')
   target.className='desktop app'+(topLevel?'':' frame')
   root.append(style,target)
@@ -276,7 +279,8 @@ export function mountBusiness({root,topLevel}){
       else tools.push(gradeSummary(r.summary,scope,extra))
       if((!r.all||r.incomplete)&&historical.value)tools.push(h('small','全部学期平均学分绩点 '+historical.value.average))
     }
-    if(r?.cards&&!graded)tools.push(action(mode.value==='cards'?'表格视图':'卡片视图',()=>{mode.value=mode.value==='cards'?'table':'cards';update()}))
+    if(r?.cards&&!graded)tools.push(rail('ny-views','显示方式',[['table','表格视图'],['cards','卡片视图']].map(([key,label])=>
+      h('button',{type:'button','aria-pressed':mode.value===key,onClick:()=>{mode.value=key;update()}},label))))
     return h('div',{class:'content'},[
       h('div',{class:'top page-heading'},[
         null,

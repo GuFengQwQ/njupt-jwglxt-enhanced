@@ -62,6 +62,14 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   await p.waitForTimeout(250)
   assert.equal(await sw.getAttribute('aria-checked'),'false')
   assert.equal(await p.evaluate(()=>switchChanges),2)
+  const pos=await sw.boundingBox()
+  for(const on of [true,false]){
+    const y=pos.y+pos.height/2
+    await p.mouse.move(pos.x+(on?10:40),y);await p.mouse.down()
+    await p.mouse.move(pos.x+(on?40:10),y,{steps:5});await p.mouse.up()
+    assert.equal(await sw.getAttribute('aria-checked'),String(on))
+  }
+  assert.equal(await p.evaluate(()=>switchChanges),4)
   await width(390)
   await snap('switches-mobile')
   await close()

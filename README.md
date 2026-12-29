@@ -2,7 +2,7 @@
 
 南京邮电大学教务系统的非官方 Tampermonkey 脚本。首页显示本周课表和常用功能，支持按周次查看课程、导出单页 PDF、查询成绩、查看选课信息、筛选空闲教室和填写学生评价。
 
-**[安装用户脚本](https://raw.githubusercontent.com/WiIIiamWei/njupt-jwglxt-enhanced/main/dist/njupt-miuix.user.js)**　·　[下载发行版](https://github.com/WiIIiamWei/njupt-jwglxt-enhanced/releases/latest)　·　[使用说明](docs/guide.md)　·　[反馈问题](https://github.com/WiIIiamWei/njupt-jwglxt-enhanced/issues)
+**[安装本分支用户脚本](https://raw.githubusercontent.com/GuFengQwQ/njupt-jwglxt-enhanced/feat/flclash-appearance/dist/njupt-miuix.user.js)**　·　[使用说明](docs/guide.md)　·　[上游项目](https://github.com/WiIIiamWei/njupt-jwglxt-enhanced)
 
 ![工作台首页，左侧为功能入口，右侧为本周课表](docs/images/home.png)
 
@@ -11,9 +11,11 @@
 ## 安装与恢复
 
 1. 在浏览器中安装并启用 Tampermonkey。
-2. 点击上方的「安装用户脚本」。如果浏览器下载了文件，可在 Tampermonkey 管理面板中从文件导入 `njupt-miuix.user.js`。更新时只保留一个启用的副本。
+2. 点击上方的「安装本分支用户脚本」。如果浏览器下载了文件，可在 Tampermonkey 管理面板中从文件导入 `njupt-miuix.user.js`。更新时只保留一个启用的副本。
 3. 通过学校统一认证进入教务系统。校内直连时允许扩展访问 `jwglxt.njupt.edu.cn`，通过 WebVPN 使用时允许扩展访问 `vpn.njupt.edu.cn`。刷新已打开的教务页面即可生效。
 4. 如需恢复学校原版界面，在 Tampermonkey 中停用脚本并刷新页面。
+
+进入「外观设置」可切换日夜模式、系统字体、字号、液态玻璃和动画速度。用鼠标拖动页面或表格可滚动；日期、列表/卡片等分段控件支持点选、左右拖动和方向键。详见[使用说明](docs/guide.md)。
 
 > **选课后请到原版系统核对结果。** 脚本可能因学校页面改动、网络延迟或解析错误而显示不完整。请核实已选课程、教学班、志愿顺序和提交状态。最终记录以学校教务系统为准。
 
@@ -33,7 +35,7 @@
 
 脚本匹配教务系统的 HTTP 和 HTTPS 页面，以及学校 WebVPN 在 8443 端口提供的教务系统路径。其他 WebVPN 应用不在匹配范围内。登录沿用学校统一认证。脚本会在已登录的会话内按需查询校内数据，包括教学周、成绩和可选课程。自主选课会逐批读取当前条件下的课程，没有自动选课或退课功能。
 
-收藏、日期校正和提醒状态等设置保存在浏览器本地。脚本使用 `unsafeWindow` 与学校页面已有的表格、图表及部分查询控件交互。代码和界面依赖均已打包，运行时不依赖第三方 CDN。导出课表在浏览器内完成。
+收藏、日期校正、外观和提醒状态等设置保存在浏览器本地。脚本使用 `unsafeWindow` 与学校页面已有的表格、图表及部分查询控件交互。代码和界面依赖均已打包，运行时不依赖第三方 CDN。导出课表在浏览器内完成。
 
 提交问题时，请附上页面名称、操作步骤、浏览器和脚本版本。**请先遮挡姓名、学号、二维码、成绩、课表和认证信息**，不要提交 Cookie、完整请求记录或带登录参数的网址。
 

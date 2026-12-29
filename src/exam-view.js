@@ -1,4 +1,6 @@
+import {rail} from './rail.js'
 import {createApp,h,ref,shallowRef,onBeforeUnmount} from 'vue'
+import controls from './rail.css'
 import {MiuixButton as Button} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import businessCSS from './business.css'
@@ -88,7 +90,7 @@ function renderPager({pager,pageInfo,page,multiple}){
 export function mountExamView({host}){
   const shadow=host.attachShadow({mode:'open'})
   const style=document.createElement('style')
-  style.textContent=theme+'\n'+panelCSS+'\n'+businessCSS+'\n'+calendarCSS+'\n'+examCSS
+  style.textContent=theme+'\n'+panelCSS+'\n'+businessCSS+'\n'+calendarCSS+'\n'+examCSS+'\n'+controls
   const mount=document.createElement('div')
   mount.className='desktop app exam-page'
   shadow.append(style,mount)
@@ -214,7 +216,7 @@ export function mountExamView({host}){
           h('strong',`${y} 年 ${monthNames[m-1]}`),
           h('button',{type:'button','aria-label':'下一个有考试的月份',disabled:allMonths.length<=1||!canNext,onClick:()=>{if(canNext)month.value=allMonths[monthIndex+1]}},'›')
         ]),
-        allMonths.length>1?h('div',{class:'month-pills'},allMonths.map(k=>h('button',{type:'button',key:k,'aria-pressed':k===ym,onClick:()=>{month.value=k}},k))):null,
+        allMonths.length>1?rail('month-pills','考试月份',allMonths.map(k=>h('button',{type:'button',key:k,'aria-pressed':k===ym,onClick:()=>{month.value=k}},k))):null,
         h('span',{class:'month-count'},`本月 ${monthItems.length} 场`)
       ]),
       selectedItem?renderDetail(selectedItem):null,
@@ -311,7 +313,7 @@ export function mountExamView({host}){
           ]):h('div',{class:'exam-main-card'},[
             h('div',{class:'exam-controls'},[
               h('div',{class:'exam-controls-left'},[
-                h('div',{class:'seg'},[
+                rail('seg','考试视图',[
                   h('button',{type:'button','aria-pressed':currentView==='calendar',onClick:()=>setView('calendar')},'日历'),
                   h('button',{type:'button','aria-pressed':currentView==='timeline',onClick:()=>setView('timeline')},'时间线'),
                   h('button',{type:'button','aria-pressed':currentView==='table',onClick:()=>setView('table')},'列表')

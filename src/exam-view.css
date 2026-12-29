@@ -7,9 +7,6 @@
 .exam-main-card{background:var(--ny-surface);border-radius:22px;padding:20px 22px 22px;box-shadow:0 3px 16px #1b376006;min-width:0;box-sizing:border-box}
 .exam-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .exam-controls-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0;flex:1}
-.exam-controls .seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--ny-control);flex:none}
-.exam-controls .seg button{border:0;border-radius:11px;padding:8px 16px;background:transparent;color:var(--ny-body);font:inherit;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
-.exam-controls .seg button[aria-pressed=true]{background:var(--ny-surface);color:var(--ny-blue);box-shadow:0 1px 6px #19386314}
 .exam-keyword{flex:1 1 190px;max-width:340px;min-width:140px;min-height:40px;padding:0 14px;border-radius:13px;border:0;background:var(--ny-control);color:var(--ny-text);font:inherit;font-size:14px;box-sizing:border-box}
 .exam-keyword::placeholder{color:var(--ny-sub)}
 .exam-keyword:focus{outline:2px solid var(--ny-blue)}
@@ -19,9 +16,6 @@
 .month-stepper button{width:32px;height:32px;border-radius:50%;border:0;background:var(--ny-control);color:var(--ny-text);font-size:19px;line-height:1;cursor:pointer;padding:0}
 .month-stepper button:disabled{opacity:.35;cursor:default}
 .month-stepper strong{font-size:17px;min-width:118px;text-align:center}
-.month-pills{display:flex;gap:6px;flex-wrap:wrap}
-.month-pills button{border:0;border-radius:10px;padding:6px 11px;background:var(--ny-control);color:var(--ny-body);font:inherit;font-size:12px;cursor:pointer}
-.month-pills button[aria-pressed=true]{background:var(--ny-tint);color:var(--ny-blue);font-weight:600}
 .month-count{margin-left:auto;color:var(--ny-sub);font-size:13px}
 .exam-month-scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x pan-y pinch-zoom}
 .exam-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:744px}
@@ -91,7 +85,6 @@
  .exam-controls{gap:10px;margin-bottom:12px}
  .exam-controls-left{gap:10px;width:100%}
  .exam-controls .seg{width:100%}
- .exam-controls .seg button{flex:1;padding:8px 10px}
  .exam-keyword{max-width:none;width:100%;flex-basis:100%}
  .month-stepper strong{min-width:104px;font-size:16px}
  .month-count{margin-left:0}

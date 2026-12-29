@@ -30,6 +30,8 @@ html:is([data-nymx=on],[data-ny-login],[data-ny-pending]) {
 }
 
 @media screen {
+  html:is([data-nymx=on],[data-ny-login],[data-ny-pending]) {color-scheme:light}
+  html:is([data-nymx=on],[data-ny-login]) :is(input,textarea,select,button) {font-family:var(--ny-font)}
   html[data-ny-pending] {background:var(--ny-bg)!important}
   html[data-ny-pending] body {opacity:0!important;pointer-events:none!important}
 }
@@ -65,6 +67,7 @@ html:is([data-nymx=on],[data-ny-login],[data-ny-pending]) {
     --ny-overlay: #02050a99;
     background-color: var(--ny-bg);
   }
+  html[data-ny-login] .sl_log_rt .input-group-addon img[src*="/log_ic0"] {filter:invert(1) brightness(7);mix-blend-mode:screen}
 
   /* Bootstrap, jqGrid and Chosen also supply their own light surfaces. */
   html[data-nymx=on] :is(.panel,.panel-body,.modal-content,.modal-body,.ui-dialog-content,

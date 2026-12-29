@@ -1,3 +1,4 @@
+import {rail} from './rail.js'
 import {weeklyGrid} from './weekly-grid.js'
 import {pdfAction} from './timetable-pdf.js'
 import {courseListView,schoolSchedule} from './course-list.js'
@@ -288,7 +289,7 @@ export function calendarView() {
     }
     const choices=[...new Set(model.events.flatMap(e=>e.weeks.match(/\d+/g)||[]).map(Number).filter(n=>n>0&&n<=30))]
     const controls=h('div',{class:'cal-controls'},[
-      h('div',{class:'seg'},[button('周历',!showList.value&&!agenda.value,()=>{showList.value=false;agenda.value=false}),button('日程',!showList.value&&agenda.value,()=>{showList.value=false;agenda.value=true}),button('列表',showList.value,()=>showList.value=true)]),
+      rail('seg','课表视图',[button('周历',!showList.value&&!agenda.value,()=>{showList.value=false;agenda.value=false}),button('日程',!showList.value&&agenda.value,()=>{showList.value=false;agenda.value=true}),button('列表',showList.value,()=>showList.value=true)]),
       model.selectedWeek?h('span',{class:'data-week'},'第 '+model.selectedWeek+' 教学周'):choices.length?h(Choice,{label:'按教学周筛选',index:week.value,items:[{text:'全部教学周'},...Array.from({length:Math.max(20,...choices)},(_,i)=>({text:'第 '+(i+1)+' 周'}))],onSelect:i=>week.value=i}):null,
       schedule.setting,print(model,week.value,happens),
       h('span',{class:'cal-stat'},events.length+' 个课程安排')
@@ -301,7 +302,7 @@ export function calendarView() {
     ]):null
     return h(MiuixCard,{class:'calendar'},()=>h('div',{class:'calendar-body'},[
       controls,schedule.editor,
-      h('div',{class:'day-filter'},[button('整周',chosen.value<0,()=>chosen.value=-1),...model.days.map(d=>button(days[d],chosen.value===d,()=>chosen.value=d))]),
+      rail('day-filter','按星期筛选',[button('整周',chosen.value<0,()=>chosen.value=-1),...model.days.map(d=>button(days[d],chosen.value===d,()=>chosen.value=d))]),
       showList.value?null:detail,
       showList.value?listView(model,events,format,chosen.value,week.value,happens):!events.length?h('p',{class:'empty'},'当前条件下没有课程'):agenda.value?
         h('div',{class:'agenda'},daysList.filter(x=>x.items.length).map(x=>h('div',[

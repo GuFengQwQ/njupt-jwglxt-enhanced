@@ -1,5 +1,5 @@
 import {createApp,h,ref,shallowRef} from 'vue'
-import {MiuixSwitch} from 'miuix-vue'
+import {toggle} from './rail.js'
 import {calendarView,parseTimetable} from './calendar.js'
 import {hideSchoolSwitch} from './course-list.js'
 import {gradeCards,gradeSummary,gradeSwitch,gradeView,prepareGrades} from './grade.js'
@@ -93,7 +93,7 @@ function switchFor(cell,style){
   sync()
   const app=createApp({render(){
     const {on,disabled,name}=state.value
-    return h(MiuixSwitch,{'aria-label':name,modelValue:on,disabled,'onUpdate:modelValue':change})
+    return toggle(name,on,disabled,change)
   }})
   cell.appendChild(host)
   app.mount(target)

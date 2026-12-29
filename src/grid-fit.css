@@ -7,10 +7,11 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid :is(.ui-jqgrid-view,.ui-jqgrid
  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important
 }
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-hdiv:not(.frozen-div){max-width:100%!important;overflow:hidden!important}
+html[data-ny-shell][data-nymx=on] body .ui-jqgrid:has(.ui-jqgrid-bdiv:not(.frozen-bdiv)) :is(.ui-jqgrid-hdiv,.ui-jqgrid-sdiv,.frozen-div,.frozen-bdiv){touch-action:pan-y pinch-zoom}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-bdiv:not(.frozen-bdiv){overflow-x:auto!important;scrollbar-width:thin}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid :is(.frozen-div,.frozen-bdiv){overflow:hidden!important;z-index:4}
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .frozen-div{border-right:1px solid var(--ny-line)!important}
-html[data-ny-shell][data-nymx=on] body .ui-jqgrid .frozen-bdiv{border-right:1px solid var(--ny-line)!important;height:auto!important;max-height:none!important}
+html[data-ny-shell][data-nymx=on] body .ui-jqgrid .frozen-bdiv{border-right:1px solid var(--ny-line)!important;height:auto!important;max-height:var(--ny-frozen-height,none)!important}
 html[data-ny-shell][data-nymx=on]:not([data-nybiz=evaluate]) body .ui-jqgrid:not(.modal *,.ui-dialog *,[role=dialog] *,[data-ny-eval-grid]) .ui-jqgrid-bdiv:not(.frozen-bdiv){
  height:auto!important;max-height:none!important
 }

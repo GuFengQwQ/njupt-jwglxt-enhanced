@@ -7,6 +7,8 @@ import {createApp,h,ref,shallowRef,nextTick} from 'vue'
 import {MiuixButton as Button,MiuixCard as Card,MiuixSearchBar as Search} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import css from './panel.css'
+import controls from './rail.css'
+import {settingsButton} from './settings.js'
 
 const paths={
  all:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
@@ -36,7 +38,7 @@ const action=(label,act,type='default')=>h(Button,{type,onClick:act},()=>label)
 export {icon,action,Button,Card,Search,theme,css}
 export function mount({root,read,save,scan,notice}){
   const style=document.createElement('style')
-  style.textContent=theme+'\n'+css+'\n'+workspaceCSS+'\n'+dashboardCSS
+  style.textContent=theme+'\n'+css+'\n'+workspaceCSS+'\n'+dashboardCSS+'\n'+controls
   const target=document.createElement('div')
   target.className='desktop'
   root.append(style,target)
@@ -140,7 +142,7 @@ export function mount({root,read,save,scan,notice}){
       ]):null
     })
     return h('section',[
-      rail({icon,rows,favorites,groups,active:inTab?'':title,onPick:choose,opened:workspace.list()}),
+      rail({icon,rows,favorites,groups,active:inTab?'':title,onPick:choose,opened:workspace.list(inTab)}),
       missed.value.length?h('dialog',{class:'menu-gap',onCancel:()=>missed.value=[],'aria-label':'脚本可能已过时'},[
         h('h2','脚本可能已过时'),
         h('p','学校菜单中还有以下入口未能加入工作台。'),
@@ -154,7 +156,7 @@ export function mount({root,read,save,scan,notice}){
         h('header',{class:'page-heading'},[
           h('h1',[heading,inTab?null:h('small',shown.length+' 项')]),
           h(Search,{label:'搜索全部教务功能',onSearch:()=>{if(q&&shown.length===1)go(shown[0])},cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{term.value=v;tip.value='';scrollHome()}}),
-          btn('重新读取菜单','refresh',()=>refresh(true)),account()
+          btn('重新读取菜单','refresh',()=>refresh(true)),settingsButton(),account()
         ]),
         workspace.render(inTab),
         h('main',{tabindex:0,style:{display:inTab?'none':''}},[

@@ -1,3 +1,5 @@
+import {rail as strip} from './rail.js'
+import {settingsButton} from './settings.js'
 import {homepage,siteURL,sitePath,sameSite,schoolSite} from './site.js'
 import {scan} from './menu.js'
 import emblem from './njupt.svg'
@@ -98,8 +100,8 @@ export function useWorkspace(reset){
   function render(visible){
     const tab=active()
     return h('div',{class:'work-surface',style:{display:visible?'flex':'none'}},[
-      h('div',{class:'work-tabs'},tabs.value.map(t=>h('div',{key:t.key,class:['work-tab',{active:t.key===current.value}]},[
-        h('button',{type:'button',onClick:()=>select(t)},t.title),
+      strip('work-tabs','已打开的页面',tabs.value.map(t=>h('div',{key:t.key,class:['work-tab',{active:t.key===current.value}]},[
+        h('button',{type:'button','aria-pressed':t.key===current.value,onClick:()=>select(t)},t.title),
         h('button',{type:'button','aria-label':'关闭'+t.title,onClick:()=>remove(t)},'×')
       ]))),
       tab?.status.value==='problem'?h('div',{class:'work-status'},[
@@ -112,8 +114,8 @@ export function useWorkspace(reset){
         style:{display:current.value===t.key?'block':'none',visibility:t.status.value==='loading'?'hidden':''}}))
     ])
   }
-  function list(){
-    return tabs.value.length?h('div',{class:'opened'},[h('small','已打开'),...tabs.value.map(t=>h('button',{type:'button',class:'navitem',onClick:()=>select(t),'aria-pressed':current.value===t.key},t.title))]):null
+  function list(visible){
+    return tabs.value.length?h('div',{class:'opened'},[h('small','已打开'),...tabs.value.map(t=>h('button',{type:'button',class:'navitem',onClick:()=>select(t),'aria-pressed':visible&&current.value===t.key},t.title))]):null
   }
   const title=()=>active()?.title||'教务工作台'
   return {visit,render,list,current,title}
@@ -189,6 +191,7 @@ export function independentNav(icon){
       h('div',{class:'global-search',onFocusin:fetchMenu,onKeydown:e=>{if(e.key==='Escape')term.value=''}},[
         h(Search,{label:'搜索全部教务功能',cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{term.value=v;fetchMenu()},onSearch:()=>{if(found.length===1)go(found[0])}}),
         h('button',{class:'mobile-nav',onClick:()=>{mobileOpen.value=!mobileOpen.value;fetchMenu()}},'菜单'),
+        settingsButton(),
         q?h('div',{class:'direct-found'},found.length?found.map(link):'未找到匹配的功能'):null
       ]),
       rail({icon,rows:rows.value,favorites:starred,groups,active:opened.value,onPick:pick,direct:true,mobileOpen:mobileOpen.value,
@@ -202,9 +205,10 @@ export function groupIcon(label){
 }
 export function rail({icon,rows,favorites,groups,active,onPick,opened,direct=false,sub=()=>null,mobileOpen=false}){
   const nav=(label,img,count)=>h('button',{type:'button',class:'navitem','aria-pressed':active===label,onClick:()=>onPick(label)},[icon(img),label,h('small',String(count))])
+  const links=[nav('全部功能','all',rows.length),nav('我的收藏','star',favorites.length),sub('我的收藏'),h('hr'),
+    ...groups.flatMap(g=>[nav(g,groupIcon(g),rows.filter(x=>x.group===g).length),sub(g)]),opened]
   return h('aside',{class:['shared-rail',{'direct-rail':direct,revealed:mobileOpen}]},[
     h('div',{class:'brand'},[h('span',{class:'ny-emblem',innerHTML:emblem}),h('div',['教务系统',h('small','南京邮电大学')])]),
-    h('nav',[nav('全部功能','all',rows.length),nav('我的收藏','star',favorites.length),sub('我的收藏'),h('hr'),
-      ...groups.flatMap(g=>[nav(g,groupIcon(g),rows.filter(x=>x.group===g).length),sub(g)]),opened])
+    direct?h('nav',links):strip('ny-pocket','教务分类',links)
   ])
 }

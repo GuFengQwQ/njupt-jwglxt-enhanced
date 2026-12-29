@@ -1,4 +1,7 @@
 import {guardRestore} from './prototype-guard.js'
+import {installPreferences} from './preferences.js'
+import {installPan} from './pan.js'
+import material from './material.css'
 import {schoolSite,sitePath,unrelatedVPN} from './site.js'
 import {installLoginEarly,isLoginPath,styleLogin} from './login.js'
 
@@ -48,13 +51,14 @@ function start(){
   if(!document.body)return
   if(schoolSite&&sitePath(location)==='/'&&document.querySelector('.sl_log_rt form'))return styleLogin()
   guardRestore()
+  installPan()
   const page=document.documentElement
   if(document.querySelector('#njupt-miuix,#ny-exam-view-host,#ny-study-view-host'))return
   const home=isHome()
   const retake=!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
   page.toggleAttribute('data-ny-retake',retake)
   const style=document.createElement('style')
-  style.textContent=colors+'\n'+skin+'\n'+pages
+  style.textContent=colors+'\n'+skin+'\n'+pages+'\n'+material
   ;(document.head||page).appendChild(style)
   page.setAttribute('data-nymx','on')
   const kind=specialPage(sitePath(location))
@@ -68,7 +72,7 @@ function start(){
     page.removeAttribute('data-nyhome')
     for(const n of document.querySelectorAll('[data-ny-replaced]'))n.removeAttribute('data-ny-replaced')
     const bar=document.createElement('div')
-    bar.style.cssText='background:var(--ny-tint);color:var(--ny-blue);padding:14px 24px;font:16px system-ui'
+    bar.style.cssText='background:var(--ny-tint);color:var(--ny-blue);padding:14px 24px;font:calc(16px * var(--ny-scale)) var(--ny-font)'
     bar.textContent='教务系统 · '+(home?'功能导航':document.title)
     root.replaceChildren(bar)
     if(home){
@@ -161,6 +165,7 @@ function boot(){
   const loginPage=schoolSite&&isLoginPath(path)
   if(loginPage)installLoginEarly()
   if(!loginPage&&/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return
+  installPreferences()
   const mount=loginPage?styleLogin:start
   const waiting=document.readyState==='loading'||!document.body
   const release=waiting&&!loginPage?coverPage():null

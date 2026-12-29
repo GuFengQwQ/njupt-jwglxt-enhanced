@@ -1,3 +1,4 @@
+import {rail} from './rail.js'
 import {schoolSite,siteURL,sitePath,siteRoot,sameSite} from './site.js'
 import {weeklyURL,readDatedWeek} from './weekly-grid.js'
 import {enrichCalendar} from './course-list.js'
@@ -221,7 +222,7 @@ export function dashboard(root,items,go){
         manual.editor(),
         h('div',{class:'today-label'},[h('strong',view.week?'第 '+view.week+' 教学周':'教学周待确认'),h('span',dateText(today.value)+' · '+days[active])]),
         manual.value.value?h('small',{class:'start-note'},'开学日 '+manual.value.value):null,
-        h('div',{class:'week-pick'},days.map((day,i)=>h('button',{class:[{today:active===i}],type:'button','aria-pressed':selected.value===i,onClick:()=>selected.value=selected.value===i?-1:i},[day,h('b',String(new Date((view.first+i)*dayMs).getUTCDate())),h('i',{class:view.rows.some(e=>e.d===i)?'has':'blank'})]))),
+        rail('week-pick','本周日期',days.map((day,i)=>h('button',{class:[{today:active===i}],type:'button','aria-pressed':selected.value===i,onClick:()=>selected.value=selected.value===i?-1:i},[day,h('b',String(new Date((view.first+i)*dayMs).getUTCDate())),h('i',{class:view.rows.some(e=>e.d===i)?'has':'blank'})]))),
         h('div',{class:'week-total'},[h('span',selected.value<0?'本周安排':days[selected.value]+'安排'),h('small',list.length+' 次课'),selected.value>=0?h('button',{type:'button',onClick:()=>selected.value=-1},'显示整周'):null]),
         state.value||!list.length?h('p',{class:'week-empty'},state.value||'当天没有排课'):null,
         ...days.flatMap((d,i)=>{
