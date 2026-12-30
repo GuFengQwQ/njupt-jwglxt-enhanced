@@ -38,6 +38,7 @@ function mountSpecial(kind,page,style){
     if(kind==='exam')require('./exam-view.js').mountExamView({host})
     else require('./study-view.js').mountStudyView({host})
     host.shadowRoot.addEventListener('keydown',keepSearchBackspace)
+    require('./disclaimer.js').usageNotice(host.shadowRoot,read,save)
     page.setAttribute(`data-ny-${kind}-page`,'on')
     require('./dialogs.js').installDialogs()
   }catch(err){

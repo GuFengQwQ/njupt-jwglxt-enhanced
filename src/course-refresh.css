@@ -47,6 +47,12 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query]
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]{flex-basis:100%!important}
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action]{flex:1 0 auto!important}
 }
+html[data-ny-shell][data-nymx=on] body :is(.selected-attr,[data-ny-summary]){
+ background:var(--ny-surface)!important;border-color:var(--ny-line)!important;color:var(--ny-body)!important
+}
+html[data-ny-shell][data-nymx=on] body [data-ny-summary] :is(dt,th,td,label,span,b,strong,div,p,li,h4,legend):not([data-ny-chosen-chip],[data-ny-chosen-chip] *){
+ color:var(--ny-body)!important;background-color:transparent!important
+}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=false]{display:none!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=true]{
  display:flex!important;flex-flow:row wrap!important;gap:8px 10px!important;align-items:center!important;background:none!important;

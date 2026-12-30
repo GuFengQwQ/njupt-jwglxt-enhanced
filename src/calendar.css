@@ -73,7 +73,7 @@ button.course{padding:10px 11px;gap:2px}
 .calendar,.calendar-body,.week-scroll,.week-canvas,.calendar-body .data-scroll{
  overscroll-behavior-y:auto!important;touch-action:pan-x pan-y pinch-zoom
 }
-.calendar-body .week-scroll{overflow-x:auto;overflow-y:hidden;max-height:none}
+.calendar-body .week-scroll{overflow-x:auto;overflow-y:hidden;max-height:none;overflow-anchor:none}
 .calendar-body .data-scroll{max-height:none}
 .calendar-body .course-list .data-scroll{max-height:none;overflow-x:auto;overscroll-behavior-y:auto}
 .course-list .new-data td{white-space:nowrap;padding:14px 16px}

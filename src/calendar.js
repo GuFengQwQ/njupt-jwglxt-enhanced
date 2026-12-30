@@ -274,8 +274,8 @@ export function calendarView() {
     }
     for(const [i,{d,items}] of daysList.entries()){
       const col=i+2
-      cells.push(h('div',{class:'weekday',style:{gridColumn:col,gridRow:1}},[days[d],model.headers.has(d)?h('small',model.headers.get(d)):null]))
-      for(let n=1;n<=model.count;n++)cells.push(h('div',{class:'slot',style:{gridColumn:col,gridRow:track[n]}}))
+      cells.push(h('div',{key:'day-'+d,class:'weekday',style:{gridColumn:col,gridRow:1}},[days[d],model.headers.has(d)?h('small',model.headers.get(d)):null]))
+      for(let n=1;n<=model.count;n++)cells.push(h('div',{key:'slot-'+d+'-'+n,class:'slot',style:{gridColumn:col,gridRow:track[n]}}))
       for(const g of clusters(items)){
         for(const [i,event] of g.items.entries()){
           const stack={gridColumn:col,gridRow:track[event.from]+' / '+(track[event.to]+1)}
@@ -283,7 +283,7 @@ export function calendarView() {
             stack['--count']=g.items.length
             stack['--offset']=i
           }
-          cells.push(h('div',{class:['stack',{'parallel':g.items.length>1}],style:stack},[tile(event)]))
+          cells.push(h('div',{key:'lesson-'+d+'-'+event.from+'-'+i,class:['stack',{'parallel':g.items.length>1}],style:stack},[tile(event)]))
         }
       }
     }
@@ -305,7 +305,7 @@ export function calendarView() {
       rail('day-filter','按星期筛选',[button('整周',chosen.value<0,()=>chosen.value=-1),...model.days.map(d=>button(days[d],chosen.value===d,()=>chosen.value=d))]),
       showList.value?null:detail,
       showList.value?listView(model,events,format,chosen.value,week.value,happens):!events.length?h('p',{class:'empty'},'当前条件下没有课程'):agenda.value?
-        h('div',{class:'agenda'},daysList.filter(x=>x.items.length).map(x=>h('div',[
+        h('div',{class:'agenda'},daysList.filter(x=>x.items.length).map(x=>h('div',{key:x.d},[
           h('h3',days[x.d]+'　'+(model.headers.get(x.d)||'')),...parts.flatMap((part,i)=>{
             const lessons=x.items.filter(e=>timeline[e.from]?.section===i)
             return lessons.length?[h('div',{class:'day-part'},h('strong',part)),...lessons.map(tile)]:[]

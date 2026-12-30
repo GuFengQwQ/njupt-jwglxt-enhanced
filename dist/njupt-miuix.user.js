@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         南邮教务 · Miuix
 // @namespace    local.njupt.miuix
-// @version      7.19.0
+// @version      7.20.2
 // @description  整页教务工作台、课程周历与日程、图表与成绩、考试、选课、申请、信息维护和评价。
 // @license      MIT
 // @homepageURL  https://github.com/WiIIiamWei/njupt-jwglxt-enhanced
@@ -421,7 +421,7 @@
         const stored2 = GM_getValue(key, null);
         managed = typeof GM_setValue === "function";
         if (stored2 && typeof stored2 === "object") {
-          if (managed && Object.hasOwn(stored2, "font")) {
+          if (managed && needsMigration(stored2)) {
             try {
               GM_setValue(key, normalize(stored2));
             } catch {
@@ -439,7 +439,7 @@
     } catch {
       return null;
     }
-    if (stored && Object.hasOwn(stored, "font")) {
+    if (needsMigration(stored)) {
       try {
         localStorage.setItem(key, JSON.stringify(normalize(stored)));
       } catch {
@@ -529,21 +529,22 @@
       channel.onmessage = refresh;
     }
   }
-  var key, sizes, durations, defaults, current, speed, scale, fontFamily, choices, fields, managed, channel, reduced;
+  var key, sizes, durations, defaults, current, speed, scale, fontFamily, choices, fields, needsMigration, managed, channel, reduced;
   var init_preferences = __esm({
     "src/preferences.js"() {
       init_es();
       key = "njupt:appearance:1";
       sizes = { small: 0.9, normal: 1, large: 1.1, xl: 1.2 };
       durations = { off: 0, fast: 0.55, normal: 1, slow: 1.65 };
-      defaults = Object.freeze({ theme: "system", glass: "normal", motion: "normal", size: "normal" });
+      defaults = Object.freeze({ theme: "system", glass: "on", motion: "normal", size: "normal" });
       current = { ...defaults };
       speed = 1;
       scale = 1;
       fontFamily = '"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif';
-      choices = { theme: ["system", "light", "dark"], glass: ["off", "normal", "ultra"], motion: Object.keys(durations), size: Object.keys(sizes) };
+      choices = { theme: ["system", "light", "dark"], glass: ["off", "on"], motion: Object.keys(durations), size: Object.keys(sizes) };
       fields = Object.keys(defaults);
       __name(normalize, "normalize");
+      needsMigration = /* @__PURE__ */ __name((value2) => value2 && (Object.hasOwn(value2, "font") || value2.glass === "normal" || value2.glass === "ultra"), "needsMigration");
       managed = false;
       __name(load, "load");
       __name(apply, "apply");
@@ -10246,12 +10247,12 @@ Component that was made reactive: `,
       s3.v = e3 * wd * (b2 * cos - d3 * sin) - zeta * omega * x3;
     }
     const scale3 = Math.max(1, Math.abs(target2));
-    const settled2 = Math.abs(s3.x - target2) < 5e-4 * scale3 && Math.abs(s3.v) < 5e-3 * scale3;
-    if (settled2) {
+    const settled = Math.abs(s3.x - target2) < 5e-4 * scale3 && Math.abs(s3.v) < 5e-3 * scale3;
+    if (settled) {
       s3.x = target2;
       s3.v = 0;
     }
-    return !settled2;
+    return !settled;
   }
   function cohesionSoftness(height) {
     if (!COHESION.on) return 0;
@@ -10768,19 +10769,19 @@ ${DEFINES.map((name2, i3) => parts2 & 1 << i3 ? `#define ${name2}
     const HOLD = { most: 2e4, after: 5e3 };
     const early = /* @__PURE__ */ new Map();
     const released = /* @__PURE__ */ new Map();
-    let pressed2 = false;
+    let pressed = false;
     let hurried = false;
     const onInput = /* @__PURE__ */ __name((e3) => {
-      if (e3.type === "pointerdown") pressed2 = true;
+      if (e3.type === "pointerdown") pressed = true;
       const at3 = e3.target;
       if (at3 instanceof Node && [...early.keys()].some((v3) => hostOf(v3)?.contains(at3))) {
         hurried = true;
         wake();
       }
-      if (pressed2 && !early.size) for (const type of ["pointerdown", "keydown"]) window.removeEventListener(type, onInput, { capture: true });
+      if (pressed && !early.size) for (const type of ["pointerdown", "keydown"]) window.removeEventListener(type, onInput, { capture: true });
     }, "onInput");
     for (const type of ["pointerdown", "keydown"]) window.addEventListener(type, onInput, { passive: true, capture: true });
-    const touched = /* @__PURE__ */ __name(() => pressed2 || navigator.userActivation?.hasBeenActive !== false, "touched");
+    const touched = /* @__PURE__ */ __name(() => pressed || navigator.userActivation?.hasBeenActive !== false, "touched");
     const comesWithPage = /* @__PURE__ */ __name((v3) => {
       if (!beside || touched() || v3.parts?.includes("frame")) return false;
       const page2 = performance.getEntriesByType("navigation")[0];
@@ -12460,7 +12461,7 @@ ${DEFINES.map((name2, i3) => parts2 & 1 << i3 ? `#define ${name2}
     if (engine === void 0) engine = createEngine();
     return engine;
   }
-  var FACE_REACH, GLOW, MIRROR, GLOW_SMALL, GLOW_BRIEF, MORPH_GLOW, MORPH_GLOW_SMALL, LIGHT, SPRINGS, PULL, COHESION, BUD, HANDED_ON, TEMPO_CSS, lerp, clamp2, smooth, mixRgb, rgbCss, isVisibleColor, DESIGN_HEIGHT, DROP_NAMES, VERTEX, MIX, FRAGMENT, engine, canRead, announced, settled;
+  var FACE_REACH, GLOW, MIRROR, GLOW_SMALL, GLOW_BRIEF, MORPH_GLOW, MORPH_GLOW_SMALL, LIGHT, SPRINGS, PULL, COHESION, BUD, HANDED_ON, TEMPO_CSS, lerp, clamp2, smooth, mixRgb, rgbCss, isVisibleColor, DESIGN_HEIGHT, DROP_NAMES, VERTEX, MIX, FRAGMENT, engine, canRead, announced;
   var init_engine = __esm({
     "src/vendor/liquid-glass/engine.ts"() {
       FACE_REACH = 84;
@@ -13673,649 +13674,7 @@ void main() {
       __name(createEngine, "createEngine");
       canRead = null;
       announced = [];
-      settled = /* @__PURE__ */ __name((canvas2) => {
-        ;
-        canvas2.settle?.();
-        return canvas2;
-      }, "settled");
       __name(getGlassEngine, "getGlassEngine");
-    }
-  });
-
-  // node_modules/preact/dist/preact.module.js
-  function m(n2, l3) {
-    for (var u4 in l3) n2[u4] = l3[u4];
-    return n2;
-  }
-  function b(n2) {
-    n2 && n2.parentNode && n2.parentNode.removeChild(n2);
-  }
-  function k(l3, u4, t3) {
-    var i3, r3, o3, e3 = {};
-    for (o3 in u4) "key" == o3 ? i3 = u4[o3] : "ref" == o3 ? r3 = u4[o3] : e3[o3] = u4[o3];
-    if (arguments.length > 2 && (e3.children = arguments.length > 3 ? n.call(arguments, 2) : t3), "function" == typeof l3 && null != l3.defaultProps) for (o3 in l3.defaultProps) void 0 === e3[o3] && (e3[o3] = l3.defaultProps[o3]);
-    return x(l3, e3, i3, r3, null);
-  }
-  function x(n2, t3, i3, r3, o3) {
-    var e3 = { type: n2, props: t3, key: i3, ref: r3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: null == o3 ? ++u : o3, __i: -1, __u: 0 };
-    return null == o3 && null != l.vnode && l.vnode(e3), e3;
-  }
-  function S(n2) {
-    return n2.children;
-  }
-  function C(n2, l3) {
-    this.props = n2, this.context = l3;
-  }
-  function $(n2, l3) {
-    if (null == l3) return n2.__ ? $(n2.__, n2.__i + 1) : null;
-    for (var u4; l3 < n2.__k.length; l3++) if (null != (u4 = n2.__k[l3]) && null != u4.__e) return u4.__e;
-    return "function" == typeof n2.type ? $(n2) : null;
-  }
-  function I(n2) {
-    if (n2.__P && n2.__d) {
-      var u4 = n2.__v, t3 = u4.__e, i3 = [], r3 = [], o3 = m({}, u4);
-      o3.__v = u4.__v + 1, l.vnode && l.vnode(o3), q(n2.__P, o3, u4, n2.__n, n2.__P.namespaceURI, 32 & u4.__u ? [t3] : null, i3, null == t3 ? $(u4) : t3, !!(32 & u4.__u), r3), o3.__v = u4.__v, o3.__.__k[o3.__i] = o3, D(i3, o3, r3), u4.__e = u4.__ = null, o3.__e != t3 && P(o3);
-    }
-  }
-  function P(n2) {
-    if (null != (n2 = n2.__) && null != n2.__c) return n2.__e = n2.__c.base = null, n2.__k.some(function(l3) {
-      if (null != l3 && null != l3.__e) return n2.__e = n2.__c.base = l3.__e;
-    }), P(n2);
-  }
-  function A(n2) {
-    (!n2.__d && (n2.__d = true) && i.push(n2) && !H.__r++ || r != l.debounceRendering) && ((r = l.debounceRendering) || o)(H);
-  }
-  function H() {
-    try {
-      for (var n2, l3 = 1; i.length; ) i.length > l3 && i.sort(e), n2 = i.shift(), l3 = i.length, I(n2);
-    } finally {
-      i.length = H.__r = 0;
-    }
-  }
-  function L(n2, l3, u4, t3, i3, r3, o3, e3, f4, c3, a3) {
-    var s3, h4, p4, v3, y3, _3, g4 = t3 && t3.__k || w, m3 = l3.length;
-    for (f4 = T(u4, l3, g4, f4, m3), s3 = 0; s3 < m3; s3++) null != (p4 = u4.__k[s3]) && (h4 = -1 != p4.__i && g4[p4.__i] || d, p4.__i = s3, _3 = q(n2, p4, h4, i3, r3, o3, e3, f4, c3, a3), v3 = p4.__e, p4.ref && h4.ref != p4.ref && (h4.ref && J(h4.ref, null, p4), a3.push(p4.ref, p4.__c || v3, p4)), null == y3 && null != v3 && (y3 = v3), 4 & p4.__u ? (f4 = j(p4, f4, n2), h4.__e && (h4.__e = null)) : "function" == typeof p4.type && void 0 !== _3 ? f4 = _3 : v3 && (f4 = v3.nextSibling), p4.__u &= -7);
-    return u4.__e = y3, f4;
-  }
-  function T(n2, l3, u4, t3, i3) {
-    var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h4 = 0;
-    for (n2.__k = new Array(i3), r3 = 0; r3 < i3; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n2.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n2.__k[r3] = x(S, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n2.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n2.__k[r3] = o3, f4 = r3 + h4, o3.__ = n2, o3.__b = n2.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i3 > a3 ? h4-- : i3 < a3 && h4++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h4-- : c3 == f4 + 1 ? h4++ : (c3 > f4 ? h4-- : h4++, o3.__u |= 4))) : n2.__k[r3] = null;
-    if (s3) for (r3 = 0; r3 < a3; r3++) null != (e3 = u4[r3]) && 0 == (2 & e3.__u) && (e3.__e == t3 && (t3 = $(e3)), K(e3, e3));
-    return t3;
-  }
-  function j(n2, l3, u4) {
-    var t3, i3;
-    if ("function" == typeof n2.type) {
-      for (t3 = n2.__k, i3 = 0; t3 && i3 < t3.length; i3++) t3[i3] && (t3[i3].__ = n2, l3 = j(t3[i3], l3, u4));
-      return l3;
-    }
-    n2.__e != l3 && (l3 && n2.type && !l3.parentNode && (l3 = $(n2)), l3 = u4.insertBefore(n2.__e, l3 || null));
-    do {
-      l3 = l3 && l3.nextSibling;
-    } while (null != l3 && 8 == l3.nodeType);
-    return l3;
-  }
-  function F(n2, l3) {
-    return l3 = l3 || [], null == n2 || "boolean" == typeof n2 || (g(n2) ? n2.some(function(n3) {
-      F(n3, l3);
-    }) : l3.push(n2)), l3;
-  }
-  function O(n2, l3, u4, t3) {
-    var i3, r3, o3, e3 = n2.key, f4 = n2.type, c3 = l3[u4], a3 = null != c3 && 0 == (2 & c3.__u);
-    if (null === c3 && null == e3 || a3 && e3 == c3.key && f4 == c3.type) return u4;
-    if (t3 > (a3 ? 1 : 0)) {
-      for (i3 = u4 - 1, r3 = u4 + 1; i3 >= 0 || r3 < l3.length; ) if (null != (c3 = l3[o3 = i3 >= 0 ? i3-- : r3++]) && 0 == (2 & c3.__u) && e3 == c3.key && f4 == c3.type) return o3;
-    }
-    return -1;
-  }
-  function z(n2, l3, u4) {
-    "-" == l3[0] ? n2.setProperty(l3, null == u4 ? "" : u4) : n2[l3] = null == u4 ? "" : "number" != typeof u4 || _.test(l3) ? u4 : u4 + "px";
-  }
-  function N(n2, l3, u4, t3, i3) {
-    var r3, o3;
-    n: if ("style" == l3) if ("string" == typeof u4) n2.style.cssText = u4;
-    else {
-      if ("string" == typeof t3 && (n2.style.cssText = t3 = ""), t3) for (l3 in t3) u4 && l3 in u4 || z(n2.style, l3, "");
-      if (u4) for (l3 in u4) t3 && u4[l3] == t3[l3] || z(n2.style, l3, u4[l3]);
-    }
-    else if ("o" == l3[0] && "n" == l3[1]) r3 = l3 != (l3 = l3.replace(s, "$1")), o3 = l3.toLowerCase(), l3 = o3 in n2 || "onFocusOut" == l3 || "onFocusIn" == l3 ? o3.slice(2) : l3.slice(2), n2.l || (n2.l = {}), n2.l[l3 + r3] = u4, u4 ? t3 ? u4[a] = t3[a] : (u4[a] = h2, n2.addEventListener(l3, r3 ? v : p2, r3)) : n2.removeEventListener(l3, r3 ? v : p2, r3);
-    else {
-      if ("http://www.w3.org/2000/svg" == i3) l3 = l3.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
-      else if ("width" != l3 && "height" != l3 && "href" != l3 && "list" != l3 && "form" != l3 && "tabIndex" != l3 && "download" != l3 && "rowSpan" != l3 && "colSpan" != l3 && "role" != l3 && "popover" != l3 && l3 in n2) try {
-        n2[l3] = null == u4 ? "" : u4;
-        break n;
-      } catch (n3) {
-      }
-      "function" == typeof u4 || (null == u4 || false === u4 && "-" != l3[4] ? n2.removeAttribute(l3) : n2.setAttribute(l3, "popover" == l3 && 1 == u4 ? "" : u4));
-    }
-  }
-  function V(n2) {
-    return function(u4) {
-      if (this.l) {
-        var t3 = this.l[u4.type + n2];
-        if (null == u4[c]) u4[c] = h2++;
-        else if (u4[c] < t3[a]) return;
-        return t3(l.event ? l.event(u4) : u4);
-      }
-    };
-  }
-  function q(n2, u4, t3, i3, r3, o3, e3, f4, c3, a3) {
-    var s3, h4, p4, v3, y3, d3, _3, k3, x3, M3, I2, P4, A4, H4, T4, j4, F3 = u4.type;
-    if (void 0 !== u4.constructor) return null;
-    128 & t3.__u && (c3 = !!(32 & t3.__u), o3 = [f4 = u4.__e = t3.__e]), (s3 = l.__b) && s3(u4);
-    n: if ("function" == typeof F3) {
-      h4 = e3.length;
-      try {
-        if (x3 = u4.props, M3 = F3.prototype && F3.prototype.render, I2 = (s3 = F3.contextType) && i3[s3.__c], P4 = s3 ? I2 ? I2.props.value : s3.__ : i3, t3.__c ? k3 = (p4 = u4.__c = t3.__c).__ = p4.__E : (M3 ? u4.__c = p4 = new F3(x3, P4) : (u4.__c = p4 = new C(x3, P4), p4.constructor = F3, p4.render = Q), I2 && I2.sub(p4), p4.state || (p4.state = {}), p4.__n = i3, v3 = p4.__d = true, p4.__h = [], p4._sb = []), M3 && null == p4.__s && (p4.__s = p4.state), M3 && null != F3.getDerivedStateFromProps && (p4.__s == p4.state && (p4.__s = m({}, p4.__s)), m(p4.__s, F3.getDerivedStateFromProps(x3, p4.__s))), y3 = p4.props, d3 = p4.state, p4.__v = u4, v3) M3 && null == F3.getDerivedStateFromProps && null != p4.componentWillMount && p4.componentWillMount(), M3 && null != p4.componentDidMount && p4.__h.push(p4.componentDidMount);
-        else {
-          if (M3 && null == F3.getDerivedStateFromProps && x3 !== y3 && null != p4.componentWillReceiveProps && p4.componentWillReceiveProps(x3, P4), u4.__v == t3.__v || !p4.__e && null != p4.shouldComponentUpdate && false === p4.shouldComponentUpdate(x3, p4.__s, P4)) {
-            u4.__v != t3.__v && (p4.props = x3, p4.state = p4.__s, p4.__d = false), u4.__e = t3.__e, u4.__k = t3.__k, u4.__k.some(function(n3) {
-              n3 && (n3.__ = u4);
-            }), w.push.apply(p4.__h, p4._sb), p4._sb = [], p4.__h.length && e3.push(p4), f4 = $(t3);
-            break n;
-          }
-          null != p4.componentWillUpdate && p4.componentWillUpdate(x3, p4.__s, P4), M3 && null != p4.componentDidUpdate && p4.__h.push(function() {
-            p4.componentDidUpdate(y3, d3, _3);
-          });
-        }
-        if (p4.context = P4, p4.props = x3, p4.__P = n2, p4.__e = false, A4 = l.__r, H4 = 0, M3) p4.state = p4.__s, p4.__d = false, A4 && A4(u4), s3 = p4.render(p4.props, p4.state, p4.context), w.push.apply(p4.__h, p4._sb), p4._sb = [];
-        else do {
-          p4.__d = false, A4 && A4(u4), s3 = p4.render(p4.props, p4.state, p4.context), p4.state = p4.__s;
-        } while (p4.__d && ++H4 < 25);
-        p4.state = p4.__s, null != p4.getChildContext && (i3 = m(m({}, i3), p4.getChildContext())), M3 && !v3 && null != p4.getSnapshotBeforeUpdate && (_3 = p4.getSnapshotBeforeUpdate(y3, d3)), T4 = null != s3 && s3.type === S && null == s3.key ? E(s3.props.children) : s3, f4 = L(n2, g(T4) ? T4 : [T4], u4, t3, i3, r3, o3, e3, f4, c3, a3), p4.base = u4.__e, u4.__u &= -161, p4.__h.length && e3.push(p4), k3 && (p4.__E = p4.__ = null);
-      } catch (n3) {
-        if (e3.length = h4, u4.__v = null, c3 || null != o3) {
-          if (n3.then) {
-            for (u4.__u |= c3 ? 160 : 128; f4 && 8 == f4.nodeType && f4.nextSibling; ) f4 = f4.nextSibling;
-            null != o3 && (o3[o3.indexOf(f4)] = null), u4.__e = f4;
-          } else if (null != o3) for (j4 = o3.length; j4--; ) b(o3[j4]);
-        } else u4.__e = t3.__e;
-        null == u4.__k && (u4.__k = t3.__k || []), n3.then || B(u4), l.__e(n3, u4, t3);
-      }
-    } else null == o3 && u4.__v == t3.__v ? (u4.__k = t3.__k, u4.__e = t3.__e) : f4 = u4.__e = G(t3.__e, u4, t3, i3, r3, o3, e3, c3, a3);
-    return (s3 = l.diffed) && s3(u4), 128 & u4.__u ? void 0 : f4;
-  }
-  function B(n2) {
-    n2 && (n2.__c && (n2.__c.__e = true), n2.__k && n2.__k.some(B));
-  }
-  function D(n2, u4, t3) {
-    for (var i3 = 0; i3 < t3.length; i3++) J(t3[i3], t3[++i3], t3[++i3]);
-    l.__c && l.__c(u4, n2), n2.some(function(u5) {
-      try {
-        n2 = u5.__h, u5.__h = [], n2.some(function(n3) {
-          n3.call(u5);
-        });
-      } catch (n3) {
-        l.__e(n3, u5.__v);
-      }
-    });
-  }
-  function E(n2) {
-    return "object" != typeof n2 || null == n2 || n2.__b > 0 ? n2 : g(n2) ? n2.map(E) : void 0 !== n2.constructor ? null : m({}, n2);
-  }
-  function G(u4, t3, i3, r3, o3, e3, f4, c3, a3) {
-    var s3, h4, p4, v3, y3, w3, _3, m3 = i3.props || d, k3 = t3.props, x3 = t3.type;
-    if ("svg" == x3 ? o3 = "http://www.w3.org/2000/svg" : "math" == x3 ? o3 = "http://www.w3.org/1998/Math/MathML" : o3 || (o3 = "http://www.w3.org/1999/xhtml"), null != e3) {
-      for (s3 = 0; s3 < e3.length; s3++) if ((y3 = e3[s3]) && "setAttribute" in y3 == !!x3 && (x3 ? y3.localName == x3 : 3 == y3.nodeType)) {
-        u4 = y3, e3[s3] = null;
-        break;
-      }
-    }
-    if (null == u4) {
-      if (null == x3) return document.createTextNode(k3);
-      u4 = document.createElementNS(o3, x3, k3.is && k3), c3 && (l.__m && l.__m(t3, e3), c3 = false), e3 = null;
-    }
-    if (null == x3) m3 === k3 || c3 && u4.data == k3 || (u4.data = k3);
-    else {
-      if (e3 = "textarea" == x3 && null != k3.defaultValue ? null : e3 && n.call(u4.childNodes), !c3 && null != e3) for (m3 = {}, s3 = 0; s3 < u4.attributes.length; s3++) m3[(y3 = u4.attributes[s3]).name] = y3.value;
-      for (s3 in m3) y3 = m3[s3], "dangerouslySetInnerHTML" == s3 ? p4 = y3 : "children" == s3 || s3 in k3 || "value" == s3 && "defaultValue" in k3 || "checked" == s3 && "defaultChecked" in k3 || N(u4, s3, null, y3, o3);
-      for (s3 in k3) y3 = k3[s3], "children" == s3 ? v3 = y3 : "dangerouslySetInnerHTML" == s3 ? h4 = y3 : "value" == s3 ? w3 = y3 : "checked" == s3 ? _3 = y3 : c3 && "function" != typeof y3 || m3[s3] === y3 || N(u4, s3, y3, m3[s3], o3);
-      if (h4) c3 || p4 && (h4.__html == p4.__html || h4.__html == u4.innerHTML) || (u4.innerHTML = h4.__html), t3.__k = [];
-      else if (p4 && (u4.innerHTML = ""), L("template" == t3.type ? u4.content : u4, g(v3) ? v3 : [v3], t3, i3, r3, "foreignObject" == x3 ? "http://www.w3.org/1999/xhtml" : o3, e3, f4, e3 ? e3[0] : i3.__k && $(i3, 0), c3, a3), null != e3) for (s3 = e3.length; s3--; ) b(e3[s3]);
-      c3 && "textarea" != x3 || (s3 = "value", "progress" == x3 && null == w3 ? u4.removeAttribute("value") : null != w3 && (w3 !== u4[s3] || "progress" == x3 && !w3 || "option" == x3 && w3 != m3[s3]) && N(u4, s3, w3, m3[s3], o3), s3 = "checked", null != _3 && _3 != u4[s3] && N(u4, s3, _3, m3[s3], o3));
-    }
-    return u4;
-  }
-  function J(n2, u4, t3) {
-    try {
-      if ("function" == typeof n2) {
-        var i3 = "function" == typeof n2.__u;
-        i3 && n2.__u(), i3 && null == u4 || (n2.__u = n2(u4));
-      } else n2.current = u4;
-    } catch (n3) {
-      l.__e(n3, t3);
-    }
-  }
-  function K(n2, u4, t3) {
-    var i3, r3;
-    if (l.unmount && l.unmount(n2), (i3 = n2.ref) && (i3.current && i3.current != n2.__e || J(i3, null, u4)), null != (i3 = n2.__c)) {
-      if (i3.componentWillUnmount) try {
-        i3.componentWillUnmount();
-      } catch (n3) {
-        l.__e(n3, u4);
-      }
-      i3.base = i3.__P = i3.__n = null;
-    }
-    if (i3 = n2.__k) for (r3 = 0; r3 < i3.length; r3++) i3[r3] && K(i3[r3], u4, t3 || "function" != typeof n2.type);
-    t3 || b(n2.__e), n2.__c = n2.__ = n2.__e = void 0;
-  }
-  function Q(n2, l3, u4) {
-    return this.constructor(n2, u4);
-  }
-  function R(u4, t3, i3) {
-    var r3, o3, e3, f4;
-    t3 == document && (t3 = document.documentElement), l.__ && l.__(u4, t3), o3 = (r3 = "function" == typeof i3) ? null : i3 && i3.__k || t3.__k, e3 = [], f4 = [], q(t3, u4 = (!r3 && i3 || t3).__k = k(S, null, [u4]), o3 || d, d, t3.namespaceURI, !r3 && i3 ? [i3] : o3 ? null : t3.firstChild ? n.call(t3.childNodes) : null, e3, !r3 && i3 ? i3 : o3 ? o3.__e : t3.firstChild, r3, f4), D(e3, u4, f4), u4.props.children = null;
-  }
-  function X(n2) {
-    function l3(n3) {
-      var u4, t3;
-      return this.getChildContext || (u4 = /* @__PURE__ */ new Set(), (t3 = {})[l3.__c] = this, this.getChildContext = function() {
-        return t3;
-      }, this.componentWillUnmount = function() {
-        u4 = null;
-      }, this.shouldComponentUpdate = function(n4) {
-        this.props.value != n4.value && u4.forEach(function(n5) {
-          n5.__e = true, A(n5);
-        });
-      }, this.sub = function(n4) {
-        u4.add(n4);
-        var l4 = n4.componentWillUnmount;
-        n4.componentWillUnmount = function() {
-          u4 && u4.delete(n4), l4 && l4.call(n4);
-        };
-      }), n3.children;
-    }
-    __name(l3, "l");
-    return l3.__c = "__cC" + y++, l3.__ = n2, l3.Provider = l3.__l = (l3.Consumer = function(n3, l4) {
-      return n3.children(l4);
-    }).contextType = l3, l3;
-  }
-  var n, l, u, t, i, r, o, e, f, c, a, s, h2, p2, v, y, d, w, _, g;
-  var init_preact_module = __esm({
-    "node_modules/preact/dist/preact.module.js"() {
-      d = {};
-      w = [];
-      _ = /acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i;
-      g = Array.isArray;
-      __name(m, "m");
-      __name(b, "b");
-      __name(k, "k");
-      __name(x, "x");
-      __name(S, "S");
-      __name(C, "C");
-      __name($, "$");
-      __name(I, "I");
-      __name(P, "P");
-      __name(A, "A");
-      __name(H, "H");
-      __name(L, "L");
-      __name(T, "T");
-      __name(j, "j");
-      __name(F, "F");
-      __name(O, "O");
-      __name(z, "z");
-      __name(N, "N");
-      __name(V, "V");
-      __name(q, "q");
-      __name(B, "B");
-      __name(D, "D");
-      __name(E, "E");
-      __name(G, "G");
-      __name(J, "J");
-      __name(K, "K");
-      __name(Q, "Q");
-      __name(R, "R");
-      __name(X, "X");
-      n = w.slice, l = { __e: /* @__PURE__ */ __name(function(n2, l3, u4, t3) {
-        for (var i3, r3, o3; l3 = l3.__; ) if ((i3 = l3.__c) && !i3.__) try {
-          if ((r3 = i3.constructor) && null != r3.getDerivedStateFromError && (i3.setState(r3.getDerivedStateFromError(n2)), o3 = i3.__d), null != i3.componentDidCatch && (i3.componentDidCatch(n2, t3 || {}), o3 = i3.__d), o3) return i3.__E = i3;
-        } catch (l4) {
-          n2 = l4;
-        }
-        throw n2;
-      }, "__e") }, u = 0, t = /* @__PURE__ */ __name(function(n2) {
-        return null != n2 && void 0 === n2.constructor;
-      }, "t"), C.prototype.setState = function(n2, l3) {
-        var u4;
-        u4 = null != this.__s && this.__s != this.state ? this.__s : this.__s = m({}, this.state), "function" == typeof n2 && (n2 = n2(m({}, u4), this.props)), n2 && m(u4, n2), null != n2 && this.__v && (l3 && this._sb.push(l3), A(this));
-      }, C.prototype.forceUpdate = function(n2) {
-        this.__v && (this.__e = true, n2 && this.__h.push(n2), A(this));
-      }, C.prototype.render = S, i = [], o = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, e = /* @__PURE__ */ __name(function(n2, l3) {
-        return n2.__v.__b - l3.__v.__b;
-      }, "e"), H.__r = 0, f = Math.random().toString(8), c = "__d" + f, a = "__a" + f, s = /(PointerCapture)$|Capture$/i, h2 = 0, p2 = V(false), v = V(true), y = 0;
-    }
-  });
-
-  // node_modules/preact/hooks/dist/hooks.module.js
-  function s2(n2, t3) {
-    c2.__h && c2.__h(r2, n2, o2 || t3), o2 = 0;
-    var u4 = r2.__H || (r2.__H = { __: [], __h: [] });
-    return n2 >= u4.__.length && u4.__.push({}), u4.__[n2];
-  }
-  function h3(n2, u4) {
-    var i3 = s2(t2++, 3);
-    !c2.__s && C2(i3.__H, u4) && (i3.__ = n2, i3.u = u4, r2.__H.__h.push(i3));
-  }
-  function A2(n2) {
-    return o2 = 5, T2(function() {
-      return { current: n2 };
-    }, []);
-  }
-  function T2(n2, r3) {
-    var u4 = s2(t2++, 7);
-    return C2(u4.__H, r3) && (u4.__ = n2(), u4.__H = r3, u4.__h = n2), u4.__;
-  }
-  function x2(n2) {
-    var u4 = r2.context[n2.__c], i3 = s2(t2++, 9);
-    return i3.c = n2, u4 ? (null == i3.__ && (i3.__ = true, u4.sub(r2)), u4.props.value) : n2.__;
-  }
-  function j2() {
-    for (var n2; n2 = f2.shift(); ) {
-      var t3 = n2.__H;
-      if (n2.__P && t3) try {
-        t3.__h.some(z2), t3.__h.some(B2), t3.__h = [];
-      } catch (r3) {
-        t3.__h = [], c2.__e(r3, n2.__v);
-      }
-    }
-  }
-  function w2(n2) {
-    var t3, r3 = /* @__PURE__ */ __name(function() {
-      clearTimeout(u4), k2 && cancelAnimationFrame(t3), setTimeout(n2);
-    }, "r"), u4 = setTimeout(r3, 35);
-    k2 && (t3 = requestAnimationFrame(r3));
-  }
-  function z2(n2) {
-    var t3 = r2, u4 = n2.__c;
-    "function" == typeof u4 && (n2.__c = void 0, u4()), r2 = t3;
-  }
-  function B2(n2) {
-    var t3 = r2;
-    n2.__c = n2.__(), r2 = t3;
-  }
-  function C2(n2, t3) {
-    return !n2 || n2.length !== t3.length || t3.some(function(t4, r3) {
-      return t4 !== n2[r3];
-    });
-  }
-  var t2, r2, u2, i2, o2, f2, c2, e2, a2, v2, l2, m2, p3, k2;
-  var init_hooks_module = __esm({
-    "node_modules/preact/hooks/dist/hooks.module.js"() {
-      init_preact_module();
-      o2 = 0;
-      f2 = [];
-      c2 = l;
-      e2 = c2.__b;
-      a2 = c2.__r;
-      v2 = c2.diffed;
-      l2 = c2.__c;
-      m2 = c2.unmount;
-      p3 = c2.__;
-      __name(s2, "s");
-      __name(h3, "h");
-      __name(A2, "A");
-      __name(T2, "T");
-      __name(x2, "x");
-      __name(j2, "j");
-      c2.__b = function(n2) {
-        r2 = null, e2 && e2(n2);
-      }, c2.__ = function(n2, t3) {
-        n2 && t3.__k && t3.__k.__m && (n2.__m = t3.__k.__m), p3 && p3(n2, t3);
-      }, c2.__r = function(n2) {
-        a2 && a2(n2), t2 = 0;
-        var i3 = (r2 = n2.__c).__H;
-        i3 && (u2 === r2 ? (i3.__h = [], r2.__h = [], i3.__.some(function(n3) {
-          n3.__N && (n3.__ = n3.__N), n3.u = n3.__N = void 0;
-        })) : (i3.__h.some(z2), i3.__h.some(B2), i3.__h = [], t2 = 0)), u2 = r2;
-      }, c2.diffed = function(n2) {
-        v2 && v2(n2);
-        var t3 = n2.__c;
-        t3 && t3.__H && (t3.__H.__h.length && (1 !== f2.push(t3) && i2 === c2.requestAnimationFrame || ((i2 = c2.requestAnimationFrame) || w2)(j2)), t3.__H.__.some(function(n3) {
-          n3.u && (n3.__H = n3.u, n3.u = void 0);
-        })), u2 = r2 = null;
-      }, c2.__c = function(n2, t3) {
-        t3.some(function(n3) {
-          try {
-            n3.__h.some(z2), n3.__h = n3.__h.filter(function(n4) {
-              return !n4.__ || B2(n4);
-            });
-          } catch (r3) {
-            t3.some(function(n4) {
-              n4.__h && (n4.__h = []);
-            }), t3 = [], c2.__e(r3, n3.__v);
-          }
-        }), l2 && l2(n2, t3);
-      }, c2.unmount = function(n2) {
-        m2 && m2(n2);
-        var t3, r3 = n2.__c;
-        r3 && r3.__H && (r3.__H.__.some(function(n3) {
-          try {
-            z2(n3);
-          } catch (n4) {
-            t3 = n4;
-          }
-        }), r3.__H = void 0, t3 && c2.__e(t3, r3.__v));
-      };
-      k2 = "function" == typeof requestAnimationFrame;
-      __name(w2, "w");
-      __name(z2, "z");
-      __name(B2, "B");
-      __name(C2, "C");
-    }
-  });
-
-  // node_modules/preact/compat/dist/compat.module.js
-  function g3(n2, t3) {
-    for (var e3 in t3) n2[e3] = t3[e3];
-    return n2;
-  }
-  function E2(n2, t3) {
-    for (var e3 in n2) if ("__source" !== e3 && !(e3 in t3)) return true;
-    for (var r3 in t3) if ("__source" !== r3 && n2[r3] !== t3[r3]) return true;
-    return false;
-  }
-  function M2(n2, t3) {
-    this.props = n2, this.context = t3;
-  }
-  function V2(n2, t3, e3) {
-    return n2 && (n2.__c && n2.__c.__H && (n2.__c.__H.__.forEach(function(n3) {
-      "function" == typeof n3.__c && n3.__c();
-    }), n2.__c.__H = null), null != (n2 = g3({}, n2)).__c && (n2.__c.__P === e3 && (n2.__c.__P = t3), n2.__c.__e = true, n2.__c = null), n2.__k = n2.__k && n2.__k.map(function(n3) {
-      return V2(n3, t3, e3);
-    })), n2;
-  }
-  function W2(n2, t3, e3) {
-    return n2 && e3 && (n2.__v = null, n2.__k = n2.__k && n2.__k.map(function(n3) {
-      return W2(n3, t3, e3);
-    }), n2.__c && n2.__c.__P === t3 && (n2.__e && e3.appendChild(n2.__e), n2.__c.__e = true, n2.__c.__P = e3)), n2;
-  }
-  function P3() {
-    this.__u = 0, this.o = null, this.__b = null;
-  }
-  function j3(n2) {
-    var t3 = n2.__ && n2.__.__c;
-    return t3 && t3.__a && t3.__a(n2);
-  }
-  function B3() {
-    this.i = null, this.l = null;
-  }
-  function Z(n2) {
-    return this.getChildContext = function() {
-      return n2.context;
-    }, n2.children;
-  }
-  function Y(n2) {
-    var e3 = this, r3 = n2.h;
-    if (e3.componentWillUnmount = function() {
-      R(null, e3.v), e3.v = null, e3.h = null;
-    }, e3.h && e3.h !== r3 && e3.componentWillUnmount(), !e3.v) {
-      for (var u4 = e3.__v; null !== u4 && !u4.__m && null !== u4.__; ) u4 = u4.__;
-      e3.h = r3, e3.v = { nodeType: 1, parentNode: r3, childNodes: [], __k: { __m: u4.__m }, contains: /* @__PURE__ */ __name(function() {
-        return true;
-      }, "contains"), namespaceURI: r3.namespaceURI, insertBefore: /* @__PURE__ */ __name(function(n3, t3) {
-        this.childNodes.push(n3), e3.h.insertBefore(n3, t3);
-      }, "insertBefore"), removeChild: /* @__PURE__ */ __name(function(n3) {
-        this.childNodes.splice(this.childNodes.indexOf(n3) >>> 1, 1), e3.h.removeChild(n3);
-      }, "removeChild") };
-    }
-    R(k(Z, { context: e3.context }, n2.__v), e3.v);
-  }
-  function $2(n2, e3) {
-    var r3 = k(Y, { __v: n2, h: e3 });
-    return r3.containerInfo = e3, r3;
-  }
-  var T3, A3, O2, U2, H2, q3, G2, J2, K2, Q2, X2, en, rn, un, on, ln, fn;
-  var init_compat_module = __esm({
-    "node_modules/preact/compat/dist/compat.module.js"() {
-      init_preact_module();
-      init_preact_module();
-      init_hooks_module();
-      init_hooks_module();
-      __name(g3, "g");
-      __name(E2, "E");
-      __name(M2, "M");
-      (M2.prototype = new C()).isPureReactComponent = true, M2.prototype.shouldComponentUpdate = function(n2, t3) {
-        return E2(this.props, n2) || E2(this.state, t3);
-      };
-      T3 = l.__b;
-      l.__b = function(n2) {
-        n2.type && n2.type.__f && n2.ref && (n2.props.ref = n2.ref, n2.ref = null), T3 && T3(n2);
-      };
-      A3 = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.forward_ref") || 3911;
-      O2 = l.__e;
-      l.__e = function(n2, t3, e3, r3) {
-        if (n2.then) {
-          for (var u4, o3 = t3; o3 = o3.__; ) if ((u4 = o3.__c) && u4.__c) return null == t3.__e && (t3.__e = e3.__e, t3.__k = e3.__k || []), u4.__c(n2, t3);
-        }
-        O2(n2, t3, e3, r3);
-      };
-      U2 = l.unmount;
-      __name(V2, "V");
-      __name(W2, "W");
-      __name(P3, "P");
-      __name(j3, "j");
-      __name(B3, "B");
-      l.unmount = function(n2) {
-        var t3 = n2.__c;
-        t3 && (t3.__z = true), t3 && t3.__R && t3.__R(), t3 && 32 & n2.__u && (n2.type = null), U2 && U2(n2);
-      }, (P3.prototype = new C()).__c = function(n2, t3) {
-        var e3 = t3.__c, r3 = this;
-        null == r3.o && (r3.o = []), r3.o.push(e3);
-        var u4 = j3(r3.__v), o3 = false, i3 = /* @__PURE__ */ __name(function() {
-          o3 || r3.__z || (o3 = true, e3.__R = null, u4 ? u4(f4) : f4());
-        }, "i");
-        e3.__R = i3;
-        var l3 = e3.__P;
-        e3.__P = null;
-        var f4 = /* @__PURE__ */ __name(function() {
-          if (!--r3.__u) {
-            if (r3.state.__a) {
-              var n3 = r3.state.__a;
-              r3.__v.__k[0] = W2(n3, n3.__c.__P, n3.__c.__O);
-            }
-            var t4;
-            for (r3.setState({ __a: r3.__b = null }); t4 = r3.o.pop(); ) t4.__P = l3, t4.forceUpdate();
-          }
-        }, "f");
-        r3.__u++ || 32 & t3.__u || r3.setState({ __a: r3.__b = r3.__v.__k[0] }), n2.then(i3, i3);
-      }, P3.prototype.componentWillUnmount = function() {
-        this.o = [];
-      }, P3.prototype.render = function(n2, e3) {
-        if (this.__b) {
-          if (this.__v.__k) {
-            var r3 = document.createElement("div"), o3 = this.__v.__k[0].__c;
-            this.__v.__k[0] = V2(this.__b, r3, o3.__O = o3.__P);
-          }
-          this.__b = null;
-        }
-        var i3 = e3.__a && k(S, null, n2.fallback);
-        return i3 && (i3.__u &= -33), [k(S, null, e3.__a ? null : n2.children), i3];
-      };
-      H2 = /* @__PURE__ */ __name(function(n2, t3, e3) {
-        if (++e3[1] === e3[0] && n2.l.delete(t3), n2.props.revealOrder && ("t" !== n2.props.revealOrder[0] || !n2.l.size)) for (e3 = n2.i; e3; ) {
-          for (; e3.length > 3; ) e3.pop()();
-          if (e3[1] < e3[0]) break;
-          n2.i = e3 = e3[2];
-        }
-      }, "H");
-      __name(Z, "Z");
-      __name(Y, "Y");
-      __name($2, "$");
-      (B3.prototype = new C()).__a = function(n2) {
-        var t3 = this, e3 = j3(t3.__v), r3 = t3.l.get(n2);
-        return r3[0]++, function(u4) {
-          var o3 = /* @__PURE__ */ __name(function() {
-            t3.props.revealOrder ? (r3.push(u4), H2(t3, n2, r3)) : u4();
-          }, "o");
-          e3 ? e3(o3) : o3();
-        };
-      }, B3.prototype.render = function(n2) {
-        this.i = null, this.l = /* @__PURE__ */ new Map();
-        var t3 = F(n2.children);
-        n2.revealOrder && "b" === n2.revealOrder[0] && t3.reverse();
-        for (var e3 = t3.length; e3--; ) this.l.set(t3[e3], this.i = [1, 0, this.i]);
-        return n2.children;
-      }, B3.prototype.componentDidUpdate = B3.prototype.componentDidMount = function() {
-        var n2 = this;
-        this.l.forEach(function(t3, e3) {
-          H2(n2, e3, t3);
-        });
-      };
-      q3 = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.element") || 60103;
-      G2 = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/;
-      J2 = /^on(Ani|Tra|Tou|BeforeInp|Compo)/;
-      K2 = /[A-Z0-9]/g;
-      Q2 = "undefined" != typeof document;
-      X2 = /* @__PURE__ */ __name(function(n2) {
-        return ("undefined" != typeof Symbol && "symbol" == typeof Symbol() ? /fil|che|rad/ : /fil|che|ra/).test(n2);
-      }, "X");
-      C.prototype.isReactComponent = true, ["componentWillMount", "componentWillReceiveProps", "componentWillUpdate"].forEach(function(t3) {
-        Object.defineProperty(C.prototype, t3, { configurable: true, get: /* @__PURE__ */ __name(function() {
-          return this["UNSAFE_" + t3];
-        }, "get"), set: /* @__PURE__ */ __name(function(n2) {
-          Object.defineProperty(this, t3, { configurable: true, writable: true, value: n2 });
-        }, "set") });
-      });
-      en = l.event;
-      l.event = function(n2) {
-        return en && (n2 = en(n2)), n2.persist = function() {
-        }, n2.isPropagationStopped = function() {
-          return this.cancelBubble;
-        }, n2.isDefaultPrevented = function() {
-          return this.defaultPrevented;
-        }, n2.nativeEvent = n2;
-      };
-      un = { configurable: true, get: /* @__PURE__ */ __name(function() {
-        return this.class;
-      }, "get") };
-      on = l.vnode;
-      l.vnode = function(n2) {
-        "string" == typeof n2.type && (function(n3) {
-          var t3 = n3.props, e3 = n3.type, u4 = {}, o3 = -1 == e3.indexOf("-");
-          for (var i3 in t3) {
-            var l3 = t3[i3];
-            if (!("value" === i3 && "defaultValue" in t3 && null == l3 || Q2 && "children" === i3 && "noscript" === e3 || "class" === i3 || "className" === i3)) {
-              var f4 = i3.toLowerCase();
-              "defaultValue" === i3 && "value" in t3 && null == t3.value ? i3 = "value" : "download" === i3 && true === l3 ? l3 = "" : "translate" === f4 && "no" === l3 ? l3 = false : "o" === f4[0] && "n" === f4[1] ? "ondoubleclick" === f4 ? i3 = "ondblclick" : "onchange" !== f4 || "input" !== e3 && "textarea" !== e3 || X2(t3.type) ? "onfocus" === f4 ? i3 = "onfocusin" : "onblur" === f4 ? i3 = "onfocusout" : J2.test(i3) && (i3 = f4) : f4 = i3 = "oninput" : o3 && G2.test(i3) ? i3 = i3.replace(K2, "-$&").toLowerCase() : null === l3 && (l3 = void 0), "oninput" === f4 && u4[i3 = f4] && (i3 = "oninputCapture"), u4[i3] = l3;
-            }
-          }
-          "select" == e3 && (u4.multiple && Array.isArray(u4.value) && (u4.value = F(t3.children).forEach(function(n4) {
-            n4.props.selected = -1 != u4.value.indexOf(n4.props.value);
-          })), null != u4.defaultValue && (u4.value = F(t3.children).forEach(function(n4) {
-            n4.props.selected = u4.multiple ? -1 != u4.defaultValue.indexOf(n4.props.value) : u4.defaultValue == n4.props.value;
-          }))), t3.class && !t3.className ? (u4.class = t3.class, Object.defineProperty(u4, "className", un)) : t3.className && (u4.class = u4.className = t3.className), n3.props = u4;
-        })(n2), n2.$$typeof = q3, on && on(n2);
-      };
-      ln = l.__r;
-      l.__r = function(n2) {
-        ln && ln(n2), rn = n2.__c;
-      };
-      fn = l.diffed;
-      l.diffed = function(n2) {
-        fn && fn(n2);
-        var t3 = n2.props, e3 = n2.__e;
-        null != e3 && "textarea" === n2.type && "value" in t3 && t3.value !== e3.value && (e3.value = null == t3.value ? "" : t3.value), rn = null;
-      };
     }
   });
 
@@ -15222,1158 +14581,6 @@ void main() {
     }
   });
 
-  // src/vendor/liquid-glass/glass-adapt.ts
-  function readLevels(picture, box, scale3, fill) {
-    if (reader === void 0) reader = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    const w3 = Math.max(2, Math.min(READ, Math.round(box.w / scale3)));
-    const h4 = Math.max(2, Math.min(READ, Math.round(box.h / scale3)));
-    if (!reader) return null;
-    if (reader.canvas.width < w3 || reader.canvas.height < h4) {
-      reader.canvas.width = Math.max(reader.canvas.width, w3);
-      reader.canvas.height = Math.max(reader.canvas.height, h4);
-    }
-    reader.fillStyle = fill;
-    reader.fillRect(0, 0, w3, h4);
-    reader.drawImage(picture, box.x, box.y, box.w, box.h, 0, 0, w3, h4);
-    let data;
-    try {
-      data = reader.getImageData(0, 0, w3, h4).data;
-    } catch {
-      reader = void 0;
-      return null;
-    }
-    const at3 = /* @__PURE__ */ __name((x3, y3) => {
-      const i3 = (Math.min(h4 - 1, y3) * w3 + Math.min(w3 - 1, x3)) * 4;
-      return (0.2126 * data[i3] + 0.7152 * data[i3 + 1] + 0.0722 * data[i3 + 2]) / 255;
-    }, "at");
-    let sum = 0;
-    let squares = 0;
-    let bright = 0;
-    let detail = 0;
-    for (let y3 = 0; y3 < GRID; y3++) {
-      for (let x3 = 0; x3 < GRID; x3++) {
-        const a3 = Math.abs(Math.sin(x3 * 12.9898 + y3 * 78.233) * 43758.5453) % 1;
-        const b2 = Math.abs(Math.sin(x3 * 39.3468 + y3 * 11.135) * 43758.5453) % 1;
-        const px2 = Math.floor((x3 + a3) / GRID * w3);
-        const py = Math.floor((y3 + b2) / GRID * h4);
-        const l3 = at3(px2, py);
-        detail += Math.abs((at3(px2 + 1, py) + at3(px2 + 2, py)) / 2 - l3) + Math.abs((at3(px2, py + 1) + at3(px2, py + 2)) / 2 - l3);
-        sum += l3;
-        squares += l3 * l3;
-        bright += l3 >= 0.6 ? 1 : 0;
-      }
-    }
-    const n2 = GRID * GRID;
-    const coarse = Math.min(2, Math.max(1, 1 / scale3));
-    const luma = sum / n2;
-    return { luma, contrast: Math.min(1, 2 * Math.sqrt(Math.max(0, squares / n2 - luma * luma))), bright: bright / n2, detail: Math.min(1, 2 * detail * coarse / n2) };
-  }
-  function createAdapting(clear, dark) {
-    let target2 = null;
-    let shown2 = null;
-    let tone = dark ? "dark" : "light";
-    let labels2 = dark ? 1 : 0;
-    let calling = 0;
-    const matters = /* @__PURE__ */ __name((next) => {
-      if (!target2) return true;
-      if (!clear) return Object.keys(next).some((key5) => Math.abs(next[key5] - target2[key5]) > STEP.reading);
-      const [now2, then] = [clearLook(target2), clearLook(next)];
-      return toneOver(next, tone) !== toneOver(target2, tone) || Math.abs(then.dim - now2.dim) >= STEP.dim || Math.abs(then.frost - now2.frost) >= STEP.frost;
-    }, "matters");
-    return {
-      /** Takes a reading; whether the glass has something to do about it. */
-      read: /* @__PURE__ */ __name((levels) => {
-        if (!matters(levels)) return false;
-        target2 = levels;
-        return true;
-      }, "read"),
-      /** Whether it still moves. `still`: no motion, it takes what it read at once. */
-      step: /* @__PURE__ */ __name((dt, still2) => {
-        if (!target2) return false;
-        const first = !shown2;
-        let moving = false;
-        if (!shown2 || still2) shown2 = target2;
-        else if (shown2 !== target2) {
-          const k3 = 1 - Math.exp(-Math.min(dt, 0.1) / (clear ? SETTLE.clear : SETTLE.frosted));
-          const next = { ...shown2 };
-          for (const key5 of Object.keys(next)) next[key5] += (target2[key5] - next[key5]) * k3;
-          moving = Object.keys(next).some((key5) => Math.abs(next[key5] - target2[key5]) > 4e-3);
-          shown2 = moving ? next : target2;
-        }
-        if (clear) {
-          const wanted = toneOver(target2, tone);
-          calling = wanted === tone ? 0 : calling + dt;
-          if (wanted !== tone && (first || still2 || calling >= SETTLE.hold)) {
-            tone = wanted;
-            calling = 0;
-          }
-          const to = tone === "dark" ? 1 : 0;
-          labels2 = first || still2 ? to : labels2 < to ? Math.min(to, labels2 + dt / SETTLE.fade) : Math.max(to, labels2 - dt / SETTLE.fade);
-          moving ||= labels2 !== to || calling > 0;
-        }
-        return moving;
-      }, "step"),
-      /** The labels' tone on clear glass, once it has read the page. (On frosted glass it is the glass's own.) */
-      tone: /* @__PURE__ */ __name(() => clear && target2 ? tone : null, "tone"),
-      /** `called`: the labels a strong colour of the glass calls for, whatever is behind it (`labelsOn`). */
-      apply: /* @__PURE__ */ __name((face2, called = null) => {
-        if (!shown2) return;
-        const busy = busyOf(shown2);
-        if (clear) {
-          const look = clearLook(shown2);
-          face2.frost = Math.max(face2.frost ?? 0, Math.round(look.frost / 1.5) * 1.5);
-          const light = called ? called === "light" ? 1 : 0 : labels2;
-          face2.dim = look.dim * light * light * (3 - 2 * light);
-          return;
-        }
-        const veil = Math.round(busy * 12) / 64;
-        face2.lift = face2.lift * (1 - veil) + ((called ? called === "light" : dark) ? 0 : veil);
-        face2.gain *= 1 - veil;
-        face2.curve *= 1 - veil;
-        face2.saturation *= 1 - veil;
-        const flat = shown2.luma * (1 - busy) * (1 - smooth2(0.1, 0.4, shown2.contrast));
-        face2.shadow = { ...face2.shadow, alpha: Math.min(1, face2.shadow.alpha * (1 + SHADOW.text * busy) * (1 - SHADOW.light * smooth2(0.6, 0.95, flat))) };
-      }, "apply")
-    };
-  }
-  var SETTLE, CLEAR, SHADOW, STEP, GRID, READ, smooth2, busyOf, reader, clearLook, toneOver;
-  var init_glass_adapt = __esm({
-    "src/vendor/liquid-glass/glass-adapt.ts"() {
-      SETTLE = { frosted: 0.29, clear: 0.55, hold: 0.35, fade: 0.5 };
-      CLEAR = { dim: 0.35, busy: 0.25, frost: 3 };
-      SHADOW = { text: 1.5, light: 0.5 };
-      STEP = { reading: 0.03, dim: 0.06, frost: 1 };
-      GRID = 16;
-      READ = 384;
-      smooth2 = /* @__PURE__ */ __name((from, to, x3) => {
-        const t3 = Math.min(1, Math.max(0, (x3 - from) / (to - from)));
-        return t3 * t3 * (3 - 2 * t3);
-      }, "smooth");
-      busyOf = /* @__PURE__ */ __name((levels) => smooth2(0.1, 0.4, levels.detail), "busyOf");
-      __name(readLevels, "readLevels");
-      clearLook = /* @__PURE__ */ __name((levels) => {
-        const busy = busyOf(levels);
-        const dim = CLEAR.dim * smooth2(0.3, 0.75, Math.max(levels.luma, 2 * levels.bright)) + CLEAR.busy * busy * smooth2(0.03, 0.2, levels.bright);
-        return { dim, frost: CLEAR.frost * busy };
-      }, "clearLook");
-      toneOver = /* @__PURE__ */ __name((levels, was) => was === "light" ? levels.luma < 0.6 || levels.contrast > 0.32 ? "dark" : "light" : levels.luma > 0.7 && levels.contrast < 0.22 ? "light" : "dark", "toneOver");
-      __name(createAdapting, "createAdapting");
-    }
-  });
-
-  // node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
-  function u3(e3, t3, n2, o3, i3, u4) {
-    t3 || (t3 = {});
-    var a3, c3, p4 = t3;
-    if ("ref" in p4) for (c3 in p4 = {}, t3) "ref" == c3 ? a3 = t3[c3] : p4[c3] = t3[c3];
-    var l3 = { type: e3, props: p4, key: n2, ref: a3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f3, __i: -1, __u: 0, __source: i3, __self: u4 };
-    if ("function" == typeof e3 && (a3 = e3.defaultProps)) for (c3 in a3) void 0 === p4[c3] && (p4[c3] = a3[c3]);
-    return l.vnode && l.vnode(l3), l3;
-  }
-  var f3;
-  var init_jsxRuntime_module = __esm({
-    "node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js"() {
-      init_preact_module();
-      init_preact_module();
-      f3 = 0;
-      __name(u3, "u");
-    }
-  });
-
-  // src/vendor/liquid-glass/glass-surface.tsx
-  function useGlassSurface(own, otherwise = "liquid") {
-    const around2 = x2(SurfaceContext);
-    return own ?? around2 ?? otherwise;
-  }
-  function labelsOn(color2, alpha2) {
-    if (alpha2 < 0.45) return null;
-    const luma = 0.2126 * color2[0] + 0.7152 * color2[1] + 0.0722 * color2[2];
-    return luma < 0.52 ? "light" : luma > 0.78 ? "dark" : null;
-  }
-  function frameOf(dark, body2 = 1) {
-    const { shine, sheen, hairline, hairlineCap } = dark ? FROSTED.dark : FROSTED.light;
-    return { shine, sheen, hairline, hairlineCap, body: body2 };
-  }
-  function faceOf(surface, width2, height, dark, floating = false, amount = 0.5) {
-    const tone = dark ? FROSTED.dark : FROSTED.light;
-    const shorter = Math.max(1, Math.min(width2, height));
-    const panel = clamp2((shorter - 64) / 96);
-    const { control, panel: wide, floating: high, floatingDark } = FROSTED.shadow;
-    const hybrid = surface === "hybrid";
-    const bare = surface === "clear";
-    const more2 = surface === "frosted" ? clamp2(amount) - 0.5 : 0;
-    const range = 1 - (dark ? 0.3 : 0.5) * more2;
-    const made = !more2 ? tone : { ...tone, lift: dark ? tone.lift : clamp2(tone.lift * (1 + 0.5 * more2)), gain: tone.gain * range, curve: tone.curve * range, saturation: tone.saturation * (1 - 0.4 * more2) };
-    return {
-      ...made,
-      ...more2 ? { frost: FROSTED.frost * (1 + 0.8 * more2) } : void 0,
-      ...bare ? { frost: 0, lift: 0, gain: 1, curve: 0, saturation: 1, split: CLEAR2.split } : void 0,
-      ...hybrid && dark ? HYBRID.dark : void 0,
-      shine: tone.shine * (hybrid ? HYBRID.shine : 1),
-      ...bare ? dark ? CLEAR2.dark : CLEAR2.light : void 0,
-      dark,
-      follow: hybrid && !dark ? HYBRID.follow : void 0,
-      // On a dark page the light is the kit's own, and the face draws no line around itself.
-      ...hybrid && dark ? { kitLight: 0.6, hairline: 0 } : void 0,
-      bezel: Math.min(20, shorter * (bare ? CLEAR2.bezel : 0.25)),
-      pull: Math.min(bare ? CLEAR2.pull : 1, 120 / shorter),
-      shadow: floating ? dark ? floatingDark : high : { y: lerp(control.y, wide.y, panel), sigma: lerp(control.sigma, wide.sigma, panel), alpha: lerp(control.alpha, wide.alpha, panel) }
-    };
-  }
-  var SurfaceContext, FROSTED, CLEAR2, HYBRID;
-  var init_glass_surface = __esm({
-    "src/vendor/liquid-glass/glass-surface.tsx"() {
-      "use client";
-      init_compat_module();
-      init_engine();
-      init_jsxRuntime_module();
-      SurfaceContext = X(null);
-      __name(useGlassSurface, "useGlassSurface");
-      FROSTED = {
-        frost: 10,
-        light: { gamma: 1.4, lift: 128 / 255, gain: 0.55, curve: 0.06, saturation: 1.2, shine: 0.198, sheen: 0.099, hairline: 0.38, hairlineCap: 0.3 },
-        dark: { gamma: 0.8, lift: 30 / 255, gain: 0.83, curve: 0.405, saturation: 1.3, shine: 0.275, sheen: 0.0825, hairline: 0.46, hairlineCap: 0 },
-        /** The drop shadow: how far down, its deviation and its strength, under a control, a panel and glass that floats. */
-        shadow: {
-          control: { y: 7, sigma: 2.2, alpha: 0.012 },
-          panel: { y: 8, sigma: 12, alpha: 0.06 },
-          floating: { y: 8, sigma: 24, alpha: 0.12 },
-          floatingDark: { y: 8, sigma: 24, alpha: 0.18 }
-        }
-      };
-      CLEAR2 = { bezel: 0.36, pull: 1.3, split: 0.22, light: { shine: 0.165, sheen: 0.099, hairline: 0.34, hairlineCap: 0.3 }, dark: { shine: 0.22, sheen: 0.0825, hairline: 0.34, hairlineCap: 0 } };
-      __name(labelsOn, "labelsOn");
-      __name(frameOf, "frameOf");
-      HYBRID = { follow: 1, shine: 1.5, dark: { gain: 0.62, curve: 0.34 } };
-      __name(faceOf, "faceOf");
-    }
-  });
-
-  // src/vendor/liquid-glass/glass-layer.tsx
-  function whenSettled(hold2, take) {
-    const settle = /* @__PURE__ */ __name(() => {
-      const wait2 = Math.max(settleFrom, movedAt + SETTLE2.after) - performance.now();
-      if (wait2 > 0) return hold2(window.setTimeout(settle, wait2));
-      settleFrom = performance.now() + SETTLE2.apart;
-      hold2(0);
-      take();
-    }, "settle");
-    hold2(window.setTimeout(settle, SETTLE2.after));
-  }
-  function GlassStyles() {
-    return /* @__PURE__ */ u3("style", { href: "liquid-glass", precedence: "default", children: GLASS_CSS });
-  }
-  function GlassLayer({
-    material = "clear",
-    droplet = "none",
-    tint: ownTint,
-    blur: ownBlur,
-    backdrop,
-    live: live2 = false,
-    slack = 0,
-    except,
-    trigger: trigger3,
-    disabled: disabled2 = false,
-    swell = true,
-    flash = 0,
-    pulse,
-    pulseHold,
-    pull = true,
-    restHeight,
-    optics,
-    surface: ownSurface,
-    darkSurface,
-    look,
-    floating = false
-  }) {
-    const given = useGlassSurface(ownSurface === "clear" ? void 0 : ownSurface);
-    const around2 = ownSurface === "clear" ? ownSurface : given;
-    const surfaced = material === "clear" && around2 !== "liquid" ? around2 : null;
-    const surfacedDark = surfaced && (darkSurface ?? surfaced);
-    const looked = surfaced === "frosted" || surfaced === "clear" ? look : void 0;
-    const amount = looked?.amount ?? 0.5;
-    const dye = looked?.color ?? "";
-    const adaptive = !!looked?.adaptive;
-    const squircle = !!looked;
-    const tint = ownTint ?? 0.6;
-    const blur = ownBlur ?? 0;
-    const covers = !surfaced && ownTint === void 0 && ownBlur === void 0 && optics?.dark?.tint === void 0;
-    const canvasRef = A2(null);
-    const dropletRef = A2(droplet);
-    dropletRef.current = droplet;
-    const roomX = Math.max(0, typeof slack === "number" ? slack : slack.x ?? 0);
-    const roomY = Math.max(0, typeof slack === "number" ? slack : slack.y ?? 0);
-    const fixedWidth = typeof slack === "object" && !!slack.fixedWidth;
-    const tuneRef = A2({ tint, blur, covers, optics, restHeight, surfaced, surfacedDark, floating, amount, dye, adaptive, squircle });
-    tuneRef.current = { tint, blur, covers, optics, restHeight, surfaced, surfacedDark, floating, amount, dye, adaptive, squircle };
-    const pokeRef = A2(null);
-    h3(() => pokeRef.current?.(), [droplet, tint, blur, covers, optics, restHeight, surfaced, surfacedDark, floating, amount, dye, adaptive, squircle]);
-    const pulseRef = A2(null);
-    const pulseHoldRef = A2(pulseHold);
-    pulseHoldRef.current = pulseHold;
-    const nodRef = A2(null);
-    const lastDroplet = A2(droplet);
-    h3(() => {
-      const from = lastDroplet.current;
-      lastDroplet.current = droplet;
-      if (from !== droplet && from !== "none" && droplet !== "none") nodRef.current?.();
-    }, [droplet]);
-    const lastPulse = A2(pulse);
-    h3(() => {
-      if (Object.is(lastPulse.current, pulse)) return;
-      lastPulse.current = pulse;
-      pulseRef.current?.();
-    }, [pulse]);
-    h3(() => {
-      const canvas2 = canvasRef.current;
-      const host = canvas2?.parentElement;
-      const ctx = canvas2?.getContext("2d");
-      const engine2 = disabled2 ? null : getGlassEngine();
-      if (!canvas2 || !host || !ctx || !engine2) return;
-      const clear = material === "clear";
-      let w3 = 0;
-      let h4 = 0;
-      let hasDroplet = false;
-      let corner = null;
-      let corners = null;
-      let surface = [1, 1, 1];
-      let color2 = [
-        [1, 1, 1],
-        [1, 1, 1]
-      ];
-      let border = null;
-      let borderAlpha = 1;
-      let outline = null;
-      let darkGlass = false;
-      let dyed;
-      let colorT = 1;
-      let unpaintable = false;
-      let sampled = false;
-      let pressed2 = false;
-      let hovered = false;
-      let ready = false;
-      const page2 = {
-        canvas: document.createElement("canvas"),
-        ctx: null,
-        key: "",
-        at: 0,
-        stale: true,
-        /** The surface colour the picture was last filled with. */
-        fill: "",
-        /** What it was painted with, to tell a new one that comes out the same (`noting`), and how many did not. */
-        notes: [],
-        /** Pictures taken, and how many in a row came out other than the one before. */
-        taken: 0,
-        others: 0,
-        changes: 0,
-        // Where the glass and the page were when the picture was taken, and what the walk found:
-        // elements pinned to the viewport, and whether everything else scrolls as one piece.
-        size: "",
-        lx: 0,
-        ly: 0,
-        sx: 0,
-        sy: 0,
-        pinned: [],
-        /** Those of them the glass touched when the picture was taken, the only ones painted into it, and where, measured from the glass's place then. */
-        painted: [],
-        pins: [],
-        rigid: false,
-        // A picture with room to spare (`slack`): how much each way (device px), the scale and offset
-        // it was drawn at, and the part of the page it holds, measured from where the glass was.
-        ex: 0,
-        ey: 0,
-        a: 1,
-        d: 1,
-        e: 0,
-        f: 0,
-        box: { left: 0, top: 0, right: 0, bottom: 0 },
-        /** The size of the glass's canvas and the place the picture was read from, the last time it was. */
-        read: "",
-        /** A scroll asked for the frame being drawn: the page went by as one piece, nothing behind the glass changed. */
-        scrolled: false,
-        timer: 0,
-        /** The glass this one melted into when the picture was taken (COHESION): left out of it. */
-        near: void 0
-      };
-      const press2 = { x: 0, v: 0 };
-      const growX = { x: 0, v: 0 };
-      const growY = { x: 0, v: 0 };
-      const scale3 = { x: 1, v: 0 };
-      const drop = { x: 0, v: 0 };
-      let buds = [];
-      const rode = [];
-      const ride = /* @__PURE__ */ __name((i3, dx, size, out) => {
-        const key5 = `${dx.toFixed(1)}|${size.toFixed(3)}|${out.toFixed(3)}`;
-        if (rode[i3] === key5) return;
-        rode[i3] = key5;
-        const style = buds[i3].el.style;
-        style.setProperty("--glass-drop-x", `${dx.toFixed(1)}px`);
-        style.setProperty("--glass-drop-size", size.toFixed(3));
-        style.setProperty("--glass-drop-out", out.toFixed(3));
-      }, "ride");
-      let budPull = 0;
-      let budRise = 0;
-      let budSide = 0;
-      let budClock = 0;
-      const budSprings = [];
-      let closing = 0;
-      let settle = 0;
-      let nod = 0;
-      let nodDue = false;
-      const playNod = /* @__PURE__ */ __name(() => {
-        nodDue = false;
-        if (hovered) {
-          growX.v += PULSE_KICK.x;
-          growY.v += PULSE_KICK.y;
-        } else nod = PULSE;
-      }, "playNod");
-      let bend = 0;
-      let bendFrom = 0;
-      let bent = "";
-      let unstretched = "";
-      let unstretchedAt = "";
-      let stretchRoom = 0;
-      const setBend = /* @__PURE__ */ __name((next) => {
-        if (bent === next) return;
-        bent = next;
-        if (next) host.style.setProperty("--glass-bend", next);
-        else host.style.removeProperty("--glass-bend");
-      }, "setBend");
-      const maxScale = /* @__PURE__ */ __name(() => 1 + 2 * MAX_GROW_PX / Math.max(w3, 1), "maxScale");
-      let cover = 0;
-      let covering = null;
-      let letGo = 0;
-      const overText = /* @__PURE__ */ __name((text4) => {
-        if (text4 || covering === null) {
-          clearTimeout(letGo);
-          letGo = 0;
-          if (covering === null) cover = text4 ? 1 : 0;
-          if (covering !== (text4 ? 1 : 0) && (text4 || covering !== null)) view.dirty = true;
-          covering = text4 ? 1 : 0;
-          if (text4) engine2.wake();
-        } else if (covering && !letGo) {
-          letGo = window.setTimeout(() => {
-            letGo = 0;
-            covering = 0;
-            engine2.wake();
-          }, OVER_TEXT.after);
-        }
-      }, "overText");
-      let adapting = null;
-      let adaptingAs = "";
-      let readAt = 0;
-      let readLater = 0;
-      let levels = null;
-      let levelsOf = "";
-      let answered = false;
-      const readPage = /* @__PURE__ */ __name((at3) => {
-        clearTimeout(readLater);
-        const now2 = performance.now();
-        const wait2 = readAt + READ_EVERY - now2;
-        if (wait2 > 0) {
-          readLater = window.setTimeout(() => readPage(at3), wait2);
-          return;
-        }
-        readAt = now2;
-        const of = `${page2.changes}|${at3.x}|${at3.y}|${w3}|${h4}|${at3.a}|${at3.d}|${page2.fill}`;
-        if (adapting && of !== levelsOf) {
-          levelsOf = of;
-          levels = readLevels(page2.canvas, { x: at3.x, y: at3.y, w: w3 * at3.a, h: h4 * at3.d }, at3.a, page2.fill);
-        }
-        if (!levels || !adapting?.read(levels)) return;
-        answered = true;
-        view.dirty = true;
-        engine2.wake();
-      }, "readPage");
-      const setTone = /* @__PURE__ */ __name(() => {
-        const called = dyed && labelsOn(dyed.color, dyed.alpha);
-        const tone = called ? called === "light" ? "dark" : "light" : adapting?.tone() ?? (darkGlass ? "dark" : "light");
-        if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone;
-      }, "setTone");
-      const view = {
-        canvas: canvas2,
-        ctx,
-        dirty: true,
-        visible: false,
-        // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
-        // button and takes the flash of a press; one that holds still (a card) is a surface.
-        button: swell,
-        flash,
-        // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
-        pull: pull && swell,
-        grow: 1,
-        step: /* @__PURE__ */ __name((dt, still2) => {
-          const to = covering ?? 0;
-          const veiling = cover !== to;
-          if (veiling) {
-            cover += (to - cover) * Math.min(1, dt * (to ? OVER_TEXT.in : OVER_TEXT.out));
-            if (still2 || Math.abs(to - cover) < 4e-3) {
-              cover = to;
-              view.dirty = true;
-            }
-          }
-          const answering = !!adapting?.step(dt, still2);
-          if (adapting && (answering || answered)) {
-            setTone();
-            view.dirty = true;
-          }
-          answered = answering;
-          if (still2) {
-            press2.x = growX.x = growY.x = press2.v = growX.v = growY.v = 0;
-            drop.x = hasDroplet && dropletRef.current === "apart" ? 1 : 0;
-            drop.v = 0;
-            for (const b3 of budSprings) {
-              b3.x = drop.x;
-              b3.v = 0;
-            }
-            closing = drop.x ? 0 : 1;
-            bendFrom = hovered ? 1 : 0;
-            settle = nod = bend = 0;
-            nodDue = false;
-            setBend("");
-            scale3.x = 1;
-            view.grow = 1;
-            if (colorT !== 1) view.dirty = true;
-            colorT = 1;
-            return false;
-          }
-          const greeting = settle > 0;
-          settle = Math.max(0, settle - dt);
-          const nodding = nod > 0;
-          nod = Math.max(0, nod - dt);
-          const hov = hovered || greeting || nodding ? 1 : 0;
-          const down = pressed2 || swell && view.held === true || greeting;
-          const target3 = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1;
-          const a3 = stepSpring(press2, down ? 1 : 0, SPRINGS.press, dt);
-          const b2 = stepSpring(growX, hov, SPRINGS.hoverX, dt);
-          const c3 = stepSpring(growY, hov, SPRINGS.hoverY, dt);
-          const d3 = stepSpring(scale3, target3, SPRINGS.press, dt);
-          const apart = dropletRef.current === "apart" && view.visible && !pressed2;
-          const row = buds.length > 0;
-          let e3 = hasDroplet ? stepSpring(drop, apart ? 1 : 0, row ? apart ? SPRINGS.budBody : SPRINGS.budIn : apart ? SPRINGS.dropletOut : SPRINGS.dropletIn, dt) : false;
-          budClock = row && apart ? budClock + dt : 0;
-          for (let i3 = 0; i3 < buds.length; i3++) {
-            const out = apart && budClock >= BUD.wait + (i3 ? BUD.lead + (i3 - 1) * BUD.stagger : 0);
-            if (stepSpring(budSprings[i3] ??= { x: 0, v: 0 }, out ? 1 : 0, out ? SPRINGS.budOut : SPRINGS.budIn, dt) || apart && !out) e3 = true;
-          }
-          closing = clamp2(closing + (apart ? -1 : 1) * dt * 12);
-          if (nodDue && (apart || drop.x < NOD_AT)) playNod();
-          bend = clamp2(bend + ((greeting ? 1 : 0) - bend) * Math.min(1, dt * (greeting ? PULSE_BEND.in : PULSE_BEND.out)));
-          if (!greeting && bend < 4e-3) bend = 0;
-          bendFrom = clamp2(bendFrom + (hov - bendFrom) * Math.min(1, dt * (hov > bendFrom ? PULSE_BEND.even : PULSE_BEND.back)));
-          const by = bend * PULSE_BEND.amount * 2 * HOVER_GROW;
-          setBend(bend ? `${(1 + by * (growX.x - bendFrom) * h4 / Math.max(w3, 1)).toFixed(4)} ${(1 + by * (growY.x - bendFrom)).toFixed(4)}` : "");
-          view.grow = scale3.x;
-          const fading = 1 - colorT > 4e-3;
-          colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1;
-          return a3 || b2 || c3 || d3 || e3 || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || clear && live2 && view.visible;
-        }, "step"),
-        lens: /* @__PURE__ */ __name((refresh) => {
-          if (refresh) {
-            w3 = host.offsetWidth;
-            h4 = host.offsetHeight;
-            const style = getComputedStyle(host);
-            const pxOf = /* @__PURE__ */ __name((rounding) => rounding.endsWith("%") ? Math.min(w3, h4) * parseFloat(rounding) / 100 : parseFloat(rounding) || 0, "pxOf");
-            const px3 = pxOf(style.borderTopLeftRadius);
-            corner = px3 >= Math.min(w3, h4) / 2 - 0.5 ? null : px3;
-            const four = [px3, pxOf(style.borderTopRightRadius), pxOf(style.borderBottomRightRadius), pxOf(style.borderBottomLeftRadius)];
-            corners = corner !== null && four.some((r3) => Math.abs(r3 - px3) > 0.01) ? four : null;
-            const had = hasDroplet;
-            const marked = dropletRef.current === "none" ? [] : [...host.children].filter((c3) => c3.hasAttribute("data-glass-drop"));
-            hasDroplet = marked.length > 0;
-            const lone = marked.length === 1 ? marked[0].dataset.glassDrop : "";
-            const over2 = lone === "above" || lone === "beside";
-            buds = marked.length > 1 || over2 ? marked.map((el) => ({ x: el.offsetLeft + host.clientLeft + el.offsetWidth / 2 - w3 / 2, y: el.offsetTop + host.clientTop + el.offsetHeight / 2 - h4 / 2, r: el.offsetWidth / 2, el })).sort((a3, b2) => a3.x - b2.x).slice(0, 4) : [];
-            rode.length = 0;
-            budPull = buds.length > 1 ? Math.max(0, w3 / 2 - (buds[0].x - buds[0].r - Math.max(0, buds[1].x - buds[1].r - buds[0].x - buds[0].r))) : 0;
-            budRise = lone === "above" ? Math.max(0, -h4 / 2 - (buds[0].y - buds[0].r)) : 0;
-            budSide = lone !== "beside" ? 0 : buds[0].x < 0 ? -Math.max(0, -w3 / 2 - (buds[0].x - buds[0].r)) : Math.max(0, buds[0].x + buds[0].r - w3 / 2);
-            if (hasDroplet !== had) engine2.wake();
-            const s4 = engine2.resolveColor(surfaceColorOf(host.parentElement));
-            surface = [s4[0], s4[1], s4[2]];
-            if (clear) {
-              const o4 = tuneRef.current.optics;
-              const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2];
-              const custom = o4?.tintColor || getComputedStyle(host).getPropertyValue("--glass-tint").trim() || (luminance > 0.5 ? "" : o4?.dark?.tintColor ?? "");
-              const t4 = custom ? engine2.resolveColor(custom) : null;
-              const tc = t4 ? [t4[0], t4[1], t4[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0];
-              const tone = 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 0.5 ? "light" : "dark";
-              darkGlass = tone === "dark";
-              const { dye: dye2, adaptive: adaptive2, surfaced: kind2 } = tuneRef.current;
-              const c3 = dye2 ? engine2.resolveColor(dye2) : null;
-              dyed = c3 ? { color: [c3[0], c3[1], c3[2]], alpha: c3[3] } : void 0;
-              const as = adaptive2 ? `${kind2}:${darkGlass}` : "";
-              if (as !== adaptingAs) {
-                adaptingAs = as;
-                adapting = as ? createAdapting(kind2 === "clear", darkGlass) : null;
-                if (as) page2.stale = true;
-                readAt = 0;
-              }
-              setTone();
-              color2 = [tc, tc];
-              const line = darkGlass ? { ...o4, ...o4?.dark } : o4;
-              const bc = line?.borderColor && (line.borderAlpha ?? 0) > 0 ? engine2.resolveColor(line.borderColor) : null;
-              border = bc ? [[bc[0], bc[1], bc[2]], [bc[0], bc[1], bc[2]]] : null;
-              borderAlpha = bc ? clamp2((line?.borderAlpha ?? 0) * bc[3]) : 1;
-              const oc = (line?.outlineAlpha ?? 0) > 0 ? engine2.resolveColor(line?.outlineColor || "#000000") : null;
-              outline = oc ? { color: [oc[0], oc[1], oc[2]], alpha: clamp2((line?.outlineAlpha ?? 0) * oc[3]) } : null;
-              colorT = 1;
-              sampled = true;
-            } else {
-              const had2 = "glassReady" in host.dataset;
-              const transition = host.style.transition;
-              host.style.transition = "none";
-              if (had2) delete host.dataset.glassReady;
-              const st = getComputedStyle(host);
-              const fill = engine2.resolveColor(st.backgroundColor);
-              const bw = st.borderTopStyle === "solid" ? parseFloat(st.borderTopWidth) || 0 : 0;
-              const bc = engine2.resolveColor(st.borderTopColor);
-              const cannot = st.backgroundImage !== "none" || st.borderTopStyle !== "solid" && st.borderTopStyle !== "none";
-              if (had2) {
-                host.dataset.glassReady = "";
-                void getComputedStyle(host).backgroundColor;
-              }
-              host.style.transition = transition;
-              const next = mixRgb(surface, [fill[0], fill[1], fill[2]], fill[3]);
-              const nextBorder = bw > 0 && bc[3] > 0.02 ? mixRgb(next, [bc[0], bc[1], bc[2]], bc[3]) : null;
-              unpaintable = cannot || fill[3] < 0.02 && !nextBorder;
-              const now2 = sampled ? mixRgb(color2[0], color2[1], colorT) : next;
-              const nowBorder = sampled && border ? mixRgb(border[0], border[1], colorT) : nextBorder ?? next;
-              const changed = sampled && (now2.some((v3, i3) => Math.abs(v3 - next[i3]) > 4e-3) || !!border !== !!nextBorder);
-              color2 = [now2, next];
-              border = nextBorder ? [nowBorder, nextBorder] : null;
-              colorT = changed ? 0 : 1;
-              sampled = true;
-              if (changed) engine2.wake();
-            }
-          }
-          if (w3 < 2 || h4 < 2) return null;
-          if (unpaintable) {
-            if (ready) {
-              ready = false;
-              delete host.dataset.glassReady;
-            }
-            return null;
-          }
-          const p4 = clamp2(press2.x, -0.12, 1.15);
-          const s3 = Math.max(0.5, scale3.x);
-          const k3 = lerp(1, Math.min(PRESS_SCALE, maxScale()), p4) / s3;
-          const grow = h4 * HOVER_GROW / s3;
-          const row = buds.length > 0;
-          const t3 = hasDroplet ? clamp2(drop.x, 0, row ? 1.2 : 1.06) : 0;
-          const pull2 = row ? budPull * t3 : h4 * (1 + DROPLET_GAP) * t3;
-          const rise2 = budRise * (1 - t3);
-          const aside = Math.abs(budSide) * (1 - t3);
-          const sideways = Math.sign(budSide);
-          const sh = Math.max(1, tuneRef.current.restHeight ?? h4);
-          const hy = h4 / 2 * k3 + grow * growY.x;
-          const dropX = (w3 / 2 - h4 / 2) * k3 + grow * lerp(growX.x - growY.x, growX.x * 0.5, smooth(0, 0.15, t3));
-          const swing = row ? Math.ceil((buds[buds.length - 1].x - (w3 / 2 - budPull)) * BUD.overshoot) + 2 : 0;
-          const reach = Math.max(w3 / 2 * k3 + grow * growX.x, !row && t3 > 1e-3 ? dropX + hy : 0);
-          const px2 = view.pulled?.sx ?? 1;
-          const py = view.pulled?.sy ?? 1;
-          const most = stretchRoom > 0 ? stretchRoom : px2 === 1 && py === 1 ? 0 : Math.max(w3, h4) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax;
-          const melt = swell ? Math.ceil(cohesionSoftness(h4) / 4) + 3 : 0;
-          const tuned = tuneRef.current.optics;
-          const cast = (tuned?.shadow ?? 1) > 0;
-          const softly = (swell ? 34 : 34 * 0.6) * Math.max(0.05, tuned?.shadowSoftness ?? 1) * 1.5;
-          const below = ((swell ? 22 : 22 * 0.5) * Math.max(0, tuned?.shadowOffset ?? 1) * 1.6 + softly) / DESIGN_HEIGHT;
-          const beside = cast && (tuned?.shadowSoftness ?? 1) > 1 ? Math.ceil(sh * softly / DESIGN_HEIGHT) + 8 : 0;
-          const bevelWidth = tuned?.bendMode !== "bezel" ? 0 : tuned.bendDepth === void 0 ? Math.min(0.3 * Math.min(w3, h4), 36) : clamp2(tuned.bendDepth) * Math.min(w3, h4) / 2;
-          const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6), shine: tuned?.rimShine } : void 0;
-          const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0;
-          const kind = darkGlass ? tuneRef.current.surfacedDark : tuneRef.current.surfaced;
-          const face2 = kind && kind !== "liquid" ? faceOf(kind, w3, sh, darkGlass, tuneRef.current.floating, tuneRef.current.amount) : void 0;
-          if (face2 && tuneRef.current.squircle) {
-            face2.squircle = true;
-            face2.tint = dyed;
-            adapting?.apply(face2, dyed && labelsOn(dyed.color, dyed.alpha));
-          }
-          const faceRoom = face2 ? Math.ceil(2.5 * Math.max(FROSTED.frost, face2.frost ?? 0, face2.shadow.sigma)) + 2 : 0;
-          const frame3 = !face2 && tuned?.frame ? frameOf(darkGlass) : void 0;
-          const frameRoom = !frame3 ? 0 : fixedWidth ? 14 : 26;
-          const besideFor = /* @__PURE__ */ __name((stretch) => Math.max(8, faceRoom, frameRoom, Math.ceil(reach * (1 + stretch) - w3 / 2 + 2), melt, swing, beside, outward, budSide ? Math.ceil(Math.abs(budSide)) + 10 : 0), "besideFor");
-          const aboveFor = /* @__PURE__ */ __name((stretch) => Math.max(10, faceRoom, frameRoom, Math.ceil(hy * (1 + stretch) - h4 / 2 + 2), melt, Math.ceil(beside / 3), outward, budRise ? Math.ceil(budRise) + 10 : 0), "aboveFor");
-          const padX = besideFor(most);
-          const above = aboveFor(most);
-          const padBottom = Math.max(face2 ? faceRoom + face2.shadow.y : !cast ? above : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0), outward);
-          const padTop = above + (roomX > 0 || roomY > 0 ? (GROW - (Math.ceil(h4) + above + padBottom) % GROW) % GROW : 0);
-          const pullRoom = most ? { x: padX - besideFor(0), top: above - aboveFor(0) } : void 0;
-          const spare = roomX > 0 && !fixedWidth ? (GROW_WIDE - (Math.ceil(w3) + 2 * padX) % GROW_WIDE) % GROW_WIDE : 0;
-          const origin = `${padX + w3 / 2}px ${padTop + h4 / 2}px`;
-          const undo2 = px2 === 1 && py === 1 ? "" : `${(1 / px2).toFixed(6)} ${(1 / py).toFixed(6)}`;
-          if (undo2 !== unstretched || undo2 && origin !== unstretchedAt) {
-            canvas2.style.transformOrigin = unstretchedAt = origin;
-            canvas2.style.scale = unstretched = undo2;
-          }
-          const rect = host.getBoundingClientRect();
-          const pc = clamp2(press2.x);
-          const unit2 = sh / DESIGN_HEIGHT;
-          const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc);
-          const radius = corner === null ? 999 : corner * (hy / (h4 / 2));
-          const each = corners ? corners.map((r3) => r3 * (hy / (h4 / 2))) : void 0;
-          const { optics: o3, covers: covers2 } = tuneRef.current;
-          const over = covers2 || face2?.kitLight !== void 0 ? cover : 0;
-          const tint2 = over ? lerp(tuneRef.current.tint, Math.max(tuneRef.current.tint, OVER_TEXT.tint), over) : tuneRef.current.tint;
-          const blur2 = over ? lerp(tuneRef.current.blur, Math.max(tuneRef.current.blur, OVER_TEXT.blur), over) : tuneRef.current.blur;
-          const own = clamp2(darkGlass ? o3?.dark?.tint ?? tint2 : tint2);
-          if (face2?.kitLight !== void 0) face2.kitLight = own;
-          const strength = Math.max(clamp2(o3?.light ?? 1, 0, 3), 1e-4);
-          const bridge = h4 * 0.34 * py * smooth(0, 0.15, t3) * (1 - smooth(0.8, 1, t3));
-          const dip = Math.hypot(hy * py, pull2 * k3 * px2 / 2) - hy * py;
-          const droplets = !row ? void 0 : buds.flatMap((b2, i3) => {
-            const d3 = Math.min(budSprings[i3]?.x ?? 0, 1 + BUD.overshoot);
-            const size = lerp(BUD.seed, 1, smooth(0, Math.min(1, BUD.grown + i3 * BUD.grownStep), d3));
-            const x3 = lerp(lerp(buds[0].x, b2.x, clamp2(BUD.from)), b2.x, d3);
-            ride(i3, x3 - b2.x, size, clamp2(d3));
-            if (d3 <= 1e-3) return [];
-            const soft2 = sh * BUD.softness * smooth(0, 0.15, d3) * (1 - smooth(0.8, 1, d3));
-            return [{ x: x3, y: b2.y + rise2 / 2, r: b2.r * size, k: soft2 * (1 - 0.6 * closing) }];
-          });
-          const seen = refresh ? /* @__PURE__ */ new Map() : void 0;
-          return {
-            // The canvas is placed against the padding box; the glass is measured on the border box.
-            left: -padX - host.clientLeft,
-            top: -padTop - host.clientTop,
-            width: w3 + 2 * padX + spare,
-            height: h4 + padTop + padBottom,
-            room: pullRoom,
-            unit: unit2,
-            cx: padX + w3 / 2,
-            cy: padTop + h4 / 2 - rise2 / 2,
-            hx: ((w3 / 2 - pull2 / 2) * k3 + grow * growX.x) * px2 + aside / 2,
-            hy: hy * py + rise2 / 2,
-            radius,
-            corners: each,
-            bodyX: -pull2 / 2 * k3 * px2 + sideways * aside / 2,
-            droplets,
-            droplet: !row && t3 > 1e-3 ? {
-              x: dropX * px2,
-              r: hy * py,
-              k: lerp(bridge, Math.min(bridge, 4 * dip), closing)
-            } : void 0,
-            // Shading bands deeper than a square corner would meet in diagonal seams: the bevel
-            // stays within the corner, and the bend keeps the depth it has on a pill.
-            bevel: (corner === null ? bevel : Math.min(bevel, radius / unit2 * 1.2)) * Math.max(0.05, o3?.bevel ?? 1),
-            band: corner === null || hasDroplet ? void 0 : bevel * 0.35 * Math.max(0.05, o3?.bendDepth ?? 1),
-            face: face2,
-            frame: frame3,
-            shadow: 0.12 * lerp(0.55, 1, pc) * Math.max(0, o3?.shadow ?? 1) / strength,
-            shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o3?.shadowSoftness ?? 1),
-            shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o3?.shadowOffset ?? 1),
-            shadowFlush: o3?.shadowFlush,
-            strength,
-            tune: o3 && {
-              rim: o3.rim,
-              rimWidth: o3.rimWidth,
-              fresnel: o3.fresnel,
-              inner: o3.inner,
-              reflection: o3.reflection,
-              caustic: o3.caustic,
-              mirror: o3.mirror,
-              bendCurve: o3.bendCurve,
-              bendDepth: o3.bendDepth,
-              saturation: o3.saturation,
-              frostEdge: o3.frostEdge
-            },
-            color: mixRgb(color2[0], color2[1], colorT),
-            border: border ? mixRgb(border[0], border[1], colorT) : void 0,
-            borderAlpha: clear ? borderAlpha : void 0,
-            borderWidth: clear ? o3?.borderWidth : void 0,
-            outline: clear && outline ? { ...outline, width: Math.max(0, o3?.outlineWidth ?? 1) } : void 0,
-            surface,
-            edgeClear: 0.2,
-            cursorLight: o3?.cursorLight ?? true,
-            pointerLight: o3?.pointerLight ?? true,
-            // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
-            reflection: !clear ? void 0 : {
-              height: sh,
-              live: live2,
-              paint: /* @__PURE__ */ __name((around3, reach2) => {
-                const r3 = host.getBoundingClientRect();
-                const box = { left: r3.left + (r3.width - w3) / 2 - padX, top: r3.top + (r3.height - h4) / 2 - padTop, width: w3 + 2 * padX + spare, height: h4 + padTop + padBottom };
-                drawAround(around3, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach2, {
-                  skip: /* @__PURE__ */ __name((el) => el === host || el.hasAttribute("data-glass-skip") || !!except && el.matches(except), "skip"),
-                  onStale: dirty,
-                  seen
-                });
-              }, "paint")
-            },
-            refraction: clear ? {
-              front: false,
-              paint: /* @__PURE__ */ __name((back, _front, held2) => {
-                back.translate(padX, padTop);
-                const fill = rgbCss(surface);
-                const recoloured = fill !== page2.fill;
-                page2.fill = fill;
-                const root = (backdrop ? host.closest(backdrop) : null) ?? document.body;
-                const r3 = host.getBoundingClientRect();
-                const lx = r3.left + (r3.width - w3) / 2;
-                const ly = r3.top + (r3.height - h4) / 2;
-                const target3 = back.canvas;
-                const key5 = `${target3.width}:${target3.height}:${Math.round(lx * 2)}:${Math.round(ly * 2)}:${Math.round(scrollX)}:${Math.round(scrollY)}`;
-                const now2 = performance.now();
-                if (!page2.ctx) page2.ctx = page2.canvas.getContext("2d");
-                const region = { left: lx - padX, top: ly - padTop, right: lx + w3 + padX, bottom: ly + h4 + padBottom };
-                const dx = lx - page2.lx + scrollX - page2.sx;
-                const dy = ly - page2.ly + scrollY - page2.sy;
-                const touching = page2.pinned.filter((el) => {
-                  const b2 = el.getBoundingClientRect();
-                  return b2.width > 0 && b2.height > 0 && b2.right > region.left && b2.left < region.right && b2.bottom > region.top && b2.top < region.bottom;
-                });
-                const still2 = scrollX === page2.sx && scrollY === page2.sy ? touching.every((el) => page2.painted.includes(el)) : page2.rigid && !touching.length && !page2.pins.some((b2) => b2.right > dx - padX && b2.left < dx + w3 + padX && b2.bottom > dy - padTop && b2.top < dy + h4 + padBottom);
-                const rides = !live2 && still2 && page2.size === `${target3.width}:${target3.height}` && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05;
-                const at3 = back.getTransform();
-                const moved = key5 !== page2.key;
-                const holds = !live2 && page2.ex + page2.ey > 0 && still2 && at3.a === page2.a && at3.d === page2.d && dx - padX > page2.box.left - 0.05 && dy - padTop > page2.box.top - 0.05 && dx + w3 + padX < page2.box.right + 0.05 && dy + h4 + padBottom < page2.box.bottom + 0.05;
-                const byScroll = page2.scrolled;
-                page2.scrolled = false;
-                if (page2.near !== view.near) {
-                  page2.near = view.near;
-                  page2.stale = true;
-                }
-                const aged = now2 - page2.at > (live2 ? 12 : 120);
-                const carried = rides && byScroll;
-                let same = false;
-                const again = !!page2.ctx && (page2.stale || (holds ? recoloured : moved && !rides || aged && !carried));
-                clearTimeout(page2.timer);
-                page2.timer = 0;
-                if (page2.ctx && again) {
-                  page2.stale = false;
-                  page2.key = key5;
-                  page2.at = now2;
-                  page2.size = `${target3.width}:${target3.height}`;
-                  page2.lx = lx;
-                  page2.ly = ly;
-                  page2.sx = scrollX;
-                  page2.sy = scrollY;
-                  const rx = live2 ? 0 : roomX;
-                  const ry = live2 ? 0 : roomY;
-                  const ex = Math.round(rx * at3.a);
-                  const ey = Math.round(ry * at3.d);
-                  page2.ex = ex;
-                  page2.ey = ey;
-                  page2.a = at3.a;
-                  page2.d = at3.d;
-                  page2.e = at3.e;
-                  page2.f = at3.f;
-                  page2.box = { left: -padX - rx, top: -padTop - ry, right: w3 + padX + rx, bottom: h4 + padBottom + ry };
-                  const reach2 = { left: region.left - rx, top: region.top - ry, right: region.right + rx, bottom: region.bottom + ry };
-                  if (page2.canvas.width !== target3.width + 2 * ex || page2.canvas.height !== target3.height + 2 * ey) {
-                    page2.canvas.width = target3.width + 2 * ex;
-                    page2.canvas.height = target3.height + 2 * ey;
-                  }
-                  const watched2 = page2.others < 4 || page2.taken % 24 < 2;
-                  page2.taken++;
-                  if (!watched2) page2.notes.length = 0;
-                  const pc2 = watched2 ? noting(page2.ctx, page2.notes) : page2.ctx;
-                  pc2.setTransform(1, 0, 0, 1, 0, 0);
-                  pc2.clearRect(0, 0, page2.canvas.width, page2.canvas.height);
-                  pc2.setTransform(at3.a, at3.b, at3.c, at3.d, at3.e + ex, at3.f + ey);
-                  const found = { pinned: [], touched: false, loose: false, text: false, within: { left: lx, top: ly, right: lx + w3, bottom: ly + h4 } };
-                  drawDom(pc2, root, {
-                    origin: { left: lx, top: ly },
-                    region: reach2,
-                    // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
-                    pinnedIn: region,
-                    skip: /* @__PURE__ */ __name((el) => el === host || el.hasAttribute("data-glass-skip") || !!view.near?.includes(el) || !!except && el.matches(except), "skip"),
-                    onStale: /* @__PURE__ */ __name(() => {
-                      page2.stale = true;
-                      view.dirty = true;
-                      engine2.wake();
-                    }, "onStale"),
-                    found,
-                    seen
-                  });
-                  same = watched2 && isSame();
-                  if (watched2) page2.others = same ? 0 : page2.others + 1;
-                  if (!same) page2.changes++;
-                  if (tuneRef.current.covers || tuneRef.current.surfaced === "hybrid") overText(found.text);
-                  if (adapting) readPage({ x: at3.e + ex, y: at3.f + ey, a: at3.a, d: at3.d });
-                  page2.pinned = found.pinned;
-                  page2.rigid = !found.loose;
-                  page2.painted = [];
-                  page2.pins = [];
-                  for (const el of found.touched ? found.pinned : []) {
-                    const b2 = el.getBoundingClientRect();
-                    if (!(b2.width > 0 && b2.height > 0 && b2.right > region.left && b2.left < region.right && b2.bottom > region.top && b2.top < region.bottom)) continue;
-                    page2.painted.push(el);
-                    page2.pins.push({ left: b2.left - lx, top: b2.top - ly, right: b2.right - lx, bottom: b2.bottom - ly });
-                  }
-                }
-                const kept = holds && !again;
-                const ox = kept ? -Math.round(page2.ex + page2.a * dx + page2.e - at3.e) : -page2.ex;
-                const oy = kept ? -Math.round(page2.ey + page2.d * dy + page2.f - at3.f) : -page2.ey;
-                const read5 = `${target3.width}:${target3.height}:${ox}:${oy}`;
-                const shifted = read5 !== page2.read;
-                page2.read = read5;
-                const news = recoloured || shifted || again && !same;
-                if (news || !held2) {
-                  back.fillStyle = fill;
-                  back.fillRect(-padX, -padTop, w3 + 2 * padX + spare, h4 + padTop + padBottom);
-                  back.save();
-                  back.setTransform(1, 0, 0, 1, 0, 0);
-                  back.drawImage(page2.canvas, ox, oy);
-                  back.restore();
-                }
-                if (kept ? !rides || !byScroll && now2 - page2.at > SETTLE2.after : carried && aged && !again) {
-                  whenSettled(
-                    (timer) => page2.timer = timer,
-                    () => {
-                      page2.stale = true;
-                      view.repaint = true;
-                      engine2.wake();
-                    }
-                  );
-                }
-                if (kept && shifted) movedAt = now2;
-                return news || same && "same";
-              }, "paint"),
-              refract: lerp(44, 37, pc) * Math.max(0, o3?.refraction ?? 1),
-              magnify: Math.max(0, o3?.magnify ?? 0),
-              dispersion: Math.max(0, o3?.dispersion ?? 0.12),
-              blurCenter: Math.max(0, o3?.clearBlur ?? 0.35),
-              blurEdge: Math.max(0, o3?.clearBlurEdge ?? 2.2),
-              frost: face2 ? 0 : own,
-              blur: face2 ? face2.frost ?? FROSTED.frost : blur2,
-              blurMix: o3?.frostMix,
-              radial: o3?.bendMode === "radial" ? 0.065 * Math.max(0, o3?.refraction ?? 1) : void 0,
-              bezel
-            } : void 0,
-            screenX: rect.left + rect.width / 2,
-            screenY: rect.top + rect.height / 2,
-            // The host's scale on screen (its own and its ancestors'), without a pull's stretch, which the canvas undoes.
-            scale: rect.width / Math.max(w3 * px2, 1e-3)
-          };
-        }, "lens"),
-        drawn: /* @__PURE__ */ __name(() => {
-          if (ready) return;
-          ready = true;
-          host.dataset.glassReady = "";
-        }, "drawn"),
-        lost: /* @__PURE__ */ __name(() => {
-          delete host.dataset.glassReady;
-          if (!ready) delete host.dataset.glassTone;
-          view.grow = 1;
-        }, "lost")
-      };
-      const isDisabled = /* @__PURE__ */ __name(() => host.matches(":disabled, [aria-disabled='true']"), "isDisabled");
-      const dirty = /* @__PURE__ */ __name(() => {
-        view.dirty = true;
-        engine2.wake();
-      }, "dirty");
-      pokeRef.current = dirty;
-      nodRef.current = () => {
-        if (!swell || host.matches(":disabled")) return;
-        if (hasDroplet && dropletRef.current === "merged" && drop.x >= NOD_AT) nodDue = true;
-        else playNod();
-        dirty();
-      };
-      pulseRef.current = () => {
-        if (!swell || host.matches(":disabled")) return;
-        if (hovered) {
-          growX.v += PULSE_KICK.x;
-          growY.v += PULSE_KICK.y;
-        }
-        settle = Math.max(0, pulseHoldRef.current ?? PULSE);
-        engine2.light(view);
-        dirty();
-      };
-      lightOf.set(host, () => {
-        engine2.light(view);
-        dirty();
-      });
-      stretchOf.set(host, (sx, sy, most) => {
-        if (stretchRoom !== most) view.dirty = true;
-        stretchRoom = most;
-        view.pulled = { x: 0, y: 0, sx, sy };
-        view.repaint = true;
-        engine2.wake();
-      });
-      const unlit = /* @__PURE__ */ __name(() => {
-        lightOf.delete(host);
-        stretchOf.delete(host);
-      }, "unlit");
-      const onDown = /* @__PURE__ */ __name(() => {
-        if (!swell || isDisabled()) return;
-        pressed2 = true;
-        engine2.wake();
-      }, "onDown");
-      const onUp = /* @__PURE__ */ __name(() => {
-        pressed2 = false;
-        engine2.wake();
-      }, "onUp");
-      const onEnter = /* @__PURE__ */ __name((e3) => {
-        if (!swell || e3.pointerType !== "mouse" || isDisabled()) return;
-        hovered = true;
-        dirty();
-      }, "onEnter");
-      const onLeave = /* @__PURE__ */ __name(() => {
-        pressed2 = false;
-        hovered = false;
-        dirty();
-      }, "onLeave");
-      const target2 = (trigger3 ? host.closest(trigger3) : null) ?? host;
-      if (target2 !== host) view.pressArea = target2;
-      target2.addEventListener("pointerdown", onDown);
-      target2.addEventListener("pointerup", onUp);
-      target2.addEventListener("pointercancel", onUp);
-      target2.addEventListener("pointerenter", onEnter);
-      target2.addEventListener("pointerleave", onLeave);
-      const io = new IntersectionObserver((entries2) => {
-        const entry = entries2[entries2.length - 1];
-        view.visible = entry.isIntersecting;
-        const { width: width2, height } = entry.boundingClientRect;
-        if (clear && view.parts && !view.parts.includes("pass") && width2 * height * Math.min(window.devicePixelRatio || 1, 2) ** 2 >= 12e4) engine2.prepare(view.parts = [...view.parts, "pass"]);
-        dirty();
-      });
-      io.observe(host);
-      const ro = new ResizeObserver(dirty);
-      ro.observe(host);
-      host.addEventListener("glass-measure", dirty);
-      const mo = new MutationObserver(dirty);
-      mo.observe(host, {
-        childList: true,
-        attributes: true,
-        attributeFilter: ["class", "disabled", "aria-pressed", "aria-checked", "aria-selected", "aria-expanded", "data-state"]
-      });
-      const onScroll = /* @__PURE__ */ __name((e3) => {
-        const box = e3.target instanceof Element ? e3.target : null;
-        if (!box) page2.scrolled = true;
-        else if (box.contains(host)) page2.stale = true;
-        else {
-          const a3 = box.getBoundingClientRect();
-          const b2 = canvas2.getBoundingClientRect();
-          if (!(a3.right > b2.left && a3.left < b2.right && a3.bottom > b2.top && a3.top < b2.bottom)) return;
-        }
-        view.repaint = true;
-        engine2.wake();
-      }, "onScroll");
-      if (clear) addEventListener("scroll", onScroll, { passive: true, capture: true });
-      const parts2 = [];
-      if (clear) {
-        const { surfaced: surfaced2, surfacedDark: surfacedDark2, optics: own, squircle: card, restHeight: grows } = tuneRef.current;
-        let dark = false;
-        if (surfaced2 === "hybrid") {
-          const [r3, g4, b2] = engine2.resolveColor(surfaceColorOf(host.parentElement));
-          dark = 0.2126 * r3 + 0.7152 * g4 + 0.0722 * b2 <= 0.5;
-        }
-        const kind = dark ? surfacedDark2 : surfaced2;
-        const faced = !!kind && kind !== "liquid";
-        if (faced) parts2.push("face");
-        else if (own?.frame) parts2.push("frame");
-        if (faced && dark) parts2.push("lit");
-        if (!faced && own?.bendMode && own.bendMode !== "edge") parts2.push("bend");
-        if (card || own?.frame || own?.bendMode || grows !== void 0) parts2.push("pass");
-      }
-      const leaves = dropletRef.current === "merged" && !!host.querySelector(':scope > :is([data-glass-drop="beside"], [data-glass-drop="above"])');
-      view.parts = dropletRef.current === "apart" || leaves ? [...parts2, "drops"] : parts2;
-      engine2.add(view);
-      if (dropletRef.current === "merged" && !leaves) engine2.prepare([...parts2, "drops"], true);
-      return () => {
-        engine2.remove(view);
-        clearTimeout(page2.timer);
-        clearTimeout(letGo);
-        clearTimeout(readLater);
-        ctx.clearRect(0, 0, canvas2.width, canvas2.height);
-        io.disconnect();
-        ro.disconnect();
-        host.removeEventListener("glass-measure", dirty);
-        mo.disconnect();
-        removeEventListener("scroll", onScroll, { capture: true });
-        target2.removeEventListener("pointerdown", onDown);
-        target2.removeEventListener("pointerup", onUp);
-        target2.removeEventListener("pointercancel", onUp);
-        target2.removeEventListener("pointerenter", onEnter);
-        target2.removeEventListener("pointerleave", onLeave);
-        delete host.dataset.glassReady;
-        delete host.dataset.glassTone;
-        host.style.removeProperty("--glass-bend");
-        for (const b2 of buds) for (const name2 of ["--glass-drop-x", "--glass-drop-size", "--glass-drop-out"]) b2.el.style.removeProperty(name2);
-        canvas2.style.scale = "";
-        pokeRef.current = null;
-        pulseRef.current = null;
-        nodRef.current = null;
-        unlit();
-      };
-    }, [material, backdrop, live2, roomX, roomY, fixedWidth, except, trigger3, disabled2, swell, flash, pull]);
-    return /* @__PURE__ */ u3(S, { children: [
-      /* @__PURE__ */ u3(GlassStyles, {}),
-      /* @__PURE__ */ u3(
-        "canvas",
-        {
-          ref: canvasRef,
-          "aria-hidden": true,
-          style: { position: "absolute", zIndex: -1, maxWidth: "none", pointerEvents: "none", width: 0, height: 0 }
-        }
-      )
-    ] });
-  }
-  var PRESS_SCALE, HOVER_SCALE, HOVER_GROW, MAX_GROW_PX, DROPLET_GAP, lightOf, stretchOf, stretchGlass, OVER_TEXT, READ_EVERY, PULSE, NOD_AT, PULSE_KICK, PULSE_BEND, SETTLE2, settleFrom, movedAt, GROW, GROW_WIDE, GLASS_CSS;
-  var init_glass_layer = __esm({
-    "src/vendor/liquid-glass/glass-layer.tsx"() {
-      "use client";
-      init_compat_module();
-      init_dom_snapshot();
-      init_engine();
-      init_glass_adapt();
-      init_glass_surface();
-      init_jsxRuntime_module();
-      PRESS_SCALE = 1.08;
-      HOVER_SCALE = 1.04;
-      HOVER_GROW = 0.08;
-      MAX_GROW_PX = 6;
-      DROPLET_GAP = 0.25;
-      lightOf = /* @__PURE__ */ new WeakMap();
-      stretchOf = /* @__PURE__ */ new WeakMap();
-      stretchGlass = /* @__PURE__ */ __name((host, sx, sy, most) => stretchOf.get(host)?.(sx, sy, most), "stretchGlass");
-      OVER_TEXT = { tint: 0.85, blur: 3, in: 14, out: 7, after: 500 };
-      READ_EVERY = 200;
-      PULSE = 0.16;
-      NOD_AT = 0.15;
-      PULSE_KICK = { x: 24, y: 20 };
-      PULSE_BEND = { amount: 0.5, in: 30, out: 5, even: 4, back: 12 };
-      SETTLE2 = { after: 120, apart: 50 };
-      settleFrom = 0;
-      movedAt = 0;
-      __name(whenSettled, "whenSettled");
-      GROW = 24;
-      GROW_WIDE = 128;
-      GLASS_CSS = `
-${TEMPO_CSS}
-/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
-/* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
-/* No grey flash on a tap: the glass answers the press itself. */
-[data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
-[data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* Focus as an outline: the reset above clears box-shadow, focus rings included, and forced colors draws no shadows. Unlayered, so it beats a host's outline-none. */
-[data-glass-host]:focus-visible{outline:2px solid #3291FF;outline-offset:2px}
-@keyframes glass-marquee{to{transform:translateX(-50%)}}
-[data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
-/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
-@keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
-[data-glass-in]{animation:glass-in var(--glass-swap-time,.38s) var(--glass-swap-ease,cubic-bezier(.2,.8,.2,1)) both}
-/* What a button says changes letter by letter, each letter out of a blur and the dark (GlassSwap). */
-@keyframes glass-letter{from{opacity:0;filter:blur(10px) brightness(0)}}
-[data-glass-letter]{animation:glass-letter var(--glass-letter-time,.4s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-c,0) * .01s)}
-@keyframes glass-draw{from{stroke-dashoffset:25}}
-[data-glass-draw]{stroke-dasharray:25;animation:glass-draw .42s cubic-bezier(.65,0,.35,1) .12s both}
-@keyframes glass-spin{to{transform:rotate(1turn)}}
-[data-glass-spin]{animation:glass-spin .8s linear infinite}
-[data-glass-ready] [data-glass-fallback]{visibility:hidden}
-/* A hidden fallback stops moving too. Its marquee ran on unseen, on the main thread, and made the browser work out the page's layers again on every frame of anything else on the page. */
-[data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
-/* Reduced motion keeps what is not movement: a swap fades, a spinner breathes instead of turning. */
-@keyframes glass-fade{from{opacity:0}}
-@keyframes glass-breathe{50%{opacity:.35}}
-@media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}[data-glass-spin]{animation:glass-breathe 1.6s ease-in-out infinite}}
-`;
-      __name(GlassStyles, "GlassStyles");
-      __name(GlassLayer, "GlassLayer");
-    }
-  });
-
   // src/vendor/liquid-glass/glass-lens.ts
   function drawSvg2(ctx, el, color2, x3, y3, w3, h4, redraw) {
     let byColor = svgCache2.get(el);
@@ -16469,19 +14676,704 @@ ${TEMPO_CSS}
     }
   });
 
-  // src/vendor/liquid-glass/glass-tab-bar-motion.ts
-  function weigh(w3, h4) {
-    const long = Math.max(w3, h4);
-    const small = long < 120;
-    const t3 = small ? 0 : clamp2((Math.min(w3, h4) - 44) / 116);
-    const s3 = small ? 0 : clamp2((long - 44) / 116);
-    return {
-      scale: long > 0 ? 1 + (16 - 12 * t3) / long : 1,
-      threshold: small ? 2e3 : 6e3 + 18e3 * t3,
-      hold: { response: 0.262 + 0.052 * s3, damping: 0.625 },
-      release: { response: 0.4 - 0.04 * s3, damping: 0.375 + 0.225 * s3 }
+  // node_modules/preact/dist/preact.module.js
+  function m(n2, l3) {
+    for (var u4 in l3) n2[u4] = l3[u4];
+    return n2;
+  }
+  function b(n2) {
+    n2 && n2.parentNode && n2.parentNode.removeChild(n2);
+  }
+  function k(l3, u4, t3) {
+    var i3, r3, o3, e3 = {};
+    for (o3 in u4) "key" == o3 ? i3 = u4[o3] : "ref" == o3 ? r3 = u4[o3] : e3[o3] = u4[o3];
+    if (arguments.length > 2 && (e3.children = arguments.length > 3 ? n.call(arguments, 2) : t3), "function" == typeof l3 && null != l3.defaultProps) for (o3 in l3.defaultProps) void 0 === e3[o3] && (e3[o3] = l3.defaultProps[o3]);
+    return x(l3, e3, i3, r3, null);
+  }
+  function x(n2, t3, i3, r3, o3) {
+    var e3 = { type: n2, props: t3, key: i3, ref: r3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: null == o3 ? ++u : o3, __i: -1, __u: 0 };
+    return null == o3 && null != l.vnode && l.vnode(e3), e3;
+  }
+  function S(n2) {
+    return n2.children;
+  }
+  function C(n2, l3) {
+    this.props = n2, this.context = l3;
+  }
+  function $(n2, l3) {
+    if (null == l3) return n2.__ ? $(n2.__, n2.__i + 1) : null;
+    for (var u4; l3 < n2.__k.length; l3++) if (null != (u4 = n2.__k[l3]) && null != u4.__e) return u4.__e;
+    return "function" == typeof n2.type ? $(n2) : null;
+  }
+  function I(n2) {
+    if (n2.__P && n2.__d) {
+      var u4 = n2.__v, t3 = u4.__e, i3 = [], r3 = [], o3 = m({}, u4);
+      o3.__v = u4.__v + 1, l.vnode && l.vnode(o3), q(n2.__P, o3, u4, n2.__n, n2.__P.namespaceURI, 32 & u4.__u ? [t3] : null, i3, null == t3 ? $(u4) : t3, !!(32 & u4.__u), r3), o3.__v = u4.__v, o3.__.__k[o3.__i] = o3, D(i3, o3, r3), u4.__e = u4.__ = null, o3.__e != t3 && P(o3);
+    }
+  }
+  function P(n2) {
+    if (null != (n2 = n2.__) && null != n2.__c) return n2.__e = n2.__c.base = null, n2.__k.some(function(l3) {
+      if (null != l3 && null != l3.__e) return n2.__e = n2.__c.base = l3.__e;
+    }), P(n2);
+  }
+  function A(n2) {
+    (!n2.__d && (n2.__d = true) && i.push(n2) && !H.__r++ || r != l.debounceRendering) && ((r = l.debounceRendering) || o)(H);
+  }
+  function H() {
+    try {
+      for (var n2, l3 = 1; i.length; ) i.length > l3 && i.sort(e), n2 = i.shift(), l3 = i.length, I(n2);
+    } finally {
+      i.length = H.__r = 0;
+    }
+  }
+  function L(n2, l3, u4, t3, i3, r3, o3, e3, f4, c3, a3) {
+    var s3, h4, p4, v3, y3, _3, g4 = t3 && t3.__k || w, m3 = l3.length;
+    for (f4 = T(u4, l3, g4, f4, m3), s3 = 0; s3 < m3; s3++) null != (p4 = u4.__k[s3]) && (h4 = -1 != p4.__i && g4[p4.__i] || d, p4.__i = s3, _3 = q(n2, p4, h4, i3, r3, o3, e3, f4, c3, a3), v3 = p4.__e, p4.ref && h4.ref != p4.ref && (h4.ref && J(h4.ref, null, p4), a3.push(p4.ref, p4.__c || v3, p4)), null == y3 && null != v3 && (y3 = v3), 4 & p4.__u ? (f4 = j(p4, f4, n2), h4.__e && (h4.__e = null)) : "function" == typeof p4.type && void 0 !== _3 ? f4 = _3 : v3 && (f4 = v3.nextSibling), p4.__u &= -7);
+    return u4.__e = y3, f4;
+  }
+  function T(n2, l3, u4, t3, i3) {
+    var r3, o3, e3, f4, c3, a3 = u4.length, s3 = a3, h4 = 0;
+    for (n2.__k = new Array(i3), r3 = 0; r3 < i3; r3++) null != (o3 = l3[r3]) && "boolean" != typeof o3 && "function" != typeof o3 ? ("string" == typeof o3 || "number" == typeof o3 || "bigint" == typeof o3 || o3.constructor == String ? o3 = n2.__k[r3] = x(null, o3, null, null, null) : g(o3) ? o3 = n2.__k[r3] = x(S, { children: o3 }, null, null, null) : void 0 === o3.constructor && o3.__b > 0 ? o3 = n2.__k[r3] = x(o3.type, o3.props, o3.key, o3.ref ? o3.ref : null, o3.__v) : n2.__k[r3] = o3, f4 = r3 + h4, o3.__ = n2, o3.__b = n2.__b + 1, e3 = null, -1 != (c3 = o3.__i = O(o3, u4, f4, s3)) && (s3--, (e3 = u4[c3]) && (e3.__u |= 2)), null == e3 || null == e3.__v ? (-1 == c3 && (i3 > a3 ? h4-- : i3 < a3 && h4++), "function" != typeof o3.type && (o3.__u |= 4)) : c3 != f4 && (c3 == f4 - 1 ? h4-- : c3 == f4 + 1 ? h4++ : (c3 > f4 ? h4-- : h4++, o3.__u |= 4))) : n2.__k[r3] = null;
+    if (s3) for (r3 = 0; r3 < a3; r3++) null != (e3 = u4[r3]) && 0 == (2 & e3.__u) && (e3.__e == t3 && (t3 = $(e3)), K(e3, e3));
+    return t3;
+  }
+  function j(n2, l3, u4) {
+    var t3, i3;
+    if ("function" == typeof n2.type) {
+      for (t3 = n2.__k, i3 = 0; t3 && i3 < t3.length; i3++) t3[i3] && (t3[i3].__ = n2, l3 = j(t3[i3], l3, u4));
+      return l3;
+    }
+    n2.__e != l3 && (l3 && n2.type && !l3.parentNode && (l3 = $(n2)), l3 = u4.insertBefore(n2.__e, l3 || null));
+    do {
+      l3 = l3 && l3.nextSibling;
+    } while (null != l3 && 8 == l3.nodeType);
+    return l3;
+  }
+  function F(n2, l3) {
+    return l3 = l3 || [], null == n2 || "boolean" == typeof n2 || (g(n2) ? n2.some(function(n3) {
+      F(n3, l3);
+    }) : l3.push(n2)), l3;
+  }
+  function O(n2, l3, u4, t3) {
+    var i3, r3, o3, e3 = n2.key, f4 = n2.type, c3 = l3[u4], a3 = null != c3 && 0 == (2 & c3.__u);
+    if (null === c3 && null == e3 || a3 && e3 == c3.key && f4 == c3.type) return u4;
+    if (t3 > (a3 ? 1 : 0)) {
+      for (i3 = u4 - 1, r3 = u4 + 1; i3 >= 0 || r3 < l3.length; ) if (null != (c3 = l3[o3 = i3 >= 0 ? i3-- : r3++]) && 0 == (2 & c3.__u) && e3 == c3.key && f4 == c3.type) return o3;
+    }
+    return -1;
+  }
+  function z(n2, l3, u4) {
+    "-" == l3[0] ? n2.setProperty(l3, null == u4 ? "" : u4) : n2[l3] = null == u4 ? "" : "number" != typeof u4 || _.test(l3) ? u4 : u4 + "px";
+  }
+  function N(n2, l3, u4, t3, i3) {
+    var r3, o3;
+    n: if ("style" == l3) if ("string" == typeof u4) n2.style.cssText = u4;
+    else {
+      if ("string" == typeof t3 && (n2.style.cssText = t3 = ""), t3) for (l3 in t3) u4 && l3 in u4 || z(n2.style, l3, "");
+      if (u4) for (l3 in u4) t3 && u4[l3] == t3[l3] || z(n2.style, l3, u4[l3]);
+    }
+    else if ("o" == l3[0] && "n" == l3[1]) r3 = l3 != (l3 = l3.replace(s, "$1")), o3 = l3.toLowerCase(), l3 = o3 in n2 || "onFocusOut" == l3 || "onFocusIn" == l3 ? o3.slice(2) : l3.slice(2), n2.l || (n2.l = {}), n2.l[l3 + r3] = u4, u4 ? t3 ? u4[a] = t3[a] : (u4[a] = h2, n2.addEventListener(l3, r3 ? v : p2, r3)) : n2.removeEventListener(l3, r3 ? v : p2, r3);
+    else {
+      if ("http://www.w3.org/2000/svg" == i3) l3 = l3.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
+      else if ("width" != l3 && "height" != l3 && "href" != l3 && "list" != l3 && "form" != l3 && "tabIndex" != l3 && "download" != l3 && "rowSpan" != l3 && "colSpan" != l3 && "role" != l3 && "popover" != l3 && l3 in n2) try {
+        n2[l3] = null == u4 ? "" : u4;
+        break n;
+      } catch (n3) {
+      }
+      "function" == typeof u4 || (null == u4 || false === u4 && "-" != l3[4] ? n2.removeAttribute(l3) : n2.setAttribute(l3, "popover" == l3 && 1 == u4 ? "" : u4));
+    }
+  }
+  function V(n2) {
+    return function(u4) {
+      if (this.l) {
+        var t3 = this.l[u4.type + n2];
+        if (null == u4[c]) u4[c] = h2++;
+        else if (u4[c] < t3[a]) return;
+        return t3(l.event ? l.event(u4) : u4);
+      }
     };
   }
+  function q(n2, u4, t3, i3, r3, o3, e3, f4, c3, a3) {
+    var s3, h4, p4, v3, y3, d3, _3, k3, x3, M3, I2, P4, A4, H4, T4, j4, F3 = u4.type;
+    if (void 0 !== u4.constructor) return null;
+    128 & t3.__u && (c3 = !!(32 & t3.__u), o3 = [f4 = u4.__e = t3.__e]), (s3 = l.__b) && s3(u4);
+    n: if ("function" == typeof F3) {
+      h4 = e3.length;
+      try {
+        if (x3 = u4.props, M3 = F3.prototype && F3.prototype.render, I2 = (s3 = F3.contextType) && i3[s3.__c], P4 = s3 ? I2 ? I2.props.value : s3.__ : i3, t3.__c ? k3 = (p4 = u4.__c = t3.__c).__ = p4.__E : (M3 ? u4.__c = p4 = new F3(x3, P4) : (u4.__c = p4 = new C(x3, P4), p4.constructor = F3, p4.render = Q), I2 && I2.sub(p4), p4.state || (p4.state = {}), p4.__n = i3, v3 = p4.__d = true, p4.__h = [], p4._sb = []), M3 && null == p4.__s && (p4.__s = p4.state), M3 && null != F3.getDerivedStateFromProps && (p4.__s == p4.state && (p4.__s = m({}, p4.__s)), m(p4.__s, F3.getDerivedStateFromProps(x3, p4.__s))), y3 = p4.props, d3 = p4.state, p4.__v = u4, v3) M3 && null == F3.getDerivedStateFromProps && null != p4.componentWillMount && p4.componentWillMount(), M3 && null != p4.componentDidMount && p4.__h.push(p4.componentDidMount);
+        else {
+          if (M3 && null == F3.getDerivedStateFromProps && x3 !== y3 && null != p4.componentWillReceiveProps && p4.componentWillReceiveProps(x3, P4), u4.__v == t3.__v || !p4.__e && null != p4.shouldComponentUpdate && false === p4.shouldComponentUpdate(x3, p4.__s, P4)) {
+            u4.__v != t3.__v && (p4.props = x3, p4.state = p4.__s, p4.__d = false), u4.__e = t3.__e, u4.__k = t3.__k, u4.__k.some(function(n3) {
+              n3 && (n3.__ = u4);
+            }), w.push.apply(p4.__h, p4._sb), p4._sb = [], p4.__h.length && e3.push(p4), f4 = $(t3);
+            break n;
+          }
+          null != p4.componentWillUpdate && p4.componentWillUpdate(x3, p4.__s, P4), M3 && null != p4.componentDidUpdate && p4.__h.push(function() {
+            p4.componentDidUpdate(y3, d3, _3);
+          });
+        }
+        if (p4.context = P4, p4.props = x3, p4.__P = n2, p4.__e = false, A4 = l.__r, H4 = 0, M3) p4.state = p4.__s, p4.__d = false, A4 && A4(u4), s3 = p4.render(p4.props, p4.state, p4.context), w.push.apply(p4.__h, p4._sb), p4._sb = [];
+        else do {
+          p4.__d = false, A4 && A4(u4), s3 = p4.render(p4.props, p4.state, p4.context), p4.state = p4.__s;
+        } while (p4.__d && ++H4 < 25);
+        p4.state = p4.__s, null != p4.getChildContext && (i3 = m(m({}, i3), p4.getChildContext())), M3 && !v3 && null != p4.getSnapshotBeforeUpdate && (_3 = p4.getSnapshotBeforeUpdate(y3, d3)), T4 = null != s3 && s3.type === S && null == s3.key ? E(s3.props.children) : s3, f4 = L(n2, g(T4) ? T4 : [T4], u4, t3, i3, r3, o3, e3, f4, c3, a3), p4.base = u4.__e, u4.__u &= -161, p4.__h.length && e3.push(p4), k3 && (p4.__E = p4.__ = null);
+      } catch (n3) {
+        if (e3.length = h4, u4.__v = null, c3 || null != o3) {
+          if (n3.then) {
+            for (u4.__u |= c3 ? 160 : 128; f4 && 8 == f4.nodeType && f4.nextSibling; ) f4 = f4.nextSibling;
+            null != o3 && (o3[o3.indexOf(f4)] = null), u4.__e = f4;
+          } else if (null != o3) for (j4 = o3.length; j4--; ) b(o3[j4]);
+        } else u4.__e = t3.__e;
+        null == u4.__k && (u4.__k = t3.__k || []), n3.then || B(u4), l.__e(n3, u4, t3);
+      }
+    } else null == o3 && u4.__v == t3.__v ? (u4.__k = t3.__k, u4.__e = t3.__e) : f4 = u4.__e = G(t3.__e, u4, t3, i3, r3, o3, e3, c3, a3);
+    return (s3 = l.diffed) && s3(u4), 128 & u4.__u ? void 0 : f4;
+  }
+  function B(n2) {
+    n2 && (n2.__c && (n2.__c.__e = true), n2.__k && n2.__k.some(B));
+  }
+  function D(n2, u4, t3) {
+    for (var i3 = 0; i3 < t3.length; i3++) J(t3[i3], t3[++i3], t3[++i3]);
+    l.__c && l.__c(u4, n2), n2.some(function(u5) {
+      try {
+        n2 = u5.__h, u5.__h = [], n2.some(function(n3) {
+          n3.call(u5);
+        });
+      } catch (n3) {
+        l.__e(n3, u5.__v);
+      }
+    });
+  }
+  function E(n2) {
+    return "object" != typeof n2 || null == n2 || n2.__b > 0 ? n2 : g(n2) ? n2.map(E) : void 0 !== n2.constructor ? null : m({}, n2);
+  }
+  function G(u4, t3, i3, r3, o3, e3, f4, c3, a3) {
+    var s3, h4, p4, v3, y3, w3, _3, m3 = i3.props || d, k3 = t3.props, x3 = t3.type;
+    if ("svg" == x3 ? o3 = "http://www.w3.org/2000/svg" : "math" == x3 ? o3 = "http://www.w3.org/1998/Math/MathML" : o3 || (o3 = "http://www.w3.org/1999/xhtml"), null != e3) {
+      for (s3 = 0; s3 < e3.length; s3++) if ((y3 = e3[s3]) && "setAttribute" in y3 == !!x3 && (x3 ? y3.localName == x3 : 3 == y3.nodeType)) {
+        u4 = y3, e3[s3] = null;
+        break;
+      }
+    }
+    if (null == u4) {
+      if (null == x3) return document.createTextNode(k3);
+      u4 = document.createElementNS(o3, x3, k3.is && k3), c3 && (l.__m && l.__m(t3, e3), c3 = false), e3 = null;
+    }
+    if (null == x3) m3 === k3 || c3 && u4.data == k3 || (u4.data = k3);
+    else {
+      if (e3 = "textarea" == x3 && null != k3.defaultValue ? null : e3 && n.call(u4.childNodes), !c3 && null != e3) for (m3 = {}, s3 = 0; s3 < u4.attributes.length; s3++) m3[(y3 = u4.attributes[s3]).name] = y3.value;
+      for (s3 in m3) y3 = m3[s3], "dangerouslySetInnerHTML" == s3 ? p4 = y3 : "children" == s3 || s3 in k3 || "value" == s3 && "defaultValue" in k3 || "checked" == s3 && "defaultChecked" in k3 || N(u4, s3, null, y3, o3);
+      for (s3 in k3) y3 = k3[s3], "children" == s3 ? v3 = y3 : "dangerouslySetInnerHTML" == s3 ? h4 = y3 : "value" == s3 ? w3 = y3 : "checked" == s3 ? _3 = y3 : c3 && "function" != typeof y3 || m3[s3] === y3 || N(u4, s3, y3, m3[s3], o3);
+      if (h4) c3 || p4 && (h4.__html == p4.__html || h4.__html == u4.innerHTML) || (u4.innerHTML = h4.__html), t3.__k = [];
+      else if (p4 && (u4.innerHTML = ""), L("template" == t3.type ? u4.content : u4, g(v3) ? v3 : [v3], t3, i3, r3, "foreignObject" == x3 ? "http://www.w3.org/1999/xhtml" : o3, e3, f4, e3 ? e3[0] : i3.__k && $(i3, 0), c3, a3), null != e3) for (s3 = e3.length; s3--; ) b(e3[s3]);
+      c3 && "textarea" != x3 || (s3 = "value", "progress" == x3 && null == w3 ? u4.removeAttribute("value") : null != w3 && (w3 !== u4[s3] || "progress" == x3 && !w3 || "option" == x3 && w3 != m3[s3]) && N(u4, s3, w3, m3[s3], o3), s3 = "checked", null != _3 && _3 != u4[s3] && N(u4, s3, _3, m3[s3], o3));
+    }
+    return u4;
+  }
+  function J(n2, u4, t3) {
+    try {
+      if ("function" == typeof n2) {
+        var i3 = "function" == typeof n2.__u;
+        i3 && n2.__u(), i3 && null == u4 || (n2.__u = n2(u4));
+      } else n2.current = u4;
+    } catch (n3) {
+      l.__e(n3, t3);
+    }
+  }
+  function K(n2, u4, t3) {
+    var i3, r3;
+    if (l.unmount && l.unmount(n2), (i3 = n2.ref) && (i3.current && i3.current != n2.__e || J(i3, null, u4)), null != (i3 = n2.__c)) {
+      if (i3.componentWillUnmount) try {
+        i3.componentWillUnmount();
+      } catch (n3) {
+        l.__e(n3, u4);
+      }
+      i3.base = i3.__P = i3.__n = null;
+    }
+    if (i3 = n2.__k) for (r3 = 0; r3 < i3.length; r3++) i3[r3] && K(i3[r3], u4, t3 || "function" != typeof n2.type);
+    t3 || b(n2.__e), n2.__c = n2.__ = n2.__e = void 0;
+  }
+  function Q(n2, l3, u4) {
+    return this.constructor(n2, u4);
+  }
+  function R(u4, t3, i3) {
+    var r3, o3, e3, f4;
+    t3 == document && (t3 = document.documentElement), l.__ && l.__(u4, t3), o3 = (r3 = "function" == typeof i3) ? null : i3 && i3.__k || t3.__k, e3 = [], f4 = [], q(t3, u4 = (!r3 && i3 || t3).__k = k(S, null, [u4]), o3 || d, d, t3.namespaceURI, !r3 && i3 ? [i3] : o3 ? null : t3.firstChild ? n.call(t3.childNodes) : null, e3, !r3 && i3 ? i3 : o3 ? o3.__e : t3.firstChild, r3, f4), D(e3, u4, f4), u4.props.children = null;
+  }
+  function X(n2) {
+    function l3(n3) {
+      var u4, t3;
+      return this.getChildContext || (u4 = /* @__PURE__ */ new Set(), (t3 = {})[l3.__c] = this, this.getChildContext = function() {
+        return t3;
+      }, this.componentWillUnmount = function() {
+        u4 = null;
+      }, this.shouldComponentUpdate = function(n4) {
+        this.props.value != n4.value && u4.forEach(function(n5) {
+          n5.__e = true, A(n5);
+        });
+      }, this.sub = function(n4) {
+        u4.add(n4);
+        var l4 = n4.componentWillUnmount;
+        n4.componentWillUnmount = function() {
+          u4 && u4.delete(n4), l4 && l4.call(n4);
+        };
+      }), n3.children;
+    }
+    __name(l3, "l");
+    return l3.__c = "__cC" + y++, l3.__ = n2, l3.Provider = l3.__l = (l3.Consumer = function(n3, l4) {
+      return n3.children(l4);
+    }).contextType = l3, l3;
+  }
+  var n, l, u, t, i, r, o, e, f, c, a, s, h2, p2, v, y, d, w, _, g;
+  var init_preact_module = __esm({
+    "node_modules/preact/dist/preact.module.js"() {
+      d = {};
+      w = [];
+      _ = /acit|ex(?:s|g|n|p|$)|rph|grid|ows|mnc|ntw|ine[ch]|zoo|^ord|itera/i;
+      g = Array.isArray;
+      __name(m, "m");
+      __name(b, "b");
+      __name(k, "k");
+      __name(x, "x");
+      __name(S, "S");
+      __name(C, "C");
+      __name($, "$");
+      __name(I, "I");
+      __name(P, "P");
+      __name(A, "A");
+      __name(H, "H");
+      __name(L, "L");
+      __name(T, "T");
+      __name(j, "j");
+      __name(F, "F");
+      __name(O, "O");
+      __name(z, "z");
+      __name(N, "N");
+      __name(V, "V");
+      __name(q, "q");
+      __name(B, "B");
+      __name(D, "D");
+      __name(E, "E");
+      __name(G, "G");
+      __name(J, "J");
+      __name(K, "K");
+      __name(Q, "Q");
+      __name(R, "R");
+      __name(X, "X");
+      n = w.slice, l = { __e: /* @__PURE__ */ __name(function(n2, l3, u4, t3) {
+        for (var i3, r3, o3; l3 = l3.__; ) if ((i3 = l3.__c) && !i3.__) try {
+          if ((r3 = i3.constructor) && null != r3.getDerivedStateFromError && (i3.setState(r3.getDerivedStateFromError(n2)), o3 = i3.__d), null != i3.componentDidCatch && (i3.componentDidCatch(n2, t3 || {}), o3 = i3.__d), o3) return i3.__E = i3;
+        } catch (l4) {
+          n2 = l4;
+        }
+        throw n2;
+      }, "__e") }, u = 0, t = /* @__PURE__ */ __name(function(n2) {
+        return null != n2 && void 0 === n2.constructor;
+      }, "t"), C.prototype.setState = function(n2, l3) {
+        var u4;
+        u4 = null != this.__s && this.__s != this.state ? this.__s : this.__s = m({}, this.state), "function" == typeof n2 && (n2 = n2(m({}, u4), this.props)), n2 && m(u4, n2), null != n2 && this.__v && (l3 && this._sb.push(l3), A(this));
+      }, C.prototype.forceUpdate = function(n2) {
+        this.__v && (this.__e = true, n2 && this.__h.push(n2), A(this));
+      }, C.prototype.render = S, i = [], o = "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, e = /* @__PURE__ */ __name(function(n2, l3) {
+        return n2.__v.__b - l3.__v.__b;
+      }, "e"), H.__r = 0, f = Math.random().toString(8), c = "__d" + f, a = "__a" + f, s = /(PointerCapture)$|Capture$/i, h2 = 0, p2 = V(false), v = V(true), y = 0;
+    }
+  });
+
+  // node_modules/preact/hooks/dist/hooks.module.js
+  function s2(n2, t3) {
+    c2.__h && c2.__h(r2, n2, o2 || t3), o2 = 0;
+    var u4 = r2.__H || (r2.__H = { __: [], __h: [] });
+    return n2 >= u4.__.length && u4.__.push({}), u4.__[n2];
+  }
+  function h3(n2, u4) {
+    var i3 = s2(t2++, 3);
+    !c2.__s && C2(i3.__H, u4) && (i3.__ = n2, i3.u = u4, r2.__H.__h.push(i3));
+  }
+  function A2(n2) {
+    return o2 = 5, T2(function() {
+      return { current: n2 };
+    }, []);
+  }
+  function T2(n2, r3) {
+    var u4 = s2(t2++, 7);
+    return C2(u4.__H, r3) && (u4.__ = n2(), u4.__H = r3, u4.__h = n2), u4.__;
+  }
+  function x2(n2) {
+    var u4 = r2.context[n2.__c], i3 = s2(t2++, 9);
+    return i3.c = n2, u4 ? (null == i3.__ && (i3.__ = true, u4.sub(r2)), u4.props.value) : n2.__;
+  }
+  function j2() {
+    for (var n2; n2 = f2.shift(); ) {
+      var t3 = n2.__H;
+      if (n2.__P && t3) try {
+        t3.__h.some(z2), t3.__h.some(B2), t3.__h = [];
+      } catch (r3) {
+        t3.__h = [], c2.__e(r3, n2.__v);
+      }
+    }
+  }
+  function w2(n2) {
+    var t3, r3 = /* @__PURE__ */ __name(function() {
+      clearTimeout(u4), k2 && cancelAnimationFrame(t3), setTimeout(n2);
+    }, "r"), u4 = setTimeout(r3, 35);
+    k2 && (t3 = requestAnimationFrame(r3));
+  }
+  function z2(n2) {
+    var t3 = r2, u4 = n2.__c;
+    "function" == typeof u4 && (n2.__c = void 0, u4()), r2 = t3;
+  }
+  function B2(n2) {
+    var t3 = r2;
+    n2.__c = n2.__(), r2 = t3;
+  }
+  function C2(n2, t3) {
+    return !n2 || n2.length !== t3.length || t3.some(function(t4, r3) {
+      return t4 !== n2[r3];
+    });
+  }
+  var t2, r2, u2, i2, o2, f2, c2, e2, a2, v2, l2, m2, p3, k2;
+  var init_hooks_module = __esm({
+    "node_modules/preact/hooks/dist/hooks.module.js"() {
+      init_preact_module();
+      o2 = 0;
+      f2 = [];
+      c2 = l;
+      e2 = c2.__b;
+      a2 = c2.__r;
+      v2 = c2.diffed;
+      l2 = c2.__c;
+      m2 = c2.unmount;
+      p3 = c2.__;
+      __name(s2, "s");
+      __name(h3, "h");
+      __name(A2, "A");
+      __name(T2, "T");
+      __name(x2, "x");
+      __name(j2, "j");
+      c2.__b = function(n2) {
+        r2 = null, e2 && e2(n2);
+      }, c2.__ = function(n2, t3) {
+        n2 && t3.__k && t3.__k.__m && (n2.__m = t3.__k.__m), p3 && p3(n2, t3);
+      }, c2.__r = function(n2) {
+        a2 && a2(n2), t2 = 0;
+        var i3 = (r2 = n2.__c).__H;
+        i3 && (u2 === r2 ? (i3.__h = [], r2.__h = [], i3.__.some(function(n3) {
+          n3.__N && (n3.__ = n3.__N), n3.u = n3.__N = void 0;
+        })) : (i3.__h.some(z2), i3.__h.some(B2), i3.__h = [], t2 = 0)), u2 = r2;
+      }, c2.diffed = function(n2) {
+        v2 && v2(n2);
+        var t3 = n2.__c;
+        t3 && t3.__H && (t3.__H.__h.length && (1 !== f2.push(t3) && i2 === c2.requestAnimationFrame || ((i2 = c2.requestAnimationFrame) || w2)(j2)), t3.__H.__.some(function(n3) {
+          n3.u && (n3.__H = n3.u, n3.u = void 0);
+        })), u2 = r2 = null;
+      }, c2.__c = function(n2, t3) {
+        t3.some(function(n3) {
+          try {
+            n3.__h.some(z2), n3.__h = n3.__h.filter(function(n4) {
+              return !n4.__ || B2(n4);
+            });
+          } catch (r3) {
+            t3.some(function(n4) {
+              n4.__h && (n4.__h = []);
+            }), t3 = [], c2.__e(r3, n3.__v);
+          }
+        }), l2 && l2(n2, t3);
+      }, c2.unmount = function(n2) {
+        m2 && m2(n2);
+        var t3, r3 = n2.__c;
+        r3 && r3.__H && (r3.__H.__.some(function(n3) {
+          try {
+            z2(n3);
+          } catch (n4) {
+            t3 = n4;
+          }
+        }), r3.__H = void 0, t3 && c2.__e(t3, r3.__v));
+      };
+      k2 = "function" == typeof requestAnimationFrame;
+      __name(w2, "w");
+      __name(z2, "z");
+      __name(B2, "B");
+      __name(C2, "C");
+    }
+  });
+
+  // node_modules/preact/compat/dist/compat.module.js
+  function g3(n2, t3) {
+    for (var e3 in t3) n2[e3] = t3[e3];
+    return n2;
+  }
+  function E2(n2, t3) {
+    for (var e3 in n2) if ("__source" !== e3 && !(e3 in t3)) return true;
+    for (var r3 in t3) if ("__source" !== r3 && n2[r3] !== t3[r3]) return true;
+    return false;
+  }
+  function M2(n2, t3) {
+    this.props = n2, this.context = t3;
+  }
+  function V2(n2, t3, e3) {
+    return n2 && (n2.__c && n2.__c.__H && (n2.__c.__H.__.forEach(function(n3) {
+      "function" == typeof n3.__c && n3.__c();
+    }), n2.__c.__H = null), null != (n2 = g3({}, n2)).__c && (n2.__c.__P === e3 && (n2.__c.__P = t3), n2.__c.__e = true, n2.__c = null), n2.__k = n2.__k && n2.__k.map(function(n3) {
+      return V2(n3, t3, e3);
+    })), n2;
+  }
+  function W2(n2, t3, e3) {
+    return n2 && e3 && (n2.__v = null, n2.__k = n2.__k && n2.__k.map(function(n3) {
+      return W2(n3, t3, e3);
+    }), n2.__c && n2.__c.__P === t3 && (n2.__e && e3.appendChild(n2.__e), n2.__c.__e = true, n2.__c.__P = e3)), n2;
+  }
+  function P3() {
+    this.__u = 0, this.o = null, this.__b = null;
+  }
+  function j3(n2) {
+    var t3 = n2.__ && n2.__.__c;
+    return t3 && t3.__a && t3.__a(n2);
+  }
+  function B3() {
+    this.i = null, this.l = null;
+  }
+  var T3, A3, O2, U2, H2, q3, G2, J2, K2, Q2, X2, en, rn, un, on, ln, fn;
+  var init_compat_module = __esm({
+    "node_modules/preact/compat/dist/compat.module.js"() {
+      init_preact_module();
+      init_preact_module();
+      init_hooks_module();
+      init_hooks_module();
+      __name(g3, "g");
+      __name(E2, "E");
+      __name(M2, "M");
+      (M2.prototype = new C()).isPureReactComponent = true, M2.prototype.shouldComponentUpdate = function(n2, t3) {
+        return E2(this.props, n2) || E2(this.state, t3);
+      };
+      T3 = l.__b;
+      l.__b = function(n2) {
+        n2.type && n2.type.__f && n2.ref && (n2.props.ref = n2.ref, n2.ref = null), T3 && T3(n2);
+      };
+      A3 = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.forward_ref") || 3911;
+      O2 = l.__e;
+      l.__e = function(n2, t3, e3, r3) {
+        if (n2.then) {
+          for (var u4, o3 = t3; o3 = o3.__; ) if ((u4 = o3.__c) && u4.__c) return null == t3.__e && (t3.__e = e3.__e, t3.__k = e3.__k || []), u4.__c(n2, t3);
+        }
+        O2(n2, t3, e3, r3);
+      };
+      U2 = l.unmount;
+      __name(V2, "V");
+      __name(W2, "W");
+      __name(P3, "P");
+      __name(j3, "j");
+      __name(B3, "B");
+      l.unmount = function(n2) {
+        var t3 = n2.__c;
+        t3 && (t3.__z = true), t3 && t3.__R && t3.__R(), t3 && 32 & n2.__u && (n2.type = null), U2 && U2(n2);
+      }, (P3.prototype = new C()).__c = function(n2, t3) {
+        var e3 = t3.__c, r3 = this;
+        null == r3.o && (r3.o = []), r3.o.push(e3);
+        var u4 = j3(r3.__v), o3 = false, i3 = /* @__PURE__ */ __name(function() {
+          o3 || r3.__z || (o3 = true, e3.__R = null, u4 ? u4(f4) : f4());
+        }, "i");
+        e3.__R = i3;
+        var l3 = e3.__P;
+        e3.__P = null;
+        var f4 = /* @__PURE__ */ __name(function() {
+          if (!--r3.__u) {
+            if (r3.state.__a) {
+              var n3 = r3.state.__a;
+              r3.__v.__k[0] = W2(n3, n3.__c.__P, n3.__c.__O);
+            }
+            var t4;
+            for (r3.setState({ __a: r3.__b = null }); t4 = r3.o.pop(); ) t4.__P = l3, t4.forceUpdate();
+          }
+        }, "f");
+        r3.__u++ || 32 & t3.__u || r3.setState({ __a: r3.__b = r3.__v.__k[0] }), n2.then(i3, i3);
+      }, P3.prototype.componentWillUnmount = function() {
+        this.o = [];
+      }, P3.prototype.render = function(n2, e3) {
+        if (this.__b) {
+          if (this.__v.__k) {
+            var r3 = document.createElement("div"), o3 = this.__v.__k[0].__c;
+            this.__v.__k[0] = V2(this.__b, r3, o3.__O = o3.__P);
+          }
+          this.__b = null;
+        }
+        var i3 = e3.__a && k(S, null, n2.fallback);
+        return i3 && (i3.__u &= -33), [k(S, null, e3.__a ? null : n2.children), i3];
+      };
+      H2 = /* @__PURE__ */ __name(function(n2, t3, e3) {
+        if (++e3[1] === e3[0] && n2.l.delete(t3), n2.props.revealOrder && ("t" !== n2.props.revealOrder[0] || !n2.l.size)) for (e3 = n2.i; e3; ) {
+          for (; e3.length > 3; ) e3.pop()();
+          if (e3[1] < e3[0]) break;
+          n2.i = e3 = e3[2];
+        }
+      }, "H");
+      (B3.prototype = new C()).__a = function(n2) {
+        var t3 = this, e3 = j3(t3.__v), r3 = t3.l.get(n2);
+        return r3[0]++, function(u4) {
+          var o3 = /* @__PURE__ */ __name(function() {
+            t3.props.revealOrder ? (r3.push(u4), H2(t3, n2, r3)) : u4();
+          }, "o");
+          e3 ? e3(o3) : o3();
+        };
+      }, B3.prototype.render = function(n2) {
+        this.i = null, this.l = /* @__PURE__ */ new Map();
+        var t3 = F(n2.children);
+        n2.revealOrder && "b" === n2.revealOrder[0] && t3.reverse();
+        for (var e3 = t3.length; e3--; ) this.l.set(t3[e3], this.i = [1, 0, this.i]);
+        return n2.children;
+      }, B3.prototype.componentDidUpdate = B3.prototype.componentDidMount = function() {
+        var n2 = this;
+        this.l.forEach(function(t3, e3) {
+          H2(n2, e3, t3);
+        });
+      };
+      q3 = "undefined" != typeof Symbol && Symbol.for && Symbol.for("react.element") || 60103;
+      G2 = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/;
+      J2 = /^on(Ani|Tra|Tou|BeforeInp|Compo)/;
+      K2 = /[A-Z0-9]/g;
+      Q2 = "undefined" != typeof document;
+      X2 = /* @__PURE__ */ __name(function(n2) {
+        return ("undefined" != typeof Symbol && "symbol" == typeof Symbol() ? /fil|che|rad/ : /fil|che|ra/).test(n2);
+      }, "X");
+      C.prototype.isReactComponent = true, ["componentWillMount", "componentWillReceiveProps", "componentWillUpdate"].forEach(function(t3) {
+        Object.defineProperty(C.prototype, t3, { configurable: true, get: /* @__PURE__ */ __name(function() {
+          return this["UNSAFE_" + t3];
+        }, "get"), set: /* @__PURE__ */ __name(function(n2) {
+          Object.defineProperty(this, t3, { configurable: true, writable: true, value: n2 });
+        }, "set") });
+      });
+      en = l.event;
+      l.event = function(n2) {
+        return en && (n2 = en(n2)), n2.persist = function() {
+        }, n2.isPropagationStopped = function() {
+          return this.cancelBubble;
+        }, n2.isDefaultPrevented = function() {
+          return this.defaultPrevented;
+        }, n2.nativeEvent = n2;
+      };
+      un = { configurable: true, get: /* @__PURE__ */ __name(function() {
+        return this.class;
+      }, "get") };
+      on = l.vnode;
+      l.vnode = function(n2) {
+        "string" == typeof n2.type && (function(n3) {
+          var t3 = n3.props, e3 = n3.type, u4 = {}, o3 = -1 == e3.indexOf("-");
+          for (var i3 in t3) {
+            var l3 = t3[i3];
+            if (!("value" === i3 && "defaultValue" in t3 && null == l3 || Q2 && "children" === i3 && "noscript" === e3 || "class" === i3 || "className" === i3)) {
+              var f4 = i3.toLowerCase();
+              "defaultValue" === i3 && "value" in t3 && null == t3.value ? i3 = "value" : "download" === i3 && true === l3 ? l3 = "" : "translate" === f4 && "no" === l3 ? l3 = false : "o" === f4[0] && "n" === f4[1] ? "ondoubleclick" === f4 ? i3 = "ondblclick" : "onchange" !== f4 || "input" !== e3 && "textarea" !== e3 || X2(t3.type) ? "onfocus" === f4 ? i3 = "onfocusin" : "onblur" === f4 ? i3 = "onfocusout" : J2.test(i3) && (i3 = f4) : f4 = i3 = "oninput" : o3 && G2.test(i3) ? i3 = i3.replace(K2, "-$&").toLowerCase() : null === l3 && (l3 = void 0), "oninput" === f4 && u4[i3 = f4] && (i3 = "oninputCapture"), u4[i3] = l3;
+            }
+          }
+          "select" == e3 && (u4.multiple && Array.isArray(u4.value) && (u4.value = F(t3.children).forEach(function(n4) {
+            n4.props.selected = -1 != u4.value.indexOf(n4.props.value);
+          })), null != u4.defaultValue && (u4.value = F(t3.children).forEach(function(n4) {
+            n4.props.selected = u4.multiple ? -1 != u4.defaultValue.indexOf(n4.props.value) : u4.defaultValue == n4.props.value;
+          }))), t3.class && !t3.className ? (u4.class = t3.class, Object.defineProperty(u4, "className", un)) : t3.className && (u4.class = u4.className = t3.className), n3.props = u4;
+        })(n2), n2.$$typeof = q3, on && on(n2);
+      };
+      ln = l.__r;
+      l.__r = function(n2) {
+        ln && ln(n2), rn = n2.__c;
+      };
+      fn = l.diffed;
+      l.diffed = function(n2) {
+        fn && fn(n2);
+        var t3 = n2.props, e3 = n2.__e;
+        null != e3 && "textarea" === n2.type && "value" in t3 && t3.value !== e3.value && (e3.value = null == t3.value ? "" : t3.value), rn = null;
+      };
+    }
+  });
+
+  // node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
+  function u3(e3, t3, n2, o3, i3, u4) {
+    t3 || (t3 = {});
+    var a3, c3, p4 = t3;
+    if ("ref" in p4) for (c3 in p4 = {}, t3) "ref" == c3 ? a3 = t3[c3] : p4[c3] = t3[c3];
+    var l3 = { type: e3, props: p4, key: n2, ref: a3, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f3, __i: -1, __u: 0, __source: i3, __self: u4 };
+    if ("function" == typeof e3 && (a3 = e3.defaultProps)) for (c3 in a3) void 0 === p4[c3] && (p4[c3] = a3[c3]);
+    return l.vnode && l.vnode(l3), l3;
+  }
+  var f3;
+  var init_jsxRuntime_module = __esm({
+    "node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js"() {
+      init_preact_module();
+      init_preact_module();
+      f3 = 0;
+      __name(u3, "u");
+    }
+  });
+
+  // src/vendor/liquid-glass/glass-surface.tsx
+  function useGlassSurface(own, otherwise = "liquid") {
+    const around2 = x2(SurfaceContext);
+    return own ?? around2 ?? otherwise;
+  }
+  function labelsOn(color2, alpha2) {
+    if (alpha2 < 0.45) return null;
+    const luma = 0.2126 * color2[0] + 0.7152 * color2[1] + 0.0722 * color2[2];
+    return luma < 0.52 ? "light" : luma > 0.78 ? "dark" : null;
+  }
+  function frameOf(dark, body2 = 1) {
+    const { shine, sheen, hairline, hairlineCap } = dark ? FROSTED.dark : FROSTED.light;
+    return { shine, sheen, hairline, hairlineCap, body: body2 };
+  }
+  function faceOf(surface, width2, height, dark, floating = false, amount = 0.5) {
+    const tone = dark ? FROSTED.dark : FROSTED.light;
+    const shorter = Math.max(1, Math.min(width2, height));
+    const panel = clamp2((shorter - 64) / 96);
+    const { control, panel: wide, floating: high, floatingDark } = FROSTED.shadow;
+    const hybrid = surface === "hybrid";
+    const bare = surface === "clear";
+    const more2 = surface === "frosted" ? clamp2(amount) - 0.5 : 0;
+    const range = 1 - (dark ? 0.3 : 0.5) * more2;
+    const made = !more2 ? tone : { ...tone, lift: dark ? tone.lift : clamp2(tone.lift * (1 + 0.5 * more2)), gain: tone.gain * range, curve: tone.curve * range, saturation: tone.saturation * (1 - 0.4 * more2) };
+    return {
+      ...made,
+      ...more2 ? { frost: FROSTED.frost * (1 + 0.8 * more2) } : void 0,
+      ...bare ? { frost: 0, lift: 0, gain: 1, curve: 0, saturation: 1, split: CLEAR.split } : void 0,
+      ...hybrid && dark ? HYBRID.dark : void 0,
+      shine: tone.shine * (hybrid ? HYBRID.shine : 1),
+      ...bare ? dark ? CLEAR.dark : CLEAR.light : void 0,
+      dark,
+      follow: hybrid && !dark ? HYBRID.follow : void 0,
+      // On a dark page the light is the kit's own, and the face draws no line around itself.
+      ...hybrid && dark ? { kitLight: 0.6, hairline: 0 } : void 0,
+      bezel: Math.min(20, shorter * (bare ? CLEAR.bezel : 0.25)),
+      pull: Math.min(bare ? CLEAR.pull : 1, 120 / shorter),
+      shadow: floating ? dark ? floatingDark : high : { y: lerp(control.y, wide.y, panel), sigma: lerp(control.sigma, wide.sigma, panel), alpha: lerp(control.alpha, wide.alpha, panel) }
+    };
+  }
+  var SurfaceContext, FROSTED, CLEAR, HYBRID;
+  var init_glass_surface = __esm({
+    "src/vendor/liquid-glass/glass-surface.tsx"() {
+      "use client";
+      init_compat_module();
+      init_engine();
+      init_jsxRuntime_module();
+      SurfaceContext = X(null);
+      __name(useGlassSurface, "useGlassSurface");
+      FROSTED = {
+        frost: 10,
+        light: { gamma: 1.4, lift: 128 / 255, gain: 0.55, curve: 0.06, saturation: 1.2, shine: 0.198, sheen: 0.099, hairline: 0.38, hairlineCap: 0.3 },
+        dark: { gamma: 0.8, lift: 30 / 255, gain: 0.83, curve: 0.405, saturation: 1.3, shine: 0.275, sheen: 0.0825, hairline: 0.46, hairlineCap: 0 },
+        /** The drop shadow: how far down, its deviation and its strength, under a control, a panel and glass that floats. */
+        shadow: {
+          control: { y: 7, sigma: 2.2, alpha: 0.012 },
+          panel: { y: 8, sigma: 12, alpha: 0.06 },
+          floating: { y: 8, sigma: 24, alpha: 0.12 },
+          floatingDark: { y: 8, sigma: 24, alpha: 0.18 }
+        }
+      };
+      CLEAR = { bezel: 0.36, pull: 1.3, split: 0.22, light: { shine: 0.165, sheen: 0.099, hairline: 0.34, hairlineCap: 0.3 }, dark: { shine: 0.22, sheen: 0.0825, hairline: 0.34, hairlineCap: 0 } };
+      __name(labelsOn, "labelsOn");
+      __name(frameOf, "frameOf");
+      HYBRID = { follow: 1, shine: 1.5, dark: { gain: 0.62, curve: 0.34 } };
+      __name(faceOf, "faceOf");
+    }
+  });
+
+  // src/vendor/liquid-glass/glass-tab-bar-motion.ts
   function soft(x3, low, high) {
     const edge = clamp2(x3, low, high);
     const tail = (high - low) / 3;
@@ -16490,36 +15382,33 @@ ${TEMPO_CSS}
   function createFlex() {
     const width2 = spring(1);
     const height = spring(1);
-    const drift = spring();
     let at3 = null;
     let speed2 = 0;
     let change = 0;
     let sampled = false;
     let since = 0;
-    let to = { w: 1, h: 1, x: 0, by: { response: 0.444, damping: 0.56 } };
+    let to = { w: 1, h: 1, by: { response: 0.444, damping: 0.56 } };
     const reset = /* @__PURE__ */ __name(() => {
       at3 = null;
       sampled = false;
       speed2 = change = since = 0;
       width2.x = height.x = 1;
-      drift.x = width2.v = height.v = drift.v = 0;
-      to = { ...to, w: 1, h: 1, x: 0 };
+      width2.v = height.v = 0;
+      to = { ...to, w: 1, h: 1 };
     }, "reset");
     return {
       width: width2,
       height,
-      drift,
       reset,
       /** `x`: the lens's centre on the page; `w`, `h`: the size it is on its way to. */
       step(dt, x3, w3, h4) {
         since += dt;
-        const drawn = x3 + drift.x * width2.x;
         if (at3 === null || since > 0.05 + 1e-9) {
           sampled = false;
-          at3 = drawn;
+          at3 = x3;
           speed2 = change = since = 0;
         } else if (since >= 0.4 / 120) {
-          const next = at3 + 0.3 * (drawn - at3);
+          const next = at3 + 0.3 * (x3 - at3);
           const weight = sampled ? 0.3 : 1;
           const now2 = speed2 + weight * ((next - at3) / since - speed2);
           change += weight * ((Math.abs(now2) - Math.abs(speed2)) / since - change);
@@ -16530,7 +15419,6 @@ ${TEMPO_CSS}
         }
         const a3 = step(width2, to.w, to.by, dt, w3);
         const b2 = step(height, to.h, to.by, dt, h4);
-        const c3 = step(drift, to.x, to.by, dt);
         const t3 = clamp2((Math.min(w3, h4) - 37) / 33);
         const room = 10 + 90 * t3;
         const low = 0.9 - 0.15 * t3;
@@ -16540,13 +15428,13 @@ ${TEMPO_CSS}
         const thinnest = Math.max(low, 1 - room / h4);
         const sx = soft(1 + push * (widest - 1), Math.max(low, 1 - room / w3), widest);
         const sy = soft(1 + push * (thinnest - 1), thinnest, Math.min(high, 1 + room / h4));
-        to = { w: sx, h: sy, x: (1 - sx) * w3 / 2 * (speed2 < -1e-3 ? -1 : 1), by: { response: 0.444 + 0.056 * t3, damping: 0.56 + 0.34 * t3 } };
-        return a3 || b2 || c3 || Math.abs(sx - width2.x) > 1e-4 || Math.abs(sy - height.x) > 1e-4;
+        to = { w: sx, h: sy, by: { response: 0.444 + 0.056 * t3, damping: 0.56 + 0.34 * t3 } };
+        return a3 || b2 || Math.abs(sx - width2.x) > 1e-4 || Math.abs(sy - height.x) > 1e-4;
       }
     };
   }
   function createTabBarMotion(size, selected) {
-    let at3 = size;
+    const at3 = size;
     let index = selected;
     const centre = /* @__PURE__ */ __name((i3) => at3.slots[i3]?.x ?? at3.w / 2, "centre");
     const x3 = spring(centre(index));
@@ -16562,12 +15450,6 @@ ${TEMPO_CSS}
     let arriving = false;
     const flex = createFlex();
     let bending = false;
-    let weight = weigh(at3.w, at3.h);
-    const grow = spring(1);
-    const pullX = spring();
-    const pullY = spring();
-    const strain = spring();
-    let to = { grow: 1, x: 0, y: 0, strain: 0 };
     let hold2 = null;
     const tabAt = /* @__PURE__ */ __name((px2) => {
       const inside = /* @__PURE__ */ __name((s3) => !!s3 && px2 >= s3.x - s3.w / 2 && px2 < s3.x + s3.w / 2, "inside");
@@ -16579,34 +15461,12 @@ ${TEMPO_CSS}
       wide = at3.slots[i3]?.w ?? wide;
       how = by;
     }, "travel");
-    const pullTo = /* @__PURE__ */ __name((p4) => {
-      if (!hold2) return;
-      const { from } = hold2;
-      const along2 = /* @__PURE__ */ __name((now2, start2, length2) => {
-        const way = now2 - start2;
-        const inside = clamp2(now2, 0, length2) - clamp2(start2, 0, length2);
-        return Math.sign(way) * Math.min(TAB_BAR.pull / Math.max(1, length2), (Math.abs(way) - 0.75 * Math.abs(inside)) / weight.threshold);
-      }, "along");
-      const dx = along2(p4.x, from.x, at3.w);
-      const dy = along2(p4.y, from.y, at3.h);
-      to = { grow: weight.scale, x: dx * at3.w, y: dy * at3.h, strain: Math.abs(dx) - Math.abs(dy) };
-    }, "pullTo");
     return {
       get selected() {
         return index;
       },
       get held() {
         return !!hold2;
-      },
-      /** The tab under the pointer that holds the bar, or the chosen one. */
-      get over() {
-        return hold2 ? hold2.over : index;
-      },
-      /** New measurements: at rest, the selection is simply there. */
-      layout(next) {
-        at3 = next;
-        weight = weigh(at3.w, at3.h);
-        if (!hold2) travel2(index, centre(index), TAB_BAR.settle);
       },
       /** The bar is still: put everything where it rests. */
       rest(i3) {
@@ -16621,7 +15481,6 @@ ${TEMPO_CSS}
         if (i3 < 0 || at3.slots[i3].off) return false;
         arriving = lowering = false;
         hold2 = { index: i3, from: p4, over: i3, dragged: false };
-        pullTo(p4);
         travel2(i3, centre(i3), TAB_BAR.settle);
         raised = true;
         raisedFor = 0;
@@ -16632,7 +15491,6 @@ ${TEMPO_CSS}
         const way = p4.x - hold2.from.x;
         const next = tabAt(p4.x);
         hold2.over = next >= 0 ? next : nearest(p4.x);
-        pullTo(p4);
         if (way === 0 && !hold2.dragged) return;
         hold2.dragged = true;
         const half = (at3.slots[hold2.over]?.w ?? wide) / 2;
@@ -16643,7 +15501,6 @@ ${TEMPO_CSS}
         if (!hold2) return index;
         const { over } = hold2;
         hold2 = null;
-        to = { grow: 1, x: 0, y: 0, strain: 0 };
         if (choose2 && at3.slots[over] && !at3.slots[over].off) index = over;
         travel2(index, centre(index), TAB_BAR.settle);
         arriving = Math.abs(x3.x - goal) >= TAB_BAR.near;
@@ -16667,21 +15524,13 @@ ${TEMPO_CSS}
         if (lowering && raisedFor >= TAB_BAR.hang) raised = lowering = false;
         const c3 = step(lift, raised ? 1 : 0, TAB_BAR.rise, dt, TAB_BAR.lift);
         const d3 = step(clear, raised ? 1 : 0, raised ? TAB_BAR.rise : TAB_BAR.fade, dt, 2);
-        const by = hold2 ? weight.hold : weight.release;
-        const e3 = step(grow, to.grow, by, dt, at3.w);
-        const f4 = step(pullX, to.x, by, dt);
-        const g4 = step(pullY, to.y, by, dt);
-        const h4 = step(strain, to.strain, by, dt, at3.w);
-        const sx = Math.max(0.01, grow.x + strain.x);
-        const sy = Math.max(0.01, grow.x - strain.x);
-        if (raised || c3 || d3 || bending) bending = flex.step(dt, at3.w / 2 + pullX.x * sx + (x3.x - at3.w / 2) * sx, wide + (raised ? TAB_BAR.lift : 0), at3.h - 8 + (raised ? TAB_BAR.lift : 0));
+        if (raised || c3 || d3 || bending) bending = flex.step(dt, x3.x, wide + (raised ? TAB_BAR.lift : 0), at3.h - 8 + (raised ? TAB_BAR.lift : 0));
         else flex.reset();
         return {
-          bar: { x: pullX.x * sx, y: pullY.x * sy, sx, sy },
-          lens: { x: x3.x + flex.drift.x * flex.width.x, w: (w3.x + TAB_BAR.lift * lift.x) * flex.width.x, grow: TAB_BAR.lift * lift.x, sy: flex.height.x },
+          lens: { x: x3.x, w: (w3.x + TAB_BAR.lift * lift.x) * flex.width.x, grow: TAB_BAR.lift * lift.x, sy: flex.height.x },
           up: clamp2(clear.x),
           size: lift.x,
-          moving: a3 || b2 || c3 || d3 || e3 || f4 || g4 || h4 || bending || arriving || lowering || !!hold2
+          moving: a3 || b2 || c3 || d3 || bending || arriving || lowering || !!hold2
         };
       }
     };
@@ -16692,7 +15541,7 @@ ${TEMPO_CSS}
       init_engine();
       TAB_BAR = {
         /** The selection landing on a tab, following a drag, and taking the width of its tab. */
-        settle: { response: 0.4, damping: 0.85 },
+        settle: { response: 0.4, damping: 1 },
         follow: { response: 0.2, damping: 0.85 },
         size: { response: 0.25, damping: 1 },
         /** Lifted, the lens is this much wider and taller than the resting pill (px), and magnifies by this much. */
@@ -16704,11 +15553,8 @@ ${TEMPO_CSS}
         /** Up for this long (seconds) at the least, however short the press. */
         hang: 0.22,
         /** Let go, the lens stays up until it is this near its tab (px). */
-        near: 8,
-        /** The furthest a pull takes the bar (px), whichever way. */
-        pull: 32
+        near: 8
       };
-      __name(weigh, "weigh");
       spring = /* @__PURE__ */ __name((x3 = 0) => ({ x: x3, v: 0 }), "spring");
       step = /* @__PURE__ */ __name((s3, target2, { response, damping }, dt, unit2 = 1) => {
         const moving = stepSpring(s3, target2, { omega: 2 * Math.PI / response, zeta: damping }, dt);
@@ -16855,7 +15701,7 @@ ${TEMPO_CSS}
           /* @__PURE__ */ u3("stop", { offset: `${Math.max(30, 80 - aberrationIntensity * 2)}%`, stopColor: "black", stopOpacity: "0" }),
           /* @__PURE__ */ u3("stop", { offset: "100%", stopColor: "white", stopOpacity: "1" })
         ] }),
-        /* @__PURE__ */ u3("filter", { id: id2, x: "-35%", y: "-35%", width: "170%", height: "170%", colorInterpolationFilters: "sRGB", children: [
+        /* @__PURE__ */ u3("filter", { id: id2, x: "-35%", y: "-35%", width: "170%", height: "170%", "color-interpolation-filters": "sRGB", children: [
           /* @__PURE__ */ u3("feImage", { x: "0", y: "0", width: "100%", height: "100%", result: "DISPLACEMENT_MAP", href: shaderMapUrl, preserveAspectRatio: "xMidYMid slice" }),
           /* @__PURE__ */ u3(
             "feColorMatrix",
@@ -16911,7 +15757,7 @@ ${TEMPO_CSS}
   });
 
   // src/fallback-lens.ts
-  function fallbackLens(host, canvas2, ctx, ultra2) {
+  function fallbackLens(host, canvas2, ctx) {
     const defs = document.createElement("span");
     defs.setAttribute("data-glass-skip", "");
     const id2 = "ny-optics-" + ++serial;
@@ -16920,15 +15766,15 @@ ${TEMPO_CSS}
     const track2 = getComputedStyle(host).backgroundColor;
     let map = "";
     function paint(f4, height, labels2) {
-      const { lens } = f4;
-      const width2 = Math.max(1, lens.w);
+      const { lens: lens2 } = f4;
+      const width2 = Math.max(1, lens2.w);
       if (!map) {
         map = generateShaderDisplacementMap(Math.round(width2), Math.round(height));
         R(k(GlassFilter, {
           id: id2,
           mode: "shader",
           shaderMapUrl: map,
-          displacementScale: ultra2 ? 70 : 25,
+          displacementScale: 25,
           aberrationIntensity: 2
         }), defs);
         canvas2.style.filter = "url(#" + id2 + ")";
@@ -16938,11 +15784,11 @@ ${TEMPO_CSS}
         canvas2.width = Math.ceil(width2 * dpr);
         canvas2.height = Math.ceil(height * dpr);
       }
-      const x3 = lens.x - host.scrollLeft;
+      const x3 = lens2.x - host.scrollLeft;
       const y3 = host.offsetHeight / 2;
       const zoom = 1 + TAB_BAR.magnify * f4.size;
       const style = canvas2.style;
-      style.left = lens.x - width2 / 2 + "px";
+      style.left = lens2.x - width2 / 2 + "px";
       style.top = y3 - height / 2 + "px";
       style.width = width2 + "px";
       style.height = height + "px";
@@ -16977,11 +15823,12 @@ ${TEMPO_CSS}
   });
 
   // src/glass-tab-bar.ts
-  function mountTabBar(host, pill, canvas2, size, selected, ultra2, duration) {
+  function mountTabBar(host, pill, canvas2, size, selected, duration) {
     const ctx = canvas2.getContext("2d");
     const overflow = host.hasAttribute("data-overflow");
     let engine2 = overflow ? null : getGlassEngine();
-    const lensGlass = ultra2 ? "liquid" : "frosted";
+    const dark = getComputedStyle(host).colorScheme === "dark";
+    const track2 = getComputedStyle(host).backgroundColor;
     const region = host.parentElement;
     const motion2 = createTabBarMotion(size, Math.max(0, selected));
     const radius = parseFloat(getComputedStyle(pill).borderTopLeftRadius);
@@ -16990,7 +15837,7 @@ ${TEMPO_CSS}
     let fallback;
     let sampledLeft = -1;
     function software(f4) {
-      fallback ??= fallbackLens(host, canvas2, ctx, ultra2);
+      fallback ??= fallbackLens(host, canvas2, ctx);
       if (labels2.stale || sampledLeft !== host.scrollLeft) {
         sampledLeft = host.scrollLeft;
         takeLabels();
@@ -16998,7 +15845,6 @@ ${TEMPO_CSS}
       fallback.paint(f4, pillHeight(f4), labels2.canvas);
     }
     __name(software, "software");
-    const page2 = { canvas: document.createElement("canvas"), stale: true };
     const labels2 = { canvas: document.createElement("canvas"), stale: true, shown: false };
     let surface = [1, 1, 1];
     let pillColor = "";
@@ -17011,44 +15857,16 @@ ${TEMPO_CSS}
       x3.setTransform(dpr, 0, 0, dpr, 0, 0);
       return x3;
     }, "fit");
-    const restAt = /* @__PURE__ */ __name(() => {
-      const r3 = host.getBoundingClientRect();
-      return { left: r3.left + r3.width / 2 - (now2?.bar.x ?? 0) - size.w / 2, top: r3.top + r3.height / 2 - (now2?.bar.y ?? 0) - size.h / 2 };
-    }, "restAt");
-    const takePage = /* @__PURE__ */ __name(() => {
-      page2.stale = false;
-      const s3 = engine2.resolveColor(surfaceColorOf(host.parentElement));
-      surface = [s3[0], s3[1], s3[2]];
-      const x3 = PAD.x + ROOM;
-      const y3 = PAD.bottom + ROOM;
-      const at3 = restAt();
-      const pc = fit2(page2.canvas, size.w + 2 * x3, size.h + 2 * y3);
-      pc.fillStyle = rgbCss(surface);
-      pc.fillRect(0, 0, size.w + 2 * x3, size.h + 2 * y3);
-      drawDom(pc, region, {
-        origin: { left: at3.left - x3, top: at3.top - y3 },
-        region: { left: at3.left - x3, top: at3.top - y3, right: at3.left + size.w + x3, bottom: at3.top + size.h + y3 },
-        skip: /* @__PURE__ */ __name((el) => el === host || el.hasAttribute("data-glass-skip"), "skip"),
-        onStale: /* @__PURE__ */ __name(() => {
-          page2.stale = true;
-          again();
-        }, "onStale")
-      });
-    }, "takePage");
     const takeLabels = /* @__PURE__ */ __name(() => {
       labels2.stale = labels2.shown = false;
       const st = getComputedStyle(pill);
       const accent = st.color;
       pillColor = st.backgroundColor;
       const lc = fit2(labels2.canvas, host.offsetWidth, size.h);
-      const { translate, scale: scale3 } = host.style;
-      host.style.translate = host.style.scale = "";
       paintOptions(engine2 ? lc : null, engine2 ? null : lc, host, accent, () => accent, () => {
         labels2.stale = true;
         again();
       });
-      host.style.translate = translate;
-      host.style.scale = scale3;
     }, "takeLabels");
     const again = /* @__PURE__ */ __name(() => {
       view.repaint = true;
@@ -17062,32 +15880,31 @@ ${TEMPO_CSS}
       stopDriving = null;
       now2 = null;
       clearPill();
-      host.style.translate = host.style.scale = "";
+      if (!motion2.held && selected >= 0 && selected !== motion2.selected) motion2.rest(selected);
       delete host.dataset.glassMoving;
       canvas2.style.opacity = "0";
       canvas2.style.visibility = "hidden";
       if (overflow) canvas2.style.left = "0";
-      stretchGlass(host, 1, 1, STRETCH);
       view.dirty = true;
       engine2?.wake();
     }, "stop");
-    const step2 = /* @__PURE__ */ __name((dt) => {
-      const f4 = motion2.step(dt / duration);
+    let last2 = 0;
+    const step2 = /* @__PURE__ */ __name(() => {
+      const time2 = performance.now();
+      const f4 = motion2.step((time2 - last2) / (1e3 * duration));
+      last2 = time2;
       if (!f4.moving) {
         stop2();
         return false;
       }
       now2 = f4;
-      const { bar, lens, up } = f4;
-      host.style.translate = `${bar.x.toFixed(3)}px ${bar.y.toFixed(3)}px`;
-      host.style.scale = `${bar.sx.toFixed(5)} ${bar.sy.toFixed(5)}`;
-      stretchGlass(host, bar.sx, bar.sy, STRETCH);
+      const { lens: lens2, up } = f4;
       const h4 = pillHeight(f4);
-      pill.style.left = `${(lens.x - lens.w / 2).toFixed(2)}px`;
+      pill.style.left = `${(lens2.x - lens2.w / 2).toFixed(2)}px`;
       pill.style.right = "auto";
       pill.style.top = `${((size.h - h4) / 2).toFixed(2)}px`;
       pill.style.bottom = "auto";
-      pill.style.width = `${lens.w.toFixed(2)}px`;
+      pill.style.width = `${lens2.w.toFixed(2)}px`;
       pill.style.height = `${h4.toFixed(2)}px`;
       pill.style.opacity = engine2 ? (1 - up).toFixed(3) : "1";
       canvas2.style.visibility = "visible";
@@ -17098,14 +15915,14 @@ ${TEMPO_CSS}
     }, "step");
     const pillHeight = /* @__PURE__ */ __name((f4) => (size.h - 2 * PILL_OVER + f4.lens.grow) * f4.lens.sy, "pillHeight");
     const run2 = /* @__PURE__ */ __name(() => {
+      if (!stopDriving) last2 = performance.now();
       if (engine2) {
         stopDriving ??= engine2.drive(step2);
         engine2.wake();
       } else if (!stopDriving) {
-        let frame3 = 0, last2 = 0;
-        const tick = /* @__PURE__ */ __name((t3) => {
-          if (!step2(last2 ? Math.min((t3 - last2) / 1e3, 1 / 30) : 1 / 60)) return;
-          last2 = t3;
+        let frame3 = 0;
+        const tick = /* @__PURE__ */ __name(() => {
+          if (!step2()) return;
           if (now2 && now2.up > 2e-3) software(now2);
           frame3 = requestAnimationFrame(tick);
         }, "tick");
@@ -17129,25 +15946,25 @@ ${TEMPO_CSS}
       lens: /* @__PURE__ */ __name(() => {
         const f4 = now2;
         if (!f4 || f4.up < 2e-3) return null;
-        const { bar, lens, up } = f4;
+        const { lens: lens2, up } = f4;
         const h4 = pillHeight(f4);
         const unit2 = (size.h - 2 * PILL_OVER) / 80;
         const width2 = size.w + 2 * PAD.x;
         const height = size.h + PAD.top + PAD.bottom;
-        const at3 = restAt();
+        const at3 = host.getBoundingClientRect();
         return {
           left: -PAD.x,
           top: -PAD.top,
           width: width2,
           height,
           unit: unit2,
-          cx: PAD.x + lens.x,
+          cx: PAD.x + lens2.x,
           cy: PAD.top + size.h / 2,
-          hx: lens.w / 2,
+          hx: lens2.w / 2,
           hy: h4 / 2,
-          radius: Math.min(999, radius + lens.grow / 2),
+          radius: Math.min(999, radius + lens2.grow / 2),
           bodyX: 0,
-          face: lensGlass === "frosted" ? faceOf(lensGlass, lens.w, h4, host.dataset.glassTone === "dark") : void 0,
+          face: faceOf("frosted", lens2.w, h4, dark),
           bevel: 62 * SHADE,
           shadow: 0.12,
           shadowSoftness: 34 * SHADE,
@@ -17160,23 +15977,20 @@ ${TEMPO_CSS}
           edgeClear: 0,
           refraction: {
             paint: /* @__PURE__ */ __name((back, front, kept) => {
-              if (page2.stale) takePage();
               if (labels2.stale) takeLabels();
               back.translate(PAD.x, PAD.top);
               const { w: w3, h: tall } = size;
-              back.save();
-              back.translate(w3 / 2, tall / 2);
-              back.scale(1 / bar.sx, 1 / bar.sy);
-              back.translate(-w3 / 2, -tall / 2);
-              back.drawImage(page2.canvas, -bar.x - PAD.x - ROOM, -bar.y - PAD.bottom - ROOM, w3 + 2 * (PAD.x + ROOM), tall + 2 * (PAD.bottom + ROOM));
-              const glass = host.querySelector(":scope > canvas:not(.ny-lens)");
-              if (glass && glass !== canvas2 && glass.width > 1) back.drawImage(settled(glass), parseFloat(glass.style.left), parseFloat(glass.style.top), parseFloat(glass.style.width), parseFloat(glass.style.height));
-              back.restore();
+              back.fillStyle = rgbCss(surface);
+              back.fillRect(-PAD.x, -PAD.top, width2, height);
+              back.fillStyle = track2;
+              back.beginPath();
+              back.roundRect(0, 0, w3, tall, tall / 2);
+              back.fill();
               if (up < 1) {
                 back.globalAlpha = 1 - up;
                 back.fillStyle = pillColor;
                 back.beginPath();
-                back.roundRect(lens.x - lens.w / 2, (tall - h4) / 2, lens.w, h4, Math.min(lens.w, h4) / 2);
+                back.roundRect(lens2.x - lens2.w / 2, (tall - h4) / 2, lens2.w, h4, Math.min(lens2.w, h4) / 2);
                 back.fill();
                 back.globalAlpha = 1;
               }
@@ -17188,7 +16002,7 @@ ${TEMPO_CSS}
             refract: 0,
             magnify: 0,
             dispersion: 0,
-            tab: { lift: Math.max(up, 1e-4), size: f4.size, zoom: 1 + TAB_BAR.magnify * f4.size, dark: host.dataset.glassTone === "dark" },
+            tab: { lift: Math.max(up, 1e-4), size: f4.size, zoom: 1 + TAB_BAR.magnify * f4.size, dark },
             blurCenter: 0,
             blurEdge: 0,
             frost: 0
@@ -17203,8 +16017,8 @@ ${TEMPO_CSS}
               });
             }, "paint")
           },
-          screenX: at3.left + bar.x + size.w / 2 + (lens.x - size.w / 2) * bar.sx,
-          screenY: at3.top + bar.y + size.h / 2
+          screenX: at3.left + lens2.x,
+          screenY: at3.top + size.h / 2
         };
       }, "lens"),
       lost: /* @__PURE__ */ __name(() => {
@@ -17214,28 +16028,24 @@ ${TEMPO_CSS}
         if (motion2.held) run2();
       }, "lost")
     };
-    const portal = engine2 && document.createElement("div");
-    if (portal && engine2) {
-      region.setAttribute("data-ny-backdrop", "");
-      host.setAttribute("data-glass-host", "");
-      R($2(k(GlassLayer, {
-        surface: ultra2 ? "hybrid" : "frosted",
-        backdrop: "[data-ny-backdrop]",
-        floating: true,
-        swell: false,
-        pull: false,
-        flash: FLASH,
-        slack: { x: ROOM, y: ROOM, fixedWidth: true },
-        optics: OPTICS
-      }), host), portal);
+    if (engine2) {
+      const rgb = engine2.resolveColor(surfaceColorOf(region));
+      surface = [rgb[0], rgb[1], rgb[2]];
       engine2.add(view);
-      engine2.prepare(lensGlass === "frosted" ? ["face", "tab", "lit"] : ["tab", "lit"]);
-      stretchGlass(host, 1, 1, STRETCH);
+      engine2.prepare(["face", "tab", "lit"]);
     }
+    function pin() {
+      const slot = size.slots[motion2.selected];
+      if (now2 || !slot) return;
+      pill.style.left = slot.x - slot.w / 2 + "px";
+      pill.style.width = slot.w + "px";
+    }
+    __name(pin, "pin");
     return {
       press(x3, y3) {
         if (!motion2.press({ x: x3, y: y3 })) return;
-        labels2.stale = page2.stale = true;
+        pin();
+        labels2.stale = true;
         run2();
       },
       move(x3, y3) {
@@ -17247,7 +16057,9 @@ ${TEMPO_CSS}
         return i3;
       },
       select(i3) {
+        selected = i3;
         if (i3 < 0 || motion2.held || i3 === motion2.selected) return;
+        pin();
         labels2.stale = true;
         motion2.select(i3);
         run2();
@@ -17255,32 +16067,23 @@ ${TEMPO_CSS}
       dispose() {
         stop2();
         engine2?.remove(view);
-        if (portal) R(null, portal);
-        host.removeAttribute("data-glass-host");
         fallback?.dispose();
         canvas2.width = canvas2.height = 0;
         canvas2.style.width = canvas2.style.height = "0";
       }
     };
   }
-  var OPTICS, FLASH, SHADE, PILL_OVER, STRETCH, ROOM, PAD, COVERS;
+  var SHADE, PILL_OVER, PAD, COVERS;
   var init_glass_tab_bar = __esm({
     "src/glass-tab-bar.ts"() {
-      init_preact_module();
-      init_compat_module();
       init_dom_snapshot();
       init_engine();
-      init_glass_layer();
       init_glass_lens();
       init_glass_surface();
       init_glass_tab_bar_motion();
       init_fallback_lens();
-      OPTICS = { pointerLight: false };
-      FLASH = 0.25;
       SHADE = 80 * 1.35 / 120;
       PILL_OVER = 4;
-      STRETCH = 0.18;
-      ROOM = 40;
       PAD = { x: 32, top: 20, bottom: 44 };
       COVERS = 0.25;
       __name(mountTabBar, "mountTabBar");
@@ -17345,18 +16148,18 @@ ${TEMPO_CSS}
       s3.x = target2 + x3;
       s3.v = e3 * wd * (b2 * cos - d3 * sin) - zeta * omega * x3;
     }
-    const settled2 = Math.abs(s3.x - target2) < 5e-4 * Math.max(1, Math.abs(target2)) && Math.abs(s3.v) < 5e-3;
-    if (settled2) {
+    const settled = Math.abs(s3.x - target2) < 5e-4 * Math.max(1, Math.abs(target2)) && Math.abs(s3.v) < 5e-3;
+    if (settled) {
       s3.x = target2;
       s3.v = 0;
     }
-    return !settled2;
+    return !settled;
   }
-  function pressedLens(press2, rest, lens, frostAtRest, o3 = sliderOptics) {
+  function pressedLens(press2, rest, lens2, frostAtRest, o3 = sliderOptics) {
     const p4 = Math.max(-0.12, Math.min(1.15, press2));
     const pc = saturate(press2);
-    const hx = lerp2(rest.w / 2, lens.w / 2, p4);
-    const hy = lerp2(rest.h / 2, lens.h / 2, p4);
+    const hx = lerp2(rest.w / 2, lens2.w / 2, p4);
+    const hy = lerp2(rest.h / 2, lens2.h / 2, p4);
     const frost = frostAtRest * (1 - pc);
     const clear = 1 - frost;
     return {
@@ -17576,11 +16379,11 @@ ${TEMPO_CSS}
       }
       linked = true;
       gl.useProgram(program);
-      const lens = gl.getUniformBlockIndex(program, "Lens");
-      gl.uniformBlockBinding(program, lens, 0);
+      const lens2 = gl.getUniformBlockIndex(program, "Lens");
+      gl.uniformBlockBinding(program, lens2, 0);
       const offsets = gl.getActiveUniforms(program, gl.getUniformIndices(program, [...UNIFORMS]), gl.UNIFORM_OFFSET);
       at3 = Object.fromEntries(UNIFORMS.map((name2, i3) => [name2, offsets[i3] / 4]));
-      block = new Float32Array(gl.getActiveUniformBlockParameter(program, lens, gl.UNIFORM_BLOCK_DATA_SIZE) / 4);
+      block = new Float32Array(gl.getActiveUniformBlockParameter(program, lens2, gl.UNIFORM_BLOCK_DATA_SIZE) / 4);
       gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, gl.createBuffer());
       gl.bufferData(gl.UNIFORM_BUFFER, block.byteLength, gl.DYNAMIC_DRAW);
       gl.uniform1i(gl.getUniformLocation(program, "uBack"), 0);
@@ -17877,18 +16680,18 @@ ${TEMPO_CSS}
       const now2 = new Uint32Array(block.buffer);
       const last3 = low === v3.low ? v3.sent : null;
       if (!v3.fresh && last3?.every((x3, i3) => x3 === now2[i3])) return;
-      const lens = reach(v3);
+      const lens2 = reach(v3);
       const all2 = [0, 0, v3.devW, v3.devH];
       let parts2 = [all2];
       if (last3) {
-        const moved = around(v3.lens, lens);
+        const moved = around(v3.lens, lens2);
         const both = around(moved, v3.fresh ?? moved);
         const some = v3.fresh && area(both) > area(moved) + area(v3.fresh) ? [moved, v3.fresh] : [both];
         if (some.reduce((px2, part) => px2 + area(part), 0) < area(all2) / 2) parts2 = some;
       }
       v3.sent = now2.slice();
       v3.low = low;
-      v3.lens = lens;
+      v3.lens = lens2;
       v3.fresh = null;
       v3.parts = parts2;
       due.push(v3);
@@ -17962,7 +16765,7 @@ ${TEMPO_CSS}
       const tokens = glassTokens[theme];
       let direct = true;
       const bg = v3.direct ? cleared(v3) : v3.bgCanvas.getContext("2d");
-      const lens = spec.draw(bg, unseen ??= makeLayer().getContext("2d"), tokens, theme, (painter, values) => {
+      const lens2 = spec.draw(bg, unseen ??= makeLayer().getContext("2d"), tokens, theme, (painter, values) => {
         direct = false;
         paint(v3, painter, values);
       });
@@ -17977,38 +16780,38 @@ ${TEMPO_CSS}
       u4.unit = spec.unit * v3.dpr;
       u4.devicePx = 1 / (spec.unit * v3.dpr);
       u4.blurShift = Math.log2(Math.max(spec.unit * v3.dpr / SHADER_DPR_REF, 1e-3));
-      u4.center[0] = lens.x;
-      u4.center[1] = lens.y;
-      u4.half[0] = Math.max(lens.hx, 0.5);
-      u4.half[1] = Math.max(lens.hy, 0.5);
-      u4.radius = Math.max(0, Math.min(lens.radius, Math.min(lens.hx, lens.hy) - 0.5));
-      u4.bevel = Math.max(lens.bevel, 1);
-      u4.refract = lens.refract;
-      u4.mag = lens.mag;
-      u4.disp = lens.disp;
-      u4.blurC = lens.blurCenter;
-      u4.blurE = lens.blurEdge;
-      u4.frost = lens.frost;
-      u4.rim = lens.rim;
-      u4.caustic = lens.caustic;
-      u4.inner = lens.inner;
-      u4.topRefl = lens.topRefl;
-      u4.shOp = lens.shadowOpacity;
-      u4.shSoft = lens.shadowSoftness;
-      u4.shOff = lens.shadowOffset;
-      u4.stretch[0] = lens.stretchX;
-      u4.stretch[1] = lens.stretchY;
-      u4.shift[0] = lens.shiftX;
+      u4.center[0] = lens2.x;
+      u4.center[1] = lens2.y;
+      u4.half[0] = Math.max(lens2.hx, 0.5);
+      u4.half[1] = Math.max(lens2.hy, 0.5);
+      u4.radius = Math.max(0, Math.min(lens2.radius, Math.min(lens2.hx, lens2.hy) - 0.5));
+      u4.bevel = Math.max(lens2.bevel, 1);
+      u4.refract = lens2.refract;
+      u4.mag = lens2.mag;
+      u4.disp = lens2.disp;
+      u4.blurC = lens2.blurCenter;
+      u4.blurE = lens2.blurEdge;
+      u4.frost = lens2.frost;
+      u4.rim = lens2.rim;
+      u4.caustic = lens2.caustic;
+      u4.inner = lens2.inner;
+      u4.topRefl = lens2.topRefl;
+      u4.shOp = lens2.shadowOpacity;
+      u4.shSoft = lens2.shadowSoftness;
+      u4.shOff = lens2.shadowOffset;
+      u4.stretch[0] = lens2.stretchX;
+      u4.stretch[1] = lens2.stretchY;
+      u4.shift[0] = lens2.shiftX;
       u4.shift[1] = 0;
-      setVec3(u4.frostCenter, lens.frostCenter ?? tokens.frostCenter);
-      setVec3(u4.frostEdge, lens.frostEdge ?? tokens.frostEdge);
+      setVec3(u4.frostCenter, lens2.frostCenter ?? tokens.frostCenter);
+      setVec3(u4.frostEdge, lens2.frostEdge ?? tokens.frostEdge);
       if (refresh || !v3.surface) v3.surface = getComputedStyle(v3.canvas).getPropertyValue("--glass-surface").trim() || tokens.surface;
       setVec3(u4.surface, v3.surface.startsWith("#") ? v3.surface : tokens.surface);
-      u4.lensOn = lens.visible === false ? 0 : 1;
-      v3.lensX = lens.x;
-      v3.lensY = lens.y;
-      v3.lensHx = lens.visible === false ? 0 : lens.hx * lens.stretchX;
-      v3.lensHy = lens.visible === false ? 0 : lens.hy * lens.stretchY;
+      u4.lensOn = lens2.visible === false ? 0 : 1;
+      v3.lensX = lens2.x;
+      v3.lensY = lens2.y;
+      v3.lensHx = lens2.visible === false ? 0 : lens2.hx * lens2.stretchX;
+      v3.lensHy = lens2.visible === false ? 0 : lens2.hy * lens2.stretchY;
       aimLight(v3, spec);
       present(v3);
     }
@@ -18328,12 +17131,6 @@ void main() {
   });
 
   // src/glass-switch.js
-  function lensOptions(lensScale, refraction) {
-    return {
-      lens: { w: KNOB.w * lensScale, h: KNOB.h * lensScale },
-      optics: { ...scaleOptics(sliderOptics, KNOB.h * lensScale / 120), refraction, cornerRadius: 999 }
-    };
-  }
   function mountSwitch(el) {
     let on3 = el.getAttribute("aria-checked") === "true";
     let drag = null, dragPos = null, canvas2, view;
@@ -18369,7 +17166,6 @@ void main() {
           accent: tokens.accent,
           fillOpacity: saturate(pos.x)
         });
-        const { lens, optics } = current.glass === "ultra" ? ultra : normal;
         return {
           ...pressedLens(press2.x, KNOB, lens, 1, optics),
           x: MARGIN.x + PAD2 + KNOB.w / 2 + pos.x * travel,
@@ -18485,7 +17281,7 @@ void main() {
       }
     };
   }
-  var TRACK, KNOB, PAD2, MARGIN, FLICK, unit, travel, knobBounce, normal, ultra;
+  var TRACK, KNOB, PAD2, MARGIN, FLICK, unit, travel, knobBounce, lens, optics;
   var init_glass_switch = __esm({
     "src/glass-switch.js"() {
       init_preferences();
@@ -18501,9 +17297,8 @@ void main() {
       unit = 28 / TRACK.h;
       travel = TRACK.w - KNOB.w - PAD2 * 2;
       knobBounce = 0.3;
-      __name(lensOptions, "lensOptions");
-      normal = lensOptions(1.55, 26);
-      ultra = lensOptions(1.75, 37);
+      lens = { w: KNOB.w * 1.55, h: KNOB.h * 1.55 };
+      optics = { ...scaleOptics(sliderOptics, lens.h / 120), refraction: 26, cornerRadius: 999 };
       __name(mountSwitch, "mountSwitch");
     }
   });
@@ -18516,7 +17311,7 @@ void main() {
   }
   function mount({ el, native }) {
     const itemButton = native?.button ?? ((item) => item);
-    const pressed2 = native?.pressed ?? ((item) => itemButton(item).getAttribute("aria-pressed") === "true");
+    const selection2 = native?.selection ?? ((items2) => items2.findIndex((item) => item.getAttribute("aria-pressed") === "true"));
     const locked = /* @__PURE__ */ __name((item) => {
       if (!native) return false;
       const control2 = itemButton(item);
@@ -18552,7 +17347,7 @@ void main() {
         el.removeAttribute("data-ready");
         return;
       }
-      let active2 = items.findIndex(pressed2);
+      let active2 = selection2(items);
       if (native) items.forEach((item, i3) => item.toggleAttribute("data-ny-chosen", i3 === active2));
       const fallback = active2 < 0;
       if (fallback) active2 = items.findIndex((item) => item.classList.contains("today"));
@@ -18583,7 +17378,7 @@ void main() {
       }
       if (!glass && current.glass !== "off" && speed) {
         const slots = stops.map(({ x: x3, width: width3 }) => ({ x: x3 + width3 / 2, w: width3 }));
-        glass = mountTabBar(el, pill, canvas2, { w: Math.max(width2, end), h: height, slots }, active2, current.glass === "ultra", speed);
+        glass = mountTabBar(el, pill, canvas2, { w: Math.max(width2, end), h: height, slots }, active2, speed);
       } else if (changed) glass?.select(active2);
     }
     __name(layout, "layout");
@@ -18596,7 +17391,7 @@ void main() {
       const next = native?.items ?? Array.from(el.querySelectorAll(":scope > button"));
       const changed = items.length !== next.length || items.some((item, i3) => next[i3] !== item);
       if (changed) {
-        if (press2) finish();
+        if (press2) finish(void 0, false);
         observer2.disconnect();
         observer2.observe(el);
         items = next;
@@ -18621,11 +17416,12 @@ void main() {
       }
       if (locked(items[i3])) return;
       const btn2 = itemButton(items[i3]);
+      const target2 = btn2.querySelector("input[type=radio]") || btn2;
       if (keyboard) {
-        btn2.focus({ preventScroll: true });
+        target2.focus({ preventScroll: true });
         reveal(i3);
       }
-      if (!pressed2(items[i3])) btn2.click();
+      if (selection2(items) !== i3) target2.click();
     }
     __name(choose2, "choose");
     function key5(e3) {
@@ -18636,7 +17432,7 @@ void main() {
         if (!e3.repeat) el.click();
         return;
       }
-      const i3 = isSwitch ? Number(el.getAttribute("aria-checked") === "true") : items.findIndex((item) => itemButton(item) === e3.target);
+      const i3 = isSwitch ? Number(el.getAttribute("aria-checked") === "true") : items.findIndex((item) => itemButton(item).contains(e3.target));
       if (i3 < 0) return;
       const last2 = isSwitch ? 1 : items.length - 1;
       let next = { Home: 0, End: last2, ArrowLeft: i3 - 1, ArrowRight: i3 + 1 }[e3.key];
@@ -18658,7 +17454,7 @@ void main() {
       const ctrl = new AbortController(), opts = { capture: true, signal: ctrl.signal };
       const { left, top } = el.getBoundingClientRect();
       const x3 = isSwitch ? e3.clientX - left : stops[i3].x + stops[i3].width / 2;
-      press2 = { id: e3.pointerId, start: e3.clientX, y: e3.clientY, ctrl, x: x3, top, left, scroll: el.scrollLeft };
+      press2 = { i: i3, id: e3.pointerId, start: e3.clientX, y: e3.clientY, ctrl, x: x3, top, left, scroll: el.scrollLeft };
       if (isSwitch) control.press(x3);
       else glass?.press(x3, e3.clientY - top);
       window.addEventListener("pointermove", move2, { ...opts, passive: false });
@@ -18730,7 +17526,7 @@ void main() {
       if (e3.pointerId === press2.id && (e3.type === "pointercancel" || e3.composedPath()[0] === el)) finish();
     }
     __name(cancel, "cancel");
-    function finish(e3) {
+    function finish(e3, relayout = true) {
       if (!press2) return;
       const commit2 = !!(press2.drag && e3);
       let next;
@@ -18741,7 +17537,8 @@ void main() {
           glass?.move(center, e3.clientY - press2.top);
           next = i3;
         }
-        glass?.release(commit2 && !locked(items[next]));
+        const tap = e3 && !press2.drag && itemButton(items[press2.i]).contains(e3.composedPath()[0]);
+        glass?.release(commit2 ? !locked(items[next]) : !!tap);
       }
       if (press2.drag || !e3) blockClick(press2.id);
       press2.ctrl.abort();
@@ -18749,12 +17546,12 @@ void main() {
       press2.over?.removeAttribute("data-over");
       press2 = null;
       el.removeAttribute("data-sliding");
-      layout(true);
+      if (relayout) layout(true);
       return next;
     }
     __name(finish, "finish");
     function dispose() {
-      finish();
+      finish(void 0, false);
       detach();
       control?.dispose();
       observer2?.disconnect();
@@ -18783,6 +17580,9 @@ void main() {
     el.setAttribute("data-ny-native", "");
     mount({ el, native });
     const handle = mounted.get(el);
+    const selectionObserver = new MutationObserver(native.refresh);
+    selectionObserver.observe(el, { subtree: true, childList: true, attributeFilter: ["class", "aria-selected", "aria-pressed", "aria-current", "checked"] });
+    el.addEventListener("change", native.refresh);
     return {
       intact: /* @__PURE__ */ __name(() => pill.parentNode === el && canvas2.parentNode === el, "intact"),
       update(items) {
@@ -18790,6 +17590,8 @@ void main() {
         handle.update();
       },
       dispose() {
+        selectionObserver.disconnect();
+        el.removeEventListener("change", native.refresh);
         handle.dispose();
         pill.remove();
         canvas2.remove();
@@ -18835,7 +17637,7 @@ void main() {
   var rail_default;
   var init_rail2 = __esm({
     "src/rail.css"() {
-      rail_default = "/* GlassTabBar's track and at-rest selection, scoped to the Vue control.\n   GlassLayer takes over the track only after its first successful draw. */\n:host,dialog{user-select:none;-webkit-user-select:none}\ninput,textarea,[contenteditable]:not([contenteditable=false]){user-select:text;-webkit-user-select:text}\n.ny-rail:not(.ny-pocket){display:flex;align-items:stretch;flex-wrap:nowrap;width:fit-content;min-width:0;max-width:100%}\n.ny-rail:not(.ny-pocket),.ny-pocket[data-ready]{\n  position:relative;isolation:isolate;box-sizing:border-box;touch-action:pan-y pinch-zoom;\n  color:var(--ny-text);border:0;border-radius:99px;gap:0;padding:4px;\n  background:light-dark(rgb(255 255 255/.7),rgb(23 23 23/.7));backdrop-filter:blur(12px);\n  box-shadow:inset 0 0 0 1px light-dark(#0000001a,#ffffff26);\n  overflow:clip;overflow-clip-margin:16px;scrollbar-width:none;overscroll-behavior-x:contain;\n  --ny-selected:light-dark(#0055b3,#7ac0ff);\n  --ny-pill:light-dark(rgb(0 0 0/.075),rgb(0 0 0/.34));\n  --ny-snap:calc(320ms * var(--ny-speed)) cubic-bezier(.23,1.25,.33,1)\n}\n.ny-rail:is([data-material=off],[data-overflow]){background:var(--ny-track)}\n.ny-rail[data-material=off]{--ny-pill:var(--ny-surface);--ny-selected:var(--ny-blue);backdrop-filter:none;box-shadow:none}\n.ny-rail[data-overflow]{overflow:auto hidden;touch-action:pan-x pan-y pinch-zoom}\n.ny-rail[data-overflow] button[aria-pressed=true]{touch-action:pan-y pinch-zoom}\n.ny-rail:not(.ny-pocket)>button{\n  flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:550;font-size:calc(14px * var(--ny-scale));\n  border:none;box-shadow:none;min-height:36px;min-width:0;border-radius:99px;padding:6px 16px;\n  white-space:nowrap;cursor:pointer;background:transparent;color:var(--ny-body);line-height:1.35\n}\n.ny-rail:not(.ny-pocket)>button,.ny-pocket[data-ready] .navitem{\n  position:relative;z-index:1;transition:color calc(.16s * var(--ny-speed)) ease-out\n}\n.ny-rail:not(.ny-pocket)>button:hover:not([aria-pressed=true]){color:var(--ny-text)}\n.ny-rail[data-ready] button[aria-pressed=true]{background:none;color:var(--ny-selected);font-weight:600;opacity:1}\n.ny-rail button:focus-visible{outline:2px solid var(--ny-blue);outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--ny-surface)}\n.ny-rail>[data-glass-highlight]{\n  position:absolute;pointer-events:none;z-index:0;inset:4px auto 4px var(--at);border-radius:99px;\n  width:var(--thumb);background:var(--ny-pill);color:var(--ny-selected)\n}\n.ny-rail:not([data-ready][data-highlight])>[data-glass-highlight]{display:none}\n.ny-rail[data-material=off][data-placed]:not([data-sliding])>[data-glass-highlight]{transition:left var(--ny-snap),width var(--ny-snap)}\n.ny-rail>.ny-lens{position:absolute;pointer-events:none;max-width:none;visibility:hidden;opacity:0;z-index:30}\n.ny-rail[data-glass-filter][data-glass-moving]>[data-glass-highlight]{\n  box-shadow:0 12px 40px #0004,0 1px 4px #0005\n}\n.ny-rail>[data-glass-skip]{position:absolute;pointer-events:none;width:0;height:0}\n.ny-rail[data-sliding] *{cursor:grabbing}\n.ny-rail[data-ready]:is([data-sliding],[data-glass-moving]) button{color:var(--ny-body);background:none;opacity:1;transition:none}\n.ny-rail[data-ready][data-sliding]:not([data-glass-moving]) button[data-over]{color:var(--ny-selected)}\n.ny-rail.week-pick{width:100%;margin:16px 0 20px;border-radius:999px}\n.ny-rail.week-pick>button{flex:1 1 0;flex-direction:column;gap:4px;font-size:calc(12px * var(--ny-scale));padding:8px 0}\n.ny-rail.week-pick>[data-glass-highlight]{border-radius:999px}\n.ny-rail.week-pick>button.today{color:var(--ny-blue);font-weight:650}\n.ny-rail.week-pick>button:is(.today,[aria-pressed=true],[data-over]) b,.ny-rail.week-pick[data-sliding] b{color:inherit}\n.ny-rail.week-pick>button:is([aria-pressed=true],[data-over]) i{background:currentColor}\n.ny-rail.week-pick>button i.blank{background:transparent}\n.ny-rail.day-filter{margin:14px 0 12px}\n.ny-rail:is(.day-filter,.month-pills){width:100%}\n.ny-rail.day-filter>button{flex:1 0 4.3em;min-height:40px;padding-inline:.75em;box-sizing:border-box}\n.ny-rail.month-pills>button{flex:1 0 max-content}\n.ny-rail.month-pills>button,.ny-rail.small-seg>button{font-size:calc(13px * var(--ny-scale));padding-inline:12px;min-height:33px}\n.ny-rail.grade-switch>button{min-width:76px}\n@media(max-width:740px){\n  .ny-rail:not(.ny-pocket, .week-pick)>button{padding-inline:12px}\n  .ny-rail:is(.small-seg,.grade-switch){width:100%}\n  .desktop:not(.app) .shared-rail nav.ny-pocket{position:relative;align-self:center;align-items:stretch;max-width:100%;box-sizing:border-box;gap:0;padding:4px;border-radius:99px;scrollbar-width:none}\n  .desktop:not(.app) .shared-rail nav.ny-pocket:not([data-overflow]){overflow:visible}\n  .desktop:not(.app) .ny-pocket>.navitem{margin:0;min-height:36px;border-radius:99px;padding:6px 14px;font-size:calc(14px * var(--ny-scale))}\n  .ny-pocket>.navitem small,.ny-pocket>hr{display:none}\n}\n";
+      rail_default = "/* The rail is the stationary hit area. Only the selection is rendered as glass. */\n:host,dialog{user-select:none;-webkit-user-select:none}\ninput,textarea,[contenteditable]:not([contenteditable=false]){user-select:text;-webkit-user-select:text}\n.ny-rail:not(.ny-pocket){display:flex;align-items:stretch;flex-wrap:nowrap;width:fit-content;min-width:0;max-width:100%}\n.ny-rail:not(.ny-pocket),.ny-pocket[data-ready]{\n  position:relative;isolation:isolate;box-sizing:border-box;touch-action:pan-y pinch-zoom;\n  color:var(--ny-text);border:0;border-radius:99px;gap:0;padding:4px;\n  background:var(--ny-track);box-shadow:none;\n  overflow:clip;overflow-clip-margin:16px;scrollbar-width:none;overscroll-behavior-x:contain;\n  --ny-selected:light-dark(#0055b3,#7ac0ff);\n  --ny-pill:light-dark(rgb(0 0 0/.075),rgb(0 0 0/.34));\n  --ny-snap:calc(320ms * var(--ny-speed)) cubic-bezier(.23,1,.33,1)\n}\n.ny-rail[data-material=off]{--ny-pill:var(--ny-surface);--ny-selected:var(--ny-blue)}\n.ny-rail[data-overflow]{overflow:auto hidden;touch-action:pan-x pan-y pinch-zoom}\n.ny-rail[data-overflow] button[aria-pressed=true]{touch-action:pan-y pinch-zoom}\n.ny-rail:not(.ny-pocket)>button{\n  flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;font-size:calc(14px * var(--ny-scale));\n  border:none;box-shadow:none;min-height:36px;min-width:0;border-radius:99px;padding:6px 16px;\n  white-space:nowrap;cursor:pointer;background:transparent;color:var(--ny-body);line-height:1.35\n}\n.ny-rail:not(.ny-pocket)>button,.ny-pocket[data-ready] .navitem{\n  position:relative;z-index:1;transition:color calc(.16s * var(--ny-speed)) ease-out\n}\n.ny-rail:not(.ny-pocket)>button:hover:not([aria-pressed=true]){color:var(--ny-text)}\n.ny-rail[data-ready] button[aria-pressed=true]{background:none;color:var(--ny-selected);font-weight:600;opacity:1}\n.ny-rail button:focus-visible{outline:2px solid var(--ny-blue);outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--ny-surface)}\n.ny-rail>[data-glass-highlight]{\n  position:absolute;pointer-events:none;z-index:0;inset:4px auto 4px var(--at);border-radius:99px;\n  width:var(--thumb);background:var(--ny-pill);color:var(--ny-selected)\n}\n.ny-rail:not([data-ready][data-highlight])>[data-glass-highlight]{display:none}\n.ny-rail[data-material=off][data-placed]:not([data-sliding])>[data-glass-highlight]{transition:left var(--ny-snap),width var(--ny-snap)}\n.ny-rail>.ny-lens{position:absolute;pointer-events:none;max-width:none;visibility:hidden;opacity:0;z-index:30}\n.ny-rail[data-glass-filter][data-glass-moving]>[data-glass-highlight]{\n  box-shadow:0 12px 40px #0004,0 1px 4px #0005\n}\n.ny-rail>[data-glass-skip]{position:absolute;pointer-events:none;width:0;height:0}\n.ny-rail[data-sliding] *{cursor:grabbing}\n.ny-rail[data-ready]:is([data-sliding],[data-glass-moving]) button{color:var(--ny-body);background:none;opacity:1;transition:none}\n.ny-rail[data-ready][data-sliding]:not([data-glass-moving]) button[data-over]{color:var(--ny-selected)}\n.ny-rail.week-pick{width:100%;margin:16px 0 20px;border-radius:999px}\n.ny-rail.week-pick>button{flex:1 1 0;flex-direction:column;gap:4px;font-size:calc(12px * var(--ny-scale));padding:8px 0}\n.ny-rail.week-pick>[data-glass-highlight]{border-radius:999px}\n.ny-rail.week-pick>button.today{color:var(--ny-blue);font-weight:650}\n.ny-rail.week-pick>button:is(.today,[aria-pressed=true],[data-over]) b,.ny-rail.week-pick[data-sliding] b{color:inherit}\n.ny-rail.week-pick>button:is([aria-pressed=true],[data-over]) i{background:currentColor}\n.ny-rail.week-pick>button i.blank{background:transparent}\n.ny-rail.day-filter{margin:14px 0 12px}\n.ny-rail:is(.day-filter,.month-pills){width:100%}\n.ny-rail.day-filter>button{flex:1 0 4.3em;min-height:40px;padding-inline:.75em;box-sizing:border-box}\n.ny-rail.month-pills>button{flex:1 0 max-content}\n.ny-rail.month-pills>button,.ny-rail.small-seg>button{font-size:calc(13px * var(--ny-scale));padding-inline:12px;min-height:33px}\n.ny-rail:is(.seg:not(.small-seg),.grade-switch,.ny-views)>button{min-width:5.8em;padding-inline:1.4em}\n@media(max-width:740px){\n  .ny-rail:not(.ny-pocket, .week-pick)>button{padding-inline:12px}\n  .ny-rail:is(.seg:not(.small-seg),.grade-switch,.ny-views)>button{min-width:min(5.8em,33%);padding-inline:10px}\n  .ny-rail:is(.small-seg,.grade-switch){width:100%}\n  .desktop:not(.app) .shared-rail nav.ny-pocket{position:relative;align-self:center;align-items:stretch;max-width:100%;box-sizing:border-box;gap:0;padding:4px;border-radius:99px;scrollbar-width:none}\n  .desktop:not(.app) .shared-rail nav.ny-pocket:not([data-overflow]){overflow:visible}\n  .desktop:not(.app) .ny-pocket>.navitem{margin:0;min-height:36px;border-radius:99px;padding:6px 14px;font-size:calc(14px * var(--ny-scale))}\n  .ny-pocket>.navitem small,.ny-pocket>hr{display:none}\n}\n";
     }
   });
 
@@ -32983,7 +31785,7 @@ void main() {
     }))), "n");
     return n2.displayName = e3, n2;
   }
-  var z3, B4, V3, J3, Y2, ne, re, ie, X3, ae, ge, _e, ve, He, Ue, Ge, Qe, rt, it, at2, ot, Bt, en2, tn, nn, rn2, an, on2, sn, cn, un2;
+  var z3, B4, V3, J3, Y, ne, re, ie, X3, ae, ge, _e, ve, He, Ue, Ge, Qe, rt, it, at2, ot, Bt, en2, tn, nn, rn2, an, on2, sn, cn, un2;
   var init_miuix_vue = __esm({
     "node_modules/miuix-vue/dist/miuix-vue.js"() {
       init_vue_runtime_esm_bundler();
@@ -32997,7 +31799,7 @@ void main() {
       V3 = computed2(() => B4.value === "system" ? z3.value : B4.value);
       __name(U3, "U");
       J3 = ["disabled"];
-      Y2 = /* @__PURE__ */ defineComponent({
+      Y = /* @__PURE__ */ defineComponent({
         name: "MiuixButton",
         __name: "Button",
         props: {
@@ -33163,17 +31965,17 @@ void main() {
           }
           __name(J4, "J");
           watch2(z4, (e3) => J4(e3, N2.value)), watch2(N2, (e3) => J4(z4.value, e3));
-          function Y3() {
+          function Y2() {
             if (!k3.value) return;
             let e3 = k3.value.getBoundingClientRect();
             A4.value = D2.value ? e3.height : e3.width, c3.value = D2.value ? e3.width : e3.height;
           }
-          __name(Y3, "Y");
+          __name(Y2, "Y");
           onMounted(() => {
-            k3.value && (Y3(), typeof ResizeObserver < "u" && (R3 = new ResizeObserver(() => Y3()), R3.observe(k3.value)));
+            k3.value && (Y2(), typeof ResizeObserver < "u" && (R3 = new ResizeObserver(() => Y2()), R3.observe(k3.value)));
           }), onUnmounted(() => {
             R3?.disconnect(), R3 = null, q4?.stop(), K3();
-          }), watch2(D2, Y3);
+          }), watch2(D2, Y2);
           let ne2 = computed2(() => B5.value <= 0 ? 0 : Math.max(0, Math.min(1, (G3.value - i3.min) / B5.value))), re2 = computed2(() => Math.max(0, A4.value - 2 * u4.value)), ie2 = computed2(() => {
             let e3 = ne2.value;
             return D2.value ? i3.reverseDirection ? e3 : 1 - e3 : i3.reverseDirection ? 1 - e3 : e3;
@@ -33296,10 +32098,10 @@ void main() {
             pe(e3);
           }
           __name(he, "he");
-          function Z2(e3) {
+          function Z(e3) {
             L2 === e3.pointerId && (j4.value = false, N2.value = false, L2 = null, e3.currentTarget.releasePointerCapture(e3.pointerId), pe(e3), s3("change-end"));
           }
-          __name(Z2, "Z");
+          __name(Z, "Z");
           function Q3() {
             M3.value = false;
           }
@@ -33317,8 +32119,8 @@ void main() {
             "aria-orientation": i3.orientation,
             onPointerdown: me,
             onPointermove: he,
-            onPointerup: Z2,
-            onPointercancel: Z2,
+            onPointerup: Z,
+            onPointercancel: Z,
             onPointerleave: Q3
           }, [
             createBaseVNode("div", {
@@ -33669,7 +32471,7 @@ button.course{padding:10px 11px;gap:2px}
 .calendar,.calendar-body,.week-scroll,.week-canvas,.calendar-body .data-scroll{
  overscroll-behavior-y:auto!important;touch-action:pan-x pan-y pinch-zoom
 }
-.calendar-body .week-scroll{overflow-x:auto;overflow-y:hidden;max-height:none}
+.calendar-body .week-scroll{overflow-x:auto;overflow-y:hidden;max-height:none;overflow-anchor:none}
 .calendar-body .data-scroll{max-height:none}
 .calendar-body .course-list .data-scroll{max-height:none;overflow-x:auto;overscroll-behavior-y:auto}
 .course-list .new-data td{white-space:nowrap;padding:14px 16px}
@@ -33770,6 +32572,14 @@ html[data-ny-shell] body :is(.panel-heading,.panel-title,.sl_title,.modal-header
 html[data-ny-shell] body :is(.panel-heading,.modal-header,.ui-dialog-titlebar,.ui-jqgrid-titlebar){padding:16px 21px!important}
 html[data-ny-shell] body :is(.panel-body,.modal-body,.well,.question,.course-item,.list-group-item,fieldset){padding:18px 21px!important}
 html[data-ny-shell] body [data-ny-block=actions]{background:none!important;border:0!important;padding-block:5px;white-space:normal}
+/* Bootstrap deliberately overlaps adjacent buttons to join their borders. */
+html[data-ny-shell] body :is([data-ny-block=actions],.sl_add_btn):not([data-ny-native],.hidden,.hide,[hidden],.input-group-btn):has(>:is(.btn,button,.btn-group)~:is(.btn,button,.btn-group)){
+ display:flex;flex-wrap:wrap;align-items:center;gap:10px
+}
+html[data-ny-shell] body .btn-group[data-ny-block=actions]:not([data-ny-native],.hidden,.hide,[hidden]):has(>.btn~.btn){display:inline-flex;max-width:100%}
+html[data-ny-shell] body :is([data-ny-block=actions],.sl_add_btn):not([data-ny-native])>:is(.btn,button,.btn-group){margin-inline:0!important}
+html[data-ny-shell] body :is(.nodata,.nodata span){color:var(--ny-text)!important}
+html[data-ny-shell] body :is(a.clj,table a,.ui-jqgrid a){text-shadow:none!important}
 html[data-ny-shell][data-nymx=on] body :is(.sl_aff_btn,.sl_bar_btn){
  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;
  background:var(--ny-surface)!important;border:0!important;border-radius:18px!important;
@@ -33786,7 +32596,7 @@ html[data-ny-shell] body :is(button,.btn,.ui-button,input[type=button],input[typ
 html[data-ny-shell] body :is(button,.btn,.ui-button,input[type=button],input[type=reset]):not(.btn-primary,.btn-success,.btn-danger,.btn-warning,.close,.active,.ui-pg-button,.btn-info){
  background:var(--ny-tint)!important;color:var(--ny-blue)!important
 }
-html[data-ny-shell] body :is(.btn-primary,input[type=submit],#search_go,#btn_search,.btn-query,.btn-info,.layui-layer-btn0){background:var(--ny-primary)!important;color:white!important}
+html[data-ny-shell] body :is(.btn-primary,input[type=submit],#search_go,#btn_search,.btn-query,.btn-info,.layui-layer-btn0):not([data-ny-native] *){background:var(--ny-primary)!important;color:white!important}
 html[data-ny-shell] body .btn-danger{background:var(--ny-danger-bg)!important;color:var(--ny-danger)!important}
 html[data-ny-shell] body .btn-success{background:var(--ny-success-bg)!important;color:var(--ny-success)!important}
 html[data-ny-shell] body :is(button,.btn,input[type=submit],input[type=button]):not([disabled],.disabled):hover{filter:brightness(.95)}
@@ -33805,19 +32615,22 @@ html[data-ny-shell] body [data-ny-native][data-ready]{
   position:relative;isolation:isolate;display:flex;align-items:stretch;flex-wrap:nowrap;gap:0;float:none;
   width:fit-content;max-width:100%;box-sizing:border-box;list-style:none;padding:4px!important;
   border-radius:999px!important;overflow:clip;overflow-clip-margin:16px;touch-action:pan-y pinch-zoom;scrollbar-width:none;
-  background:var(--ny-track)!important;box-shadow:inset 0 0 0 1px var(--ny-rim)
+  background:var(--ny-track)!important;box-shadow:none!important;border:none!important
 }
-html[data-ny-shell] body [data-ny-native][data-glass-ready]{background:transparent!important;box-shadow:none!important}
+html[data-ny-shell] body [data-ny-native][data-ready]:is([data-ny-block=tabs],[role=tablist]){width:100%}
+html[data-ny-shell] body [data-ny-native][data-ready]:is([data-ny-block=tabs],[role=tablist])>:is(li,a,button,label,[role=tab]){
+  flex:1 0 0;min-width:max-content;text-align:center
+}
 html[data-ny-shell] body [data-ny-native][data-overflow]{overflow:auto hidden;touch-action:pan-x pan-y pinch-zoom}
 html[data-ny-shell] body [data-ny-native]::before,html[data-ny-shell] body [data-ny-native]::after{display:none}
 html[data-ny-shell] body [data-ny-native][data-ready]>:is(li,a,button,label,[role=tab]){
-  flex:0 0 auto;position:relative;z-index:1;float:none;white-space:nowrap;margin:0!important
+  flex:0 0 auto;position:relative;z-index:1;float:none;white-space:nowrap;margin:0!important;text-align:center
 }
 html[data-ny-shell] body [data-ny-native][data-ready] :is(li,a,button,label,[role=tab]){
   color:var(--ny-body)!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:999px!important
 }
 html[data-ny-shell] body [data-ny-native][data-ready] :is(a,button,label,[role=tab]:not(li)){
-  display:block;padding:10px 16px!important;min-height:36px;box-sizing:border-box;cursor:pointer;text-decoration:none
+  display:block;padding:10px 18px!important;min-height:36px;box-sizing:border-box;cursor:pointer;text-decoration:none;font-weight:600!important;font-size:inherit!important
 }
 html[data-ny-shell] body [data-ny-native][data-ready]:not([data-glass-moving])>[data-ny-chosen],
 html[data-ny-shell] body [data-ny-native][data-ready]:not([data-glass-moving])>[data-ny-chosen] :is(button,a,[role=tab]){
@@ -33827,6 +32640,8 @@ html[data-ny-shell] body [data-ny-native]>[data-glass-highlight]{
   position:absolute;inset:4px auto 4px var(--at);width:var(--thumb);pointer-events:none;border-radius:999px;
   background:light-dark(rgb(0 0 0/.075),rgb(0 0 0/.34));color:light-dark(#0055b3,#7ac0ff)
 }
+html[data-ny-shell] body [data-ny-native][data-material=off]>[data-glass-highlight]{background:var(--ny-surface)}
+[data-ny-native][data-material=off][data-placed]:not([data-sliding])>[data-glass-highlight]{transition:left calc(.28s * var(--ny-speed)) ease-out,width calc(.28s * var(--ny-speed)) ease-out}
 [data-ny-native]:not([data-ready][data-highlight])>[data-glass-highlight]{display:none}
 [data-ny-native]>.ny-lens{position:absolute;pointer-events:none;max-width:none;visibility:hidden;opacity:0;z-index:30}
 [data-ny-native]>[data-glass-skip]{position:absolute;pointer-events:none;width:0;height:0}
@@ -34224,7 +33039,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
             document.removeEventListener("scroll", resize2, true);
           });
           return () => h("span", { class: "mi-choice", ref: box, onKeydown: keys2 }, [
-            h(Y2, { disabled: props.disabled, "aria-label": props.label, "aria-haspopup": "listbox", "aria-expanded": open2.value, onClick: toggle2 }, () => [h("span", props.items[props.index]?.text || "请选择"), h("svg", { viewBox: "0 0 16 16", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 1.9 }, h("path", { d: "M4 6l4 4 4-4" }))]),
+            h(Y, { disabled: props.disabled, "aria-label": props.label, "aria-haspopup": "listbox", "aria-expanded": open2.value, onClick: toggle2 }, () => [h("span", props.items[props.index]?.text || "请选择"), h("svg", { viewBox: "0 0 16 16", width: 16, height: 16, fill: "none", stroke: "currentColor", "stroke-width": 1.9 }, h("path", { d: "M4 6l4 4 4-4" }))]),
             open2.value ? h("div", { popover: "manual", class: "mi-options", ref: popup2, role: "listbox", "aria-label": props.label }, [
               h(ae, {}, () => props.items.map((item, i3) => h("button", { type: "button", role: "option", tabindex: -1, disabled: item.disabled, "aria-selected": props.index === i3, "data-focus": pointer.value === i3, onClick: /* @__PURE__ */ __name(() => select(i3), "onClick") }, [item.text, h("span", i3 === props.index ? "✓" : "")])))
             ]) : null
@@ -34491,21 +33306,38 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     }
     return rows;
   }
-  function weeklyGrid(table) {
+  function datesFor(table, lessons) {
+    const cached = resultDates.get(table);
+    const header = table.rows[0];
+    if (cached && header === cached.header && lessons.length === cached.lessons.length) {
+      let i3 = 0;
+      while (i3 < lessons.length && lessons[i3] === cached.lessons[i3]) i3++;
+      if (i3 === lessons.length) return cached;
+    }
     const doc2 = table.ownerDocument;
-    const selector3 = doc2.querySelector("select#zs,select[name=zs]");
-    if (!table.matches("table#myTab") || !selector3 && !table.querySelector(".lesson[data-kcmc]")) return null;
     const range = weekRanges(doc2).find((x3) => x3.option.selected);
     const semester = doc2.querySelector("input[name=radio1]:checked")?.value === "2";
-    const headers = /* @__PURE__ */ new Map(), events = [];
+    const headers = /* @__PURE__ */ new Map();
     if (range && !semester) {
       for (let day2 = range.start; day2 <= range.end; day2++) {
         const date = new Date(day2 * dayMs);
         headers.set((date.getUTCDay() + 6) % 7, date.getUTCMonth() + 1 + "月" + date.getUTCDate() + "日");
       }
     }
+    const dates = { header, lessons, headers, selectedWeek: semester ? 0 : range?.number || 0 };
+    if (range || semester) resultDates.set(table, dates);
+    else resultDates.delete(table);
+    return dates;
+  }
+  function weeklyGrid(table) {
+    const doc2 = table.ownerDocument;
+    const selector3 = doc2.querySelector("select#zs,select[name=zs]");
+    if (!table.matches("table#myTab") || !selector3 && !table.querySelector(".lesson[data-kcmc]")) return null;
+    const lessons = table.querySelectorAll(".lesson");
+    const { headers, selectedWeek } = datesFor(table, lessons);
+    const events = [];
     const count = Math.max(12, table.rows.length - 1);
-    for (const node of table.querySelectorAll(".lesson")) {
+    for (const node of lessons) {
       const cell = node.closest("td");
       const slot = cell?.id?.match(/td_(\d+)-(\d+)/);
       const data = node.dataset;
@@ -34534,7 +33366,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       count: Math.max(count, ...events.map((e3) => e3.to)),
       days: [0, 1, 2, 3, 4, 5, 6],
       datedGrid: true,
-      selectedWeek: semester ? 0 : range?.number || 0
+      selectedWeek
     };
   }
   function weeklyURL(items) {
@@ -34615,7 +33447,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       frame3.remove();
     }
   }
-  var dayMs, clean2;
+  var dayMs, clean2, resultDates;
   var init_weekly_grid = __esm({
     "src/weekly-grid.js"() {
       init_site();
@@ -34623,6 +33455,8 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       clean2 = /* @__PURE__ */ __name((s3) => String(s3 || "").replace(/\s+/g, " ").trim(), "clean");
       __name(dateNumber, "dateNumber");
       __name(weekRanges, "weekRanges");
+      resultDates = /* @__PURE__ */ new WeakMap();
+      __name(datesFor, "datesFor");
       __name(weeklyGrid, "weeklyGrid");
       __name(weeklyURL, "weeklyURL");
       __name(choose, "choose");
@@ -35234,8 +34068,8 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
         ]),
         error.value ? h("p", { role: "alert" }, error.value) : h("small", preview2() || "选择第一教学周的星期一，按北京时间计算。"),
         h("div", [
-          h(Y2, { type: "primary", disabled: !draft.value || parseMonday(draft.value) === null, onClick: /* @__PURE__ */ __name(() => save3(), "onClick") }, () => "保存开学日"),
-          value2.value ? h(Y2, { onClick: /* @__PURE__ */ __name(() => save3(true), "onClick") }, () => "恢复自动识别") : null
+          h(Y, { type: "primary", disabled: !draft.value || parseMonday(draft.value) === null, onClick: /* @__PURE__ */ __name(() => save3(), "onClick") }, () => "保存开学日"),
+          value2.value ? h(Y, { onClick: /* @__PURE__ */ __name(() => save3(true), "onClick") }, () => "恢复自动识别") : null
         ])
       ]);
     }
@@ -35474,7 +34308,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     }
     __name(download, "download");
     return (model, week, match) => h("span", { class: "ny-print" }, [
-      h(Y2, { type: "primary", disabled: busy.value, title: model ? "导出所选教学周的周一至周日" : "导出列表已加载的记录", onClick: /* @__PURE__ */ __name(() => download(model, week, match), "onClick") }, () => busy.value ? "正在生成…" : "导出单页 PDF"),
+      h(Y, { type: "primary", disabled: busy.value, title: model ? "导出所选教学周的周一至周日" : "导出列表已加载的记录", onClick: /* @__PURE__ */ __name(() => download(model, week, match), "onClick") }, () => busy.value ? "正在生成…" : "导出单页 PDF"),
       message.value ? h("span", { role: "alert" }, message.value) : null
     ]);
   }
@@ -35970,8 +34804,8 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       }
       for (const [i3, { d: d3, items }] of daysList.entries()) {
         const col = i3 + 2;
-        cells.push(h("div", { class: "weekday", style: { gridColumn: col, gridRow: 1 } }, [days3[d3], model.headers.has(d3) ? h("small", model.headers.get(d3)) : null]));
-        for (let n2 = 1; n2 <= model.count; n2++) cells.push(h("div", { class: "slot", style: { gridColumn: col, gridRow: track2[n2] } }));
+        cells.push(h("div", { key: "day-" + d3, class: "weekday", style: { gridColumn: col, gridRow: 1 } }, [days3[d3], model.headers.has(d3) ? h("small", model.headers.get(d3)) : null]));
+        for (let n2 = 1; n2 <= model.count; n2++) cells.push(h("div", { key: "slot-" + d3 + "-" + n2, class: "slot", style: { gridColumn: col, gridRow: track2[n2] } }));
         for (const g4 of clusters(items)) {
           for (const [i4, event] of g4.items.entries()) {
             const stack = { gridColumn: col, gridRow: track2[event.from] + " / " + (track2[event.to] + 1) };
@@ -35979,7 +34813,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
               stack["--count"] = g4.items.length;
               stack["--offset"] = i4;
             }
-            cells.push(h("div", { class: ["stack", { "parallel": g4.items.length > 1 }], style: stack }, [tile(event)]));
+            cells.push(h("div", { key: "lesson-" + d3 + "-" + event.from + "-" + i4, class: ["stack", { "parallel": g4.items.length > 1 }], style: stack }, [tile(event)]));
           }
         }
       }
@@ -36008,7 +34842,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
         schedule.editor,
         rail("day-filter", "按星期筛选", [button3("整周", chosen.value < 0, () => chosen.value = -1), ...model.days.map((d3) => button3(days3[d3], chosen.value === d3, () => chosen.value = d3))]),
         showList.value ? null : detail,
-        showList.value ? listView(model, events, format, chosen.value, week.value, happens) : !events.length ? h("p", { class: "empty" }, "当前条件下没有课程") : agenda.value ? h("div", { class: "agenda" }, daysList.filter((x3) => x3.items.length).map((x3) => h("div", [
+        showList.value ? listView(model, events, format, chosen.value, week.value, happens) : !events.length ? h("p", { class: "empty" }, "当前条件下没有课程") : agenda.value ? h("div", { class: "agenda" }, daysList.filter((x3) => x3.items.length).map((x3) => h("div", { key: x3.d }, [
           h("h3", days3[x3.d] + "　" + (model.headers.get(x3.d) || "")),
           ...parts2.flatMap((part, i3) => {
             const lessons = x3.items.filter((e3) => timeline[e3.from]?.section === i3);
@@ -36279,7 +35113,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           state.value || !list.length ? h("p", { class: "week-empty" }, state.value || "当天没有排课") : null,
           ...days4.flatMap((d3, i3) => {
             const day2 = list.filter((e3) => e3.d === i3);
-            return day2.length ? [h("div", { class: "week-day" }, [d3, "　", dateText(view.first + i3), i3 === active2 ? h("small", "今天") : null]), ...day2.map((e3) => h("div", { class: "week-course", style: courseStyle(e3.title) }, [
+            return day2.length ? [h("div", { key: "day-" + i3, class: "week-day" }, [d3, "　", dateText(view.first + i3), i3 === active2 ? h("small", "今天") : null]), ...day2.map((e3, j4) => h("div", { key: "lesson-" + i3 + "-" + j4, class: "week-course", style: courseStyle(e3.title) }, [
               h("div", { class: "when" }, [h("b", e3.from === e3.to ? "第 " + e3.from + " 节" : e3.from + "–" + e3.to + " 节"), h("small", e3.time)]),
               h("div", { class: "what" }, [h("b", e3.title), h("div", [courseIcon("room"), e3.room || "地点待定", courseIcon("teacher"), e3.teacher || "教师待定"])])
             ]))] : [];
@@ -36396,7 +35230,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           ]),
           h("h3", "效果"),
           h("div", { class: "ny-group" }, [
-            choices2("glass", "液态玻璃", [["off", "关闭"], ["normal", "普通"], ["ultra", "极致"]]),
+            choices2("glass", "液态玻璃", [["off", "关闭"], ["on", "开启"]]),
             choices2("motion", "动画速度", [["off", "关闭"], ["fast", "快速"], ["normal", "一般"], ["slow", "缓慢"]])
           ]),
           paused.value && state.value.motion !== "off" ? h("p", { role: "status" }, "系统已开启减少动态效果，动画已暂停。") : null
@@ -36474,6 +35308,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     const term2 = ref(""), rows = shallowRef(read3(catalogKey, [])), opened = ref(""), mobileOpen = ref(false);
     function toggleMenu(e3) {
       if (!mobileOpen.value) {
+        term2.value = "";
         const top = Math.min(innerHeight * 0.45, e3.currentTarget.getBoundingClientRect().bottom + 8);
         e3.currentTarget.closest(".direct").style.setProperty("--ny-menu-top", top + "px");
         fetchMenu();
@@ -36651,6 +35486,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
         }, "onKeydown") }, [
           h(cn, { label: "搜索全部教务功能", cancelText: "取消", modelValue: term2.value, "onUpdate:modelValue": /* @__PURE__ */ __name((v3) => {
             term2.value = v3;
+            if (v3) mobileOpen.value = false;
             if (!pending.size) message.value = "";
             fetchMenu();
           }, "onUpdate:modelValue"), onSearch: /* @__PURE__ */ __name(() => {
@@ -36658,7 +35494,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           }, "onSearch") }),
           h("button", { type: "button", class: "mobile-nav", "aria-expanded": mobileOpen.value, onClick: toggleMenu }, "菜单"),
           settingsButton(),
-          message.value ? h("div", { class: "direct-found", role: pending.size ? "status" : "alert" }, message.value) : null,
+          message.value && !mobileOpen.value ? h("div", { class: "direct-found", role: pending.size ? "status" : "alert" }, message.value) : null,
           q4 && !message.value ? h("div", { class: "direct-found" }, found.length ? found.map(link) : "未找到匹配的功能") : null
         ]),
         mobileOpen.value ? h("button", { class: "direct-dismiss", type: "button", "aria-label": "关闭菜单", onClick: /* @__PURE__ */ __name(() => mobileOpen.value = false, "onClick") }) : null,
@@ -36732,7 +35568,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
   // src/panel.js
   var panel_exports = {};
   __export(panel_exports, {
-    Button: () => Y2,
+    Button: () => Y,
     Card: () => ae,
     Search: () => cn,
     action: () => action,
@@ -36962,7 +35798,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       __name(icon, "icon");
       __name(itemIcon, "itemIcon");
       btn = /* @__PURE__ */ __name((label3, id2, act, opts = {}) => h("button", { type: "button", title: label3, "aria-label": label3, onClick: act, ...opts }, icon(id2, 19, opts["aria-pressed"] === true)), "btn");
-      action = /* @__PURE__ */ __name((label3, act, type = "default") => h(Y2, { type, onClick: act }, () => label3), "action");
+      action = /* @__PURE__ */ __name((label3, act, type = "default") => h(Y, { type, onClick: act }, () => label3), "action");
       __name(mount2, "mount");
     }
   });
@@ -37334,9 +36170,9 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
                 h("p", { class: "exam-sub" }, `${termLabel.value ? termLabel.value + " · " : ""}${data.value.multiple ? "本页" : "共"} ${total} 场考试 · ${upcoming} 场未结束${q4 ? ` · 筛选后 ${filtered.length} 场` : ""}`)
               ]),
               h("div", { class: "exam-top-actions" }, [
-                h(Y2, { onClick: /* @__PURE__ */ __name(() => document.querySelector("#searchForm")?.scrollIntoView({ block: "center" }), "onClick") }, () => "查询条件"),
-                document.querySelector("#btn_dc") ? h(Y2, { onClick: /* @__PURE__ */ __name(() => document.querySelector("#btn_dc")?.click(), "onClick") }, () => "导出") : null,
-                h(Y2, { onClick: showOriginalBlock }, () => originalOpen ? "收起原表格" : "查看原表格")
+                h(Y, { onClick: /* @__PURE__ */ __name(() => document.querySelector("#searchForm")?.scrollIntoView({ block: "center" }), "onClick") }, () => "查询条件"),
+                document.querySelector("#btn_dc") ? h(Y, { onClick: /* @__PURE__ */ __name(() => document.querySelector("#btn_dc")?.click(), "onClick") }, () => "导出") : null,
+                h(Y, { onClick: showOriginalBlock }, () => originalOpen ? "收起原表格" : "查看原表格")
               ])
             ]),
             originalOpen ? h("div", { class: "exam-origin-banner" }, [
@@ -37844,8 +36680,8 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
                   h("button", { type: "button", "aria-pressed": tab.value === "table", onClick: /* @__PURE__ */ __name(() => tab.value = "table", "onClick") }, `课程明细${listCourses.value.length ? ` (${listCourses.value.length})` : ""}`)
                 ]),
                 tab.value === "tree" ? h("div", { class: "tab-actions" }, [
-                  h(Y2, { onClick: /* @__PURE__ */ __name(() => setAll(true), "onClick") }, () => "全部展开"),
-                  h(Y2, { onClick: /* @__PURE__ */ __name(() => setAll(false), "onClick") }, () => "全部收起")
+                  h(Y, { onClick: /* @__PURE__ */ __name(() => setAll(true), "onClick") }, () => "全部展开"),
+                  h(Y, { onClick: /* @__PURE__ */ __name(() => setAll(false), "onClick") }, () => "全部收起")
                 ]) : null
               ]),
               tab.value === "tree" ? h("div", { class: "study-panel" }, [
@@ -37933,6 +36769,75 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       __name(recordTable, "recordTable");
       __name(courseTable, "courseTable");
       __name(mountStudyView, "mountStudyView");
+    }
+  });
+
+  // src/disclaimer.js
+  var disclaimer_exports = {};
+  __export(disclaimer_exports, {
+    usageNotice: () => usageNotice
+  });
+  function usageNotice(root, read5, save3) {
+    if (window !== window.top || !schoolSite) return null;
+    try {
+      if (read5(key4, false) || typeof GM_getValue !== "function" && localStorage.getItem(key4) === "1") return null;
+    } catch {
+    }
+    const node = document.createElement("div");
+    node.className = "desktop ny-disclaimer";
+    const style = document.createElement("style");
+    style.textContent = noticeCSS;
+    root.append(style, node);
+    return new Promise((resolve3) => {
+      let done = false;
+      const app = createApp({ render() {
+        return h("dialog", {
+          class: "usage-notice",
+          "aria-labelledby": "usage-title",
+          "aria-describedby": "usage-summary",
+          onCancel: /* @__PURE__ */ __name((e3) => e3.preventDefault(), "onCancel")
+        }, [
+          h("div", { class: "usage-symbol", "aria-hidden": "true" }, "!"),
+          h("h2", { id: "usage-title" }, "使用提示与免责声明"),
+          h("p", { id: "usage-summary" }, "本脚本由第三方开发，仅用于改善页面显示与操作体验，不能替代学校原版教务系统。"),
+          h("p", "学校页面变化、网络延迟或脚本解析错误，可能导致显示与实际结果不一致，出现选课未成功、漏选、多选或误退等情况。"),
+          h("div", { class: "usage-check" }, [
+            h("strong", "选课后请到原版教务系统核对"),
+            h("p", "在 Tampermonkey 中停用本脚本，刷新页面，核对已选课程、教学班、志愿顺序和提交状态。最终结果以学校系统记录为准。")
+          ]),
+          h("p", { class: "usage-liability" }, "请自行判断并承担使用风险。在法律允许的范围内，作者对使用本脚本造成的误操作及其后果不承担责任。"),
+          h(Y, { type: "primary", onClick: accept }, () => "我已知晓")
+        ]);
+      } });
+      function accept() {
+        if (done) return;
+        done = true;
+        const dialog = node.querySelector("dialog");
+        if (dialog.open) dialog.close();
+        app.unmount();
+        node.remove();
+        style.remove();
+        resolve3();
+      }
+      __name(accept, "accept");
+      app.mount(node);
+      node.querySelector("dialog").showModal();
+      save3(key4, true);
+      try {
+        if (typeof GM_getValue !== "function") localStorage.setItem(key4, "1");
+      } catch {
+      }
+    });
+  }
+  var key4, noticeCSS;
+  var init_disclaimer = __esm({
+    "src/disclaimer.js"() {
+      init_site();
+      init_vue_runtime_esm_bundler();
+      init_miuix_vue();
+      key4 = "njupt:usageNotice:1";
+      __name(usageNotice, "usageNotice");
+      noticeCSS = ".desktop.ny-disclaimer{display:contents}.usage-notice{box-sizing:border-box;width:min(465px,calc(100vw - 30px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;margin:auto;background:var(--ny-surface);color:var(--ny-text);padding:26px;border:0;border-radius:26px;box-shadow:0 24px 84px #14243833;font:calc(15px * var(--ny-scale))/1.65 var(--ny-font);text-align:left}.usage-notice::backdrop{background:var(--ny-overlay);backdrop-filter:blur(4px)}.usage-symbol{display:grid;place-items:center;border-radius:16px;width:44px;height:44px;background:var(--ny-warning-bg);color:var(--ny-warning);font:700 calc(25px * var(--ny-scale))/1 var(--ny-font);margin:0 auto 14px}.usage-notice h2{color:inherit;text-align:center;font-size:calc(21px * var(--ny-scale));font-weight:650;margin:0 0 14px}.usage-notice p{color:var(--ny-body);line-height:1.65;margin:10px 0;font-size:calc(14px * var(--ny-scale))}.usage-check{border-radius:16px;background:var(--ny-tint);padding:13px 16px;margin:16px 0 12px;color:var(--ny-blue)}.usage-check p{color:var(--ny-body);margin:4px 0 0}.usage-notice .usage-liability{font-size:calc(13px * var(--ny-scale));color:var(--ny-sub);margin-bottom:19px}.usage-notice .m-button{width:100%;height:46px;min-height:46px;display:flex;border-radius:15px;background:var(--ny-primary);color:white;font-size:calc(16px * var(--ny-scale))}@media(max-width:480px){.usage-notice{padding:20px}.usage-notice h2{font-size:calc(20px * var(--ny-scale))}}";
     }
   });
 
@@ -38339,75 +37244,6 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
     }
   });
 
-  // src/disclaimer.js
-  var disclaimer_exports = {};
-  __export(disclaimer_exports, {
-    usageNotice: () => usageNotice
-  });
-  function usageNotice(root, read5, save3) {
-    if (window !== window.top || !schoolSite) return null;
-    try {
-      if (read5(key4, false) || typeof GM_getValue !== "function" && localStorage.getItem(key4) === "1") return null;
-    } catch {
-    }
-    const node = document.createElement("div");
-    node.className = "desktop ny-disclaimer";
-    const style = document.createElement("style");
-    style.textContent = noticeCSS;
-    root.append(style, node);
-    return new Promise((resolve3) => {
-      let done = false;
-      const app = createApp({ render() {
-        return h("dialog", {
-          class: "usage-notice",
-          "aria-labelledby": "usage-title",
-          "aria-describedby": "usage-summary",
-          onCancel: /* @__PURE__ */ __name((e3) => e3.preventDefault(), "onCancel")
-        }, [
-          h("div", { class: "usage-symbol", "aria-hidden": "true" }, "!"),
-          h("h2", { id: "usage-title" }, "使用提示与免责声明"),
-          h("p", { id: "usage-summary" }, "本脚本由第三方开发，仅用于改善页面显示与操作体验，不能替代学校原版教务系统。"),
-          h("p", "学校页面变化、网络延迟或脚本解析错误，可能导致显示与实际结果不一致，出现选课未成功、漏选、多选或误退等情况。"),
-          h("div", { class: "usage-check" }, [
-            h("strong", "选课后请到原版教务系统核对"),
-            h("p", "在 Tampermonkey 中停用本脚本，刷新页面，核对已选课程、教学班、志愿顺序和提交状态。最终结果以学校系统记录为准。")
-          ]),
-          h("p", { class: "usage-liability" }, "请自行判断并承担使用风险。在法律允许的范围内，作者对使用本脚本造成的误操作及其后果不承担责任。"),
-          h(Y2, { type: "primary", onClick: accept }, () => "我已知晓")
-        ]);
-      } });
-      function accept() {
-        if (done) return;
-        done = true;
-        const dialog = node.querySelector("dialog");
-        if (dialog.open) dialog.close();
-        app.unmount();
-        node.remove();
-        style.remove();
-        resolve3();
-      }
-      __name(accept, "accept");
-      app.mount(node);
-      node.querySelector("dialog").showModal();
-      save3(key4, true);
-      try {
-        if (typeof GM_getValue !== "function") localStorage.setItem(key4, "1");
-      } catch {
-      }
-    });
-  }
-  var key4, noticeCSS;
-  var init_disclaimer = __esm({
-    "src/disclaimer.js"() {
-      init_site();
-      init_vue_runtime_esm_bundler();
-      init_miuix_vue();
-      key4 = "njupt:usageNotice:1";
-      __name(usageNotice, "usageNotice");
-      noticeCSS = ".desktop.ny-disclaimer{display:contents}.usage-notice{box-sizing:border-box;width:min(465px,calc(100vw - 30px));max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;margin:auto;background:var(--ny-surface);color:var(--ny-text);padding:26px;border:0;border-radius:26px;box-shadow:0 24px 84px #14243833;font:calc(15px * var(--ny-scale))/1.65 var(--ny-font);text-align:left}.usage-notice::backdrop{background:var(--ny-overlay);backdrop-filter:blur(4px)}.usage-symbol{display:grid;place-items:center;border-radius:16px;width:44px;height:44px;background:var(--ny-warning-bg);color:var(--ny-warning);font:700 calc(25px * var(--ny-scale))/1 var(--ny-font);margin:0 auto 14px}.usage-notice h2{color:inherit;text-align:center;font-size:calc(21px * var(--ny-scale));font-weight:650;margin:0 0 14px}.usage-notice p{color:var(--ny-body);line-height:1.65;margin:10px 0;font-size:calc(14px * var(--ny-scale))}.usage-check{border-radius:16px;background:var(--ny-tint);padding:13px 16px;margin:16px 0 12px;color:var(--ny-blue)}.usage-check p{color:var(--ny-body);margin:4px 0 0}.usage-notice .usage-liability{font-size:calc(13px * var(--ny-scale));color:var(--ny-sub);margin-bottom:19px}.usage-notice .m-button{width:100%;height:46px;min-height:46px;display:flex;border-radius:15px;background:var(--ny-primary);color:white;font-size:calc(16px * var(--ny-scale))}@media(max-width:480px){.usage-notice{padding:20px}.usage-notice h2{font-size:calc(20px * var(--ny-scale))}}";
-    }
-  });
-
   // src/native-lists.css
   var native_lists_default;
   var init_native_lists = __esm({
@@ -38532,13 +37368,17 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
   });
 
   // src/native-tabs.js
-  function pressed(item) {
-    const b2 = button2(item);
-    if (!b2) return false;
-    if (item.matches(active) || b2.matches(active) || b2.querySelector("input:checked")) return true;
-    const href = b2.getAttribute("data-target") || b2.getAttribute("href");
-    const id2 = b2.getAttribute("aria-controls") || href?.startsWith("#") && href.slice(1);
-    return !!id2 && document.getElementById(id2)?.classList.contains("active");
+  function selection(items) {
+    const radio2 = items.findIndex((item) => button2(item).querySelector("input[type=radio]:checked"));
+    if (radio2 >= 0) return radio2;
+    const marked = items.findIndex((item) => item.matches(active) || button2(item).matches(active));
+    if (marked >= 0) return marked;
+    return items.findIndex((item) => {
+      const b2 = button2(item);
+      const href = b2.getAttribute("data-target") || b2.getAttribute("href");
+      const id2 = b2.getAttribute("aria-controls") || href?.startsWith("#") && href.slice(1);
+      return !!id2 && document.getElementById(id2)?.classList.contains("active");
+    });
   }
   function options(group) {
     if (group.closest(".navbar,.navbar-nav,.dropdown-menu,.nav-stacked,.btn-toolbar,[aria-orientation=vertical],[hidden],.hide,.hidden")) return [];
@@ -38554,27 +37394,20 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
   }
   function nativeTabs() {
     const attached = /* @__PURE__ */ new Map();
-    return () => {
-      for (const [el, handle] of attached) {
-        if (el.isConnected && el.matches(groups) && handle.intact()) continue;
+    function reconcile(el) {
+      const handle = attached.get(el);
+      const items = el.isConnected && el.matches(groups) ? options(el) : [];
+      if (handle) {
+        if (items.length && handle.intact()) return handle.update(items);
         handle.dispose();
         attached.delete(el);
       }
-      for (const el of document.querySelectorAll(groups)) {
-        const items = options(el);
-        let handle = attached.get(el);
-        if (!items.length) {
-          if (handle) {
-            handle.dispose();
-            attached.delete(el);
-          }
-          continue;
-        }
-        if (!handle) {
-          handle = mountNativeRail(el, { button: button2, pressed, items });
-          attached.set(el, handle);
-        } else handle.update(items);
-      }
+      if (items.length) attached.set(el, mountNativeRail(el, { button: button2, selection, items, refresh: /* @__PURE__ */ __name(() => reconcile(el), "refresh") }));
+    }
+    __name(reconcile, "reconcile");
+    return () => {
+      for (const el of attached.keys()) if (!el.isConnected || !el.matches(groups)) reconcile(el);
+      for (const el of document.querySelectorAll(groups)) reconcile(el);
     };
   }
   var groups, actionable, active, button2;
@@ -38585,7 +37418,7 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
       actionable = "a,button,[role=tab],label:has(input[type=radio])";
       active = ".active,.selected,.current,.on,[aria-selected=true],[aria-pressed=true],[aria-current=page]";
       button2 = /* @__PURE__ */ __name((item) => item.querySelector("a,button,label:has(input[type=radio])") || (item.matches(actionable) ? item : item.querySelector(actionable)), "button");
-      __name(pressed, "pressed");
+      __name(selection, "selection");
       __name(options, "options");
       __name(nativeTabs, "nativeTabs");
     }
@@ -38660,6 +37493,1069 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
     }
   });
 
+  // src/vendor/liquid-glass/glass-adapt.ts
+  function readLevels(picture, box, scale3, fill) {
+    if (reader === void 0) reader = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const w3 = Math.max(2, Math.min(READ, Math.round(box.w / scale3)));
+    const h4 = Math.max(2, Math.min(READ, Math.round(box.h / scale3)));
+    if (!reader) return null;
+    if (reader.canvas.width < w3 || reader.canvas.height < h4) {
+      reader.canvas.width = Math.max(reader.canvas.width, w3);
+      reader.canvas.height = Math.max(reader.canvas.height, h4);
+    }
+    reader.fillStyle = fill;
+    reader.fillRect(0, 0, w3, h4);
+    reader.drawImage(picture, box.x, box.y, box.w, box.h, 0, 0, w3, h4);
+    let data;
+    try {
+      data = reader.getImageData(0, 0, w3, h4).data;
+    } catch {
+      reader = void 0;
+      return null;
+    }
+    const at3 = /* @__PURE__ */ __name((x3, y3) => {
+      const i3 = (Math.min(h4 - 1, y3) * w3 + Math.min(w3 - 1, x3)) * 4;
+      return (0.2126 * data[i3] + 0.7152 * data[i3 + 1] + 0.0722 * data[i3 + 2]) / 255;
+    }, "at");
+    let sum = 0;
+    let squares = 0;
+    let bright = 0;
+    let detail = 0;
+    for (let y3 = 0; y3 < GRID; y3++) {
+      for (let x3 = 0; x3 < GRID; x3++) {
+        const a3 = Math.abs(Math.sin(x3 * 12.9898 + y3 * 78.233) * 43758.5453) % 1;
+        const b2 = Math.abs(Math.sin(x3 * 39.3468 + y3 * 11.135) * 43758.5453) % 1;
+        const px2 = Math.floor((x3 + a3) / GRID * w3);
+        const py = Math.floor((y3 + b2) / GRID * h4);
+        const l3 = at3(px2, py);
+        detail += Math.abs((at3(px2 + 1, py) + at3(px2 + 2, py)) / 2 - l3) + Math.abs((at3(px2, py + 1) + at3(px2, py + 2)) / 2 - l3);
+        sum += l3;
+        squares += l3 * l3;
+        bright += l3 >= 0.6 ? 1 : 0;
+      }
+    }
+    const n2 = GRID * GRID;
+    const coarse = Math.min(2, Math.max(1, 1 / scale3));
+    const luma = sum / n2;
+    return { luma, contrast: Math.min(1, 2 * Math.sqrt(Math.max(0, squares / n2 - luma * luma))), bright: bright / n2, detail: Math.min(1, 2 * detail * coarse / n2) };
+  }
+  function createAdapting(clear, dark) {
+    let target2 = null;
+    let shown2 = null;
+    let tone = dark ? "dark" : "light";
+    let labels2 = dark ? 1 : 0;
+    let calling = 0;
+    const matters = /* @__PURE__ */ __name((next) => {
+      if (!target2) return true;
+      if (!clear) return Object.keys(next).some((key5) => Math.abs(next[key5] - target2[key5]) > STEP.reading);
+      const [now2, then] = [clearLook(target2), clearLook(next)];
+      return toneOver(next, tone) !== toneOver(target2, tone) || Math.abs(then.dim - now2.dim) >= STEP.dim || Math.abs(then.frost - now2.frost) >= STEP.frost;
+    }, "matters");
+    return {
+      /** Takes a reading; whether the glass has something to do about it. */
+      read: /* @__PURE__ */ __name((levels) => {
+        if (!matters(levels)) return false;
+        target2 = levels;
+        return true;
+      }, "read"),
+      /** Whether it still moves. `still`: no motion, it takes what it read at once. */
+      step: /* @__PURE__ */ __name((dt, still2) => {
+        if (!target2) return false;
+        const first = !shown2;
+        let moving = false;
+        if (!shown2 || still2) shown2 = target2;
+        else if (shown2 !== target2) {
+          const k3 = 1 - Math.exp(-Math.min(dt, 0.1) / (clear ? SETTLE.clear : SETTLE.frosted));
+          const next = { ...shown2 };
+          for (const key5 of Object.keys(next)) next[key5] += (target2[key5] - next[key5]) * k3;
+          moving = Object.keys(next).some((key5) => Math.abs(next[key5] - target2[key5]) > 4e-3);
+          shown2 = moving ? next : target2;
+        }
+        if (clear) {
+          const wanted = toneOver(target2, tone);
+          calling = wanted === tone ? 0 : calling + dt;
+          if (wanted !== tone && (first || still2 || calling >= SETTLE.hold)) {
+            tone = wanted;
+            calling = 0;
+          }
+          const to = tone === "dark" ? 1 : 0;
+          labels2 = first || still2 ? to : labels2 < to ? Math.min(to, labels2 + dt / SETTLE.fade) : Math.max(to, labels2 - dt / SETTLE.fade);
+          moving ||= labels2 !== to || calling > 0;
+        }
+        return moving;
+      }, "step"),
+      /** The labels' tone on clear glass, once it has read the page. (On frosted glass it is the glass's own.) */
+      tone: /* @__PURE__ */ __name(() => clear && target2 ? tone : null, "tone"),
+      /** `called`: the labels a strong colour of the glass calls for, whatever is behind it (`labelsOn`). */
+      apply: /* @__PURE__ */ __name((face2, called = null) => {
+        if (!shown2) return;
+        const busy = busyOf(shown2);
+        if (clear) {
+          const look = clearLook(shown2);
+          face2.frost = Math.max(face2.frost ?? 0, Math.round(look.frost / 1.5) * 1.5);
+          const light = called ? called === "light" ? 1 : 0 : labels2;
+          face2.dim = look.dim * light * light * (3 - 2 * light);
+          return;
+        }
+        const veil = Math.round(busy * 12) / 64;
+        face2.lift = face2.lift * (1 - veil) + ((called ? called === "light" : dark) ? 0 : veil);
+        face2.gain *= 1 - veil;
+        face2.curve *= 1 - veil;
+        face2.saturation *= 1 - veil;
+        const flat = shown2.luma * (1 - busy) * (1 - smooth2(0.1, 0.4, shown2.contrast));
+        face2.shadow = { ...face2.shadow, alpha: Math.min(1, face2.shadow.alpha * (1 + SHADOW.text * busy) * (1 - SHADOW.light * smooth2(0.6, 0.95, flat))) };
+      }, "apply")
+    };
+  }
+  var SETTLE, CLEAR2, SHADOW, STEP, GRID, READ, smooth2, busyOf, reader, clearLook, toneOver;
+  var init_glass_adapt = __esm({
+    "src/vendor/liquid-glass/glass-adapt.ts"() {
+      SETTLE = { frosted: 0.29, clear: 0.55, hold: 0.35, fade: 0.5 };
+      CLEAR2 = { dim: 0.35, busy: 0.25, frost: 3 };
+      SHADOW = { text: 1.5, light: 0.5 };
+      STEP = { reading: 0.03, dim: 0.06, frost: 1 };
+      GRID = 16;
+      READ = 384;
+      smooth2 = /* @__PURE__ */ __name((from, to, x3) => {
+        const t3 = Math.min(1, Math.max(0, (x3 - from) / (to - from)));
+        return t3 * t3 * (3 - 2 * t3);
+      }, "smooth");
+      busyOf = /* @__PURE__ */ __name((levels) => smooth2(0.1, 0.4, levels.detail), "busyOf");
+      __name(readLevels, "readLevels");
+      clearLook = /* @__PURE__ */ __name((levels) => {
+        const busy = busyOf(levels);
+        const dim = CLEAR2.dim * smooth2(0.3, 0.75, Math.max(levels.luma, 2 * levels.bright)) + CLEAR2.busy * busy * smooth2(0.03, 0.2, levels.bright);
+        return { dim, frost: CLEAR2.frost * busy };
+      }, "clearLook");
+      toneOver = /* @__PURE__ */ __name((levels, was) => was === "light" ? levels.luma < 0.6 || levels.contrast > 0.32 ? "dark" : "light" : levels.luma > 0.7 && levels.contrast < 0.22 ? "light" : "dark", "toneOver");
+      __name(createAdapting, "createAdapting");
+    }
+  });
+
+  // src/vendor/liquid-glass/glass-layer.tsx
+  function whenSettled(hold2, take) {
+    const settle = /* @__PURE__ */ __name(() => {
+      const wait2 = Math.max(settleFrom, movedAt + SETTLE2.after) - performance.now();
+      if (wait2 > 0) return hold2(window.setTimeout(settle, wait2));
+      settleFrom = performance.now() + SETTLE2.apart;
+      hold2(0);
+      take();
+    }, "settle");
+    hold2(window.setTimeout(settle, SETTLE2.after));
+  }
+  function GlassStyles() {
+    return /* @__PURE__ */ u3("style", { href: "liquid-glass", precedence: "default", children: GLASS_CSS });
+  }
+  function GlassLayer({
+    material = "clear",
+    droplet = "none",
+    tint: ownTint,
+    blur: ownBlur,
+    backdrop,
+    live: live2 = false,
+    slack = 0,
+    except,
+    trigger: trigger3,
+    disabled: disabled2 = false,
+    swell = true,
+    flash = 0,
+    pulse,
+    pulseHold,
+    pull = true,
+    restHeight,
+    optics: optics2,
+    surface: ownSurface,
+    darkSurface,
+    look,
+    floating = false
+  }) {
+    const given = useGlassSurface(ownSurface === "clear" ? void 0 : ownSurface);
+    const around2 = ownSurface === "clear" ? ownSurface : given;
+    const surfaced = material === "clear" && around2 !== "liquid" ? around2 : null;
+    const surfacedDark = surfaced && (darkSurface ?? surfaced);
+    const looked = surfaced === "frosted" || surfaced === "clear" ? look : void 0;
+    const amount = looked?.amount ?? 0.5;
+    const dye = looked?.color ?? "";
+    const adaptive = !!looked?.adaptive;
+    const squircle = !!looked;
+    const tint = ownTint ?? 0.6;
+    const blur = ownBlur ?? 0;
+    const covers = !surfaced && ownTint === void 0 && ownBlur === void 0 && optics2?.dark?.tint === void 0;
+    const canvasRef = A2(null);
+    const dropletRef = A2(droplet);
+    dropletRef.current = droplet;
+    const roomX = Math.max(0, typeof slack === "number" ? slack : slack.x ?? 0);
+    const roomY = Math.max(0, typeof slack === "number" ? slack : slack.y ?? 0);
+    const fixedWidth = typeof slack === "object" && !!slack.fixedWidth;
+    const tuneRef = A2({ tint, blur, covers, optics: optics2, restHeight, surfaced, surfacedDark, floating, amount, dye, adaptive, squircle });
+    tuneRef.current = { tint, blur, covers, optics: optics2, restHeight, surfaced, surfacedDark, floating, amount, dye, adaptive, squircle };
+    const pokeRef = A2(null);
+    h3(() => pokeRef.current?.(), [droplet, tint, blur, covers, optics2, restHeight, surfaced, surfacedDark, floating, amount, dye, adaptive, squircle]);
+    const pulseRef = A2(null);
+    const pulseHoldRef = A2(pulseHold);
+    pulseHoldRef.current = pulseHold;
+    const nodRef = A2(null);
+    const lastDroplet = A2(droplet);
+    h3(() => {
+      const from = lastDroplet.current;
+      lastDroplet.current = droplet;
+      if (from !== droplet && from !== "none" && droplet !== "none") nodRef.current?.();
+    }, [droplet]);
+    const lastPulse = A2(pulse);
+    h3(() => {
+      if (Object.is(lastPulse.current, pulse)) return;
+      lastPulse.current = pulse;
+      pulseRef.current?.();
+    }, [pulse]);
+    h3(() => {
+      const canvas2 = canvasRef.current;
+      const host = canvas2?.parentElement;
+      const ctx = canvas2?.getContext("2d");
+      const engine2 = disabled2 ? null : getGlassEngine();
+      if (!canvas2 || !host || !ctx || !engine2) return;
+      const clear = material === "clear";
+      let w3 = 0;
+      let h4 = 0;
+      let hasDroplet = false;
+      let corner = null;
+      let corners = null;
+      let surface = [1, 1, 1];
+      let color2 = [
+        [1, 1, 1],
+        [1, 1, 1]
+      ];
+      let border = null;
+      let borderAlpha = 1;
+      let outline = null;
+      let darkGlass = false;
+      let dyed;
+      let colorT = 1;
+      let unpaintable = false;
+      let sampled = false;
+      let pressed = false;
+      let hovered = false;
+      let ready = false;
+      const page2 = {
+        canvas: document.createElement("canvas"),
+        ctx: null,
+        key: "",
+        at: 0,
+        stale: true,
+        /** The surface colour the picture was last filled with. */
+        fill: "",
+        /** What it was painted with, to tell a new one that comes out the same (`noting`), and how many did not. */
+        notes: [],
+        /** Pictures taken, and how many in a row came out other than the one before. */
+        taken: 0,
+        others: 0,
+        changes: 0,
+        // Where the glass and the page were when the picture was taken, and what the walk found:
+        // elements pinned to the viewport, and whether everything else scrolls as one piece.
+        size: "",
+        lx: 0,
+        ly: 0,
+        sx: 0,
+        sy: 0,
+        pinned: [],
+        /** Those of them the glass touched when the picture was taken, the only ones painted into it, and where, measured from the glass's place then. */
+        painted: [],
+        pins: [],
+        rigid: false,
+        // A picture with room to spare (`slack`): how much each way (device px), the scale and offset
+        // it was drawn at, and the part of the page it holds, measured from where the glass was.
+        ex: 0,
+        ey: 0,
+        a: 1,
+        d: 1,
+        e: 0,
+        f: 0,
+        box: { left: 0, top: 0, right: 0, bottom: 0 },
+        /** The size of the glass's canvas and the place the picture was read from, the last time it was. */
+        read: "",
+        /** A scroll asked for the frame being drawn: the page went by as one piece, nothing behind the glass changed. */
+        scrolled: false,
+        timer: 0,
+        /** The glass this one melted into when the picture was taken (COHESION): left out of it. */
+        near: void 0
+      };
+      const press2 = { x: 0, v: 0 };
+      const growX = { x: 0, v: 0 };
+      const growY = { x: 0, v: 0 };
+      const scale3 = { x: 1, v: 0 };
+      const drop = { x: 0, v: 0 };
+      let buds = [];
+      const rode = [];
+      const ride = /* @__PURE__ */ __name((i3, dx, size, out) => {
+        const key5 = `${dx.toFixed(1)}|${size.toFixed(3)}|${out.toFixed(3)}`;
+        if (rode[i3] === key5) return;
+        rode[i3] = key5;
+        const style = buds[i3].el.style;
+        style.setProperty("--glass-drop-x", `${dx.toFixed(1)}px`);
+        style.setProperty("--glass-drop-size", size.toFixed(3));
+        style.setProperty("--glass-drop-out", out.toFixed(3));
+      }, "ride");
+      let budPull = 0;
+      let budRise = 0;
+      let budSide = 0;
+      let budClock = 0;
+      const budSprings = [];
+      let closing = 0;
+      let settle = 0;
+      let nod = 0;
+      let nodDue = false;
+      const playNod = /* @__PURE__ */ __name(() => {
+        nodDue = false;
+        if (hovered) {
+          growX.v += PULSE_KICK.x;
+          growY.v += PULSE_KICK.y;
+        } else nod = PULSE;
+      }, "playNod");
+      let bend = 0;
+      let bendFrom = 0;
+      let bent = "";
+      let unstretched = "";
+      let unstretchedAt = "";
+      let stretchRoom = 0;
+      const setBend = /* @__PURE__ */ __name((next) => {
+        if (bent === next) return;
+        bent = next;
+        if (next) host.style.setProperty("--glass-bend", next);
+        else host.style.removeProperty("--glass-bend");
+      }, "setBend");
+      const maxScale = /* @__PURE__ */ __name(() => 1 + 2 * MAX_GROW_PX / Math.max(w3, 1), "maxScale");
+      let cover = 0;
+      let covering = null;
+      let letGo = 0;
+      const overText = /* @__PURE__ */ __name((text4) => {
+        if (text4 || covering === null) {
+          clearTimeout(letGo);
+          letGo = 0;
+          if (covering === null) cover = text4 ? 1 : 0;
+          if (covering !== (text4 ? 1 : 0) && (text4 || covering !== null)) view.dirty = true;
+          covering = text4 ? 1 : 0;
+          if (text4) engine2.wake();
+        } else if (covering && !letGo) {
+          letGo = window.setTimeout(() => {
+            letGo = 0;
+            covering = 0;
+            engine2.wake();
+          }, OVER_TEXT.after);
+        }
+      }, "overText");
+      let adapting = null;
+      let adaptingAs = "";
+      let readAt = 0;
+      let readLater = 0;
+      let levels = null;
+      let levelsOf = "";
+      let answered = false;
+      const readPage = /* @__PURE__ */ __name((at3) => {
+        clearTimeout(readLater);
+        const now2 = performance.now();
+        const wait2 = readAt + READ_EVERY - now2;
+        if (wait2 > 0) {
+          readLater = window.setTimeout(() => readPage(at3), wait2);
+          return;
+        }
+        readAt = now2;
+        const of = `${page2.changes}|${at3.x}|${at3.y}|${w3}|${h4}|${at3.a}|${at3.d}|${page2.fill}`;
+        if (adapting && of !== levelsOf) {
+          levelsOf = of;
+          levels = readLevels(page2.canvas, { x: at3.x, y: at3.y, w: w3 * at3.a, h: h4 * at3.d }, at3.a, page2.fill);
+        }
+        if (!levels || !adapting?.read(levels)) return;
+        answered = true;
+        view.dirty = true;
+        engine2.wake();
+      }, "readPage");
+      const setTone = /* @__PURE__ */ __name(() => {
+        const called = dyed && labelsOn(dyed.color, dyed.alpha);
+        const tone = called ? called === "light" ? "dark" : "light" : adapting?.tone() ?? (darkGlass ? "dark" : "light");
+        if (host.dataset.glassTone !== tone) host.dataset.glassTone = tone;
+      }, "setTone");
+      const view = {
+        canvas: canvas2,
+        ctx,
+        dirty: true,
+        visible: false,
+        // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
+        // button and takes the flash of a press; one that holds still (a card) is a surface.
+        button: swell,
+        flash,
+        // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
+        pull: pull && swell,
+        grow: 1,
+        step: /* @__PURE__ */ __name((dt, still2) => {
+          const to = covering ?? 0;
+          const veiling = cover !== to;
+          if (veiling) {
+            cover += (to - cover) * Math.min(1, dt * (to ? OVER_TEXT.in : OVER_TEXT.out));
+            if (still2 || Math.abs(to - cover) < 4e-3) {
+              cover = to;
+              view.dirty = true;
+            }
+          }
+          const answering = !!adapting?.step(dt, still2);
+          if (adapting && (answering || answered)) {
+            setTone();
+            view.dirty = true;
+          }
+          answered = answering;
+          if (still2) {
+            press2.x = growX.x = growY.x = press2.v = growX.v = growY.v = 0;
+            drop.x = hasDroplet && dropletRef.current === "apart" ? 1 : 0;
+            drop.v = 0;
+            for (const b3 of budSprings) {
+              b3.x = drop.x;
+              b3.v = 0;
+            }
+            closing = drop.x ? 0 : 1;
+            bendFrom = hovered ? 1 : 0;
+            settle = nod = bend = 0;
+            nodDue = false;
+            setBend("");
+            scale3.x = 1;
+            view.grow = 1;
+            if (colorT !== 1) view.dirty = true;
+            colorT = 1;
+            return false;
+          }
+          const greeting = settle > 0;
+          settle = Math.max(0, settle - dt);
+          const nodding = nod > 0;
+          nod = Math.max(0, nod - dt);
+          const hov = hovered || greeting || nodding ? 1 : 0;
+          const down = pressed || swell && view.held === true || greeting;
+          const target3 = down ? Math.min(PRESS_SCALE, maxScale()) : hov ? Math.min(HOVER_SCALE, maxScale()) : 1;
+          const a3 = stepSpring(press2, down ? 1 : 0, SPRINGS.press, dt);
+          const b2 = stepSpring(growX, hov, SPRINGS.hoverX, dt);
+          const c3 = stepSpring(growY, hov, SPRINGS.hoverY, dt);
+          const d3 = stepSpring(scale3, target3, SPRINGS.press, dt);
+          const apart = dropletRef.current === "apart" && view.visible && !pressed;
+          const row = buds.length > 0;
+          let e3 = hasDroplet ? stepSpring(drop, apart ? 1 : 0, row ? apart ? SPRINGS.budBody : SPRINGS.budIn : apart ? SPRINGS.dropletOut : SPRINGS.dropletIn, dt) : false;
+          budClock = row && apart ? budClock + dt : 0;
+          for (let i3 = 0; i3 < buds.length; i3++) {
+            const out = apart && budClock >= BUD.wait + (i3 ? BUD.lead + (i3 - 1) * BUD.stagger : 0);
+            if (stepSpring(budSprings[i3] ??= { x: 0, v: 0 }, out ? 1 : 0, out ? SPRINGS.budOut : SPRINGS.budIn, dt) || apart && !out) e3 = true;
+          }
+          closing = clamp2(closing + (apart ? -1 : 1) * dt * 12);
+          if (nodDue && (apart || drop.x < NOD_AT)) playNod();
+          bend = clamp2(bend + ((greeting ? 1 : 0) - bend) * Math.min(1, dt * (greeting ? PULSE_BEND.in : PULSE_BEND.out)));
+          if (!greeting && bend < 4e-3) bend = 0;
+          bendFrom = clamp2(bendFrom + (hov - bendFrom) * Math.min(1, dt * (hov > bendFrom ? PULSE_BEND.even : PULSE_BEND.back)));
+          const by = bend * PULSE_BEND.amount * 2 * HOVER_GROW;
+          setBend(bend ? `${(1 + by * (growX.x - bendFrom) * h4 / Math.max(w3, 1)).toFixed(4)} ${(1 + by * (growY.x - bendFrom)).toFixed(4)}` : "");
+          view.grow = scale3.x;
+          const fading = 1 - colorT > 4e-3;
+          colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1;
+          return a3 || b2 || c3 || d3 || e3 || greeting || nodding || nodDue || bend > 0 || fading || veiling || answering || clear && live2 && view.visible;
+        }, "step"),
+        lens: /* @__PURE__ */ __name((refresh) => {
+          if (refresh) {
+            w3 = host.offsetWidth;
+            h4 = host.offsetHeight;
+            const style = getComputedStyle(host);
+            const pxOf = /* @__PURE__ */ __name((rounding) => rounding.endsWith("%") ? Math.min(w3, h4) * parseFloat(rounding) / 100 : parseFloat(rounding) || 0, "pxOf");
+            const px3 = pxOf(style.borderTopLeftRadius);
+            corner = px3 >= Math.min(w3, h4) / 2 - 0.5 ? null : px3;
+            const four = [px3, pxOf(style.borderTopRightRadius), pxOf(style.borderBottomRightRadius), pxOf(style.borderBottomLeftRadius)];
+            corners = corner !== null && four.some((r3) => Math.abs(r3 - px3) > 0.01) ? four : null;
+            const had = hasDroplet;
+            const marked = dropletRef.current === "none" ? [] : [...host.children].filter((c3) => c3.hasAttribute("data-glass-drop"));
+            hasDroplet = marked.length > 0;
+            const lone = marked.length === 1 ? marked[0].dataset.glassDrop : "";
+            const over2 = lone === "above" || lone === "beside";
+            buds = marked.length > 1 || over2 ? marked.map((el) => ({ x: el.offsetLeft + host.clientLeft + el.offsetWidth / 2 - w3 / 2, y: el.offsetTop + host.clientTop + el.offsetHeight / 2 - h4 / 2, r: el.offsetWidth / 2, el })).sort((a3, b2) => a3.x - b2.x).slice(0, 4) : [];
+            rode.length = 0;
+            budPull = buds.length > 1 ? Math.max(0, w3 / 2 - (buds[0].x - buds[0].r - Math.max(0, buds[1].x - buds[1].r - buds[0].x - buds[0].r))) : 0;
+            budRise = lone === "above" ? Math.max(0, -h4 / 2 - (buds[0].y - buds[0].r)) : 0;
+            budSide = lone !== "beside" ? 0 : buds[0].x < 0 ? -Math.max(0, -w3 / 2 - (buds[0].x - buds[0].r)) : Math.max(0, buds[0].x + buds[0].r - w3 / 2);
+            if (hasDroplet !== had) engine2.wake();
+            const s4 = engine2.resolveColor(surfaceColorOf(host.parentElement));
+            surface = [s4[0], s4[1], s4[2]];
+            if (clear) {
+              const o4 = tuneRef.current.optics;
+              const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2];
+              const custom = o4?.tintColor || getComputedStyle(host).getPropertyValue("--glass-tint").trim() || (luminance > 0.5 ? "" : o4?.dark?.tintColor ?? "");
+              const t4 = custom ? engine2.resolveColor(custom) : null;
+              const tc = t4 ? [t4[0], t4[1], t4[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0];
+              const tone = 0.2126 * tc[0] + 0.7152 * tc[1] + 0.0722 * tc[2] > 0.5 ? "light" : "dark";
+              darkGlass = tone === "dark";
+              const { dye: dye2, adaptive: adaptive2, surfaced: kind2 } = tuneRef.current;
+              const c3 = dye2 ? engine2.resolveColor(dye2) : null;
+              dyed = c3 ? { color: [c3[0], c3[1], c3[2]], alpha: c3[3] } : void 0;
+              const as = adaptive2 ? `${kind2}:${darkGlass}` : "";
+              if (as !== adaptingAs) {
+                adaptingAs = as;
+                adapting = as ? createAdapting(kind2 === "clear", darkGlass) : null;
+                if (as) page2.stale = true;
+                readAt = 0;
+              }
+              setTone();
+              color2 = [tc, tc];
+              const line = darkGlass ? { ...o4, ...o4?.dark } : o4;
+              const bc = line?.borderColor && (line.borderAlpha ?? 0) > 0 ? engine2.resolveColor(line.borderColor) : null;
+              border = bc ? [[bc[0], bc[1], bc[2]], [bc[0], bc[1], bc[2]]] : null;
+              borderAlpha = bc ? clamp2((line?.borderAlpha ?? 0) * bc[3]) : 1;
+              const oc = (line?.outlineAlpha ?? 0) > 0 ? engine2.resolveColor(line?.outlineColor || "#000000") : null;
+              outline = oc ? { color: [oc[0], oc[1], oc[2]], alpha: clamp2((line?.outlineAlpha ?? 0) * oc[3]) } : null;
+              colorT = 1;
+              sampled = true;
+            } else {
+              const had2 = "glassReady" in host.dataset;
+              const transition = host.style.transition;
+              host.style.transition = "none";
+              if (had2) delete host.dataset.glassReady;
+              const st = getComputedStyle(host);
+              const fill = engine2.resolveColor(st.backgroundColor);
+              const bw = st.borderTopStyle === "solid" ? parseFloat(st.borderTopWidth) || 0 : 0;
+              const bc = engine2.resolveColor(st.borderTopColor);
+              const cannot = st.backgroundImage !== "none" || st.borderTopStyle !== "solid" && st.borderTopStyle !== "none";
+              if (had2) {
+                host.dataset.glassReady = "";
+                void getComputedStyle(host).backgroundColor;
+              }
+              host.style.transition = transition;
+              const next = mixRgb(surface, [fill[0], fill[1], fill[2]], fill[3]);
+              const nextBorder = bw > 0 && bc[3] > 0.02 ? mixRgb(next, [bc[0], bc[1], bc[2]], bc[3]) : null;
+              unpaintable = cannot || fill[3] < 0.02 && !nextBorder;
+              const now2 = sampled ? mixRgb(color2[0], color2[1], colorT) : next;
+              const nowBorder = sampled && border ? mixRgb(border[0], border[1], colorT) : nextBorder ?? next;
+              const changed = sampled && (now2.some((v3, i3) => Math.abs(v3 - next[i3]) > 4e-3) || !!border !== !!nextBorder);
+              color2 = [now2, next];
+              border = nextBorder ? [nowBorder, nextBorder] : null;
+              colorT = changed ? 0 : 1;
+              sampled = true;
+              if (changed) engine2.wake();
+            }
+          }
+          if (w3 < 2 || h4 < 2) return null;
+          if (unpaintable) {
+            if (ready) {
+              ready = false;
+              delete host.dataset.glassReady;
+            }
+            return null;
+          }
+          const p4 = clamp2(press2.x, -0.12, 1.15);
+          const s3 = Math.max(0.5, scale3.x);
+          const k3 = lerp(1, Math.min(PRESS_SCALE, maxScale()), p4) / s3;
+          const grow = h4 * HOVER_GROW / s3;
+          const row = buds.length > 0;
+          const t3 = hasDroplet ? clamp2(drop.x, 0, row ? 1.2 : 1.06) : 0;
+          const pull2 = row ? budPull * t3 : h4 * (1 + DROPLET_GAP) * t3;
+          const rise2 = budRise * (1 - t3);
+          const aside = Math.abs(budSide) * (1 - t3);
+          const sideways = Math.sign(budSide);
+          const sh = Math.max(1, tuneRef.current.restHeight ?? h4);
+          const hy = h4 / 2 * k3 + grow * growY.x;
+          const dropX = (w3 / 2 - h4 / 2) * k3 + grow * lerp(growX.x - growY.x, growX.x * 0.5, smooth(0, 0.15, t3));
+          const swing = row ? Math.ceil((buds[buds.length - 1].x - (w3 / 2 - budPull)) * BUD.overshoot) + 2 : 0;
+          const reach = Math.max(w3 / 2 * k3 + grow * growX.x, !row && t3 > 1e-3 ? dropX + hy : 0);
+          const px2 = view.pulled?.sx ?? 1;
+          const py = view.pulled?.sy ?? 1;
+          const most = stretchRoom > 0 ? stretchRoom : px2 === 1 && py === 1 ? 0 : Math.max(w3, h4) <= PULL.smallUntil ? PULL.smallStretchMax : PULL.stretchMax;
+          const melt = swell ? Math.ceil(cohesionSoftness(h4) / 4) + 3 : 0;
+          const tuned = tuneRef.current.optics;
+          const cast = (tuned?.shadow ?? 1) > 0;
+          const softly = (swell ? 34 : 34 * 0.6) * Math.max(0.05, tuned?.shadowSoftness ?? 1) * 1.5;
+          const below = ((swell ? 22 : 22 * 0.5) * Math.max(0, tuned?.shadowOffset ?? 1) * 1.6 + softly) / DESIGN_HEIGHT;
+          const beside = cast && (tuned?.shadowSoftness ?? 1) > 1 ? Math.ceil(sh * softly / DESIGN_HEIGHT) + 8 : 0;
+          const bevelWidth = tuned?.bendMode !== "bezel" ? 0 : tuned.bendDepth === void 0 ? Math.min(0.3 * Math.min(w3, h4), 36) : clamp2(tuned.bendDepth) * Math.min(w3, h4) / 2;
+          const bezel = bevelWidth > 0 ? { depth: bevelWidth, bend: (tuned?.refraction ?? 2) * 0.5 * bevelWidth, zoom: tuned?.zoom, split: 0.2 * Math.max(0, tuned?.dispersion ?? 0.6), shine: tuned?.rimShine } : void 0;
+          const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0;
+          const kind = darkGlass ? tuneRef.current.surfacedDark : tuneRef.current.surfaced;
+          const face2 = kind && kind !== "liquid" ? faceOf(kind, w3, sh, darkGlass, tuneRef.current.floating, tuneRef.current.amount) : void 0;
+          if (face2 && tuneRef.current.squircle) {
+            face2.squircle = true;
+            face2.tint = dyed;
+            adapting?.apply(face2, dyed && labelsOn(dyed.color, dyed.alpha));
+          }
+          const faceRoom = face2 ? Math.ceil(2.5 * Math.max(FROSTED.frost, face2.frost ?? 0, face2.shadow.sigma)) + 2 : 0;
+          const frame3 = !face2 && tuned?.frame ? frameOf(darkGlass) : void 0;
+          const frameRoom = !frame3 ? 0 : fixedWidth ? 14 : 26;
+          const besideFor = /* @__PURE__ */ __name((stretch) => Math.max(8, faceRoom, frameRoom, Math.ceil(reach * (1 + stretch) - w3 / 2 + 2), melt, swing, beside, outward, budSide ? Math.ceil(Math.abs(budSide)) + 10 : 0), "besideFor");
+          const aboveFor = /* @__PURE__ */ __name((stretch) => Math.max(10, faceRoom, frameRoom, Math.ceil(hy * (1 + stretch) - h4 / 2 + 2), melt, Math.ceil(beside / 3), outward, budRise ? Math.ceil(budRise) + 10 : 0), "aboveFor");
+          const padX = besideFor(most);
+          const above = aboveFor(most);
+          const padBottom = Math.max(face2 ? faceRoom + face2.shadow.y : !cast ? above : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0), outward);
+          const padTop = above + (roomX > 0 || roomY > 0 ? (GROW - (Math.ceil(h4) + above + padBottom) % GROW) % GROW : 0);
+          const pullRoom = most ? { x: padX - besideFor(0), top: above - aboveFor(0) } : void 0;
+          const spare = roomX > 0 && !fixedWidth ? (GROW_WIDE - (Math.ceil(w3) + 2 * padX) % GROW_WIDE) % GROW_WIDE : 0;
+          const origin = `${padX + w3 / 2}px ${padTop + h4 / 2}px`;
+          const undo2 = px2 === 1 && py === 1 ? "" : `${(1 / px2).toFixed(6)} ${(1 / py).toFixed(6)}`;
+          if (undo2 !== unstretched || undo2 && origin !== unstretchedAt) {
+            canvas2.style.transformOrigin = unstretchedAt = origin;
+            canvas2.style.scale = unstretched = undo2;
+          }
+          const rect = host.getBoundingClientRect();
+          const pc = clamp2(press2.x);
+          const unit2 = sh / DESIGN_HEIGHT;
+          const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc);
+          const radius = corner === null ? 999 : corner * (hy / (h4 / 2));
+          const each = corners ? corners.map((r3) => r3 * (hy / (h4 / 2))) : void 0;
+          const { optics: o3, covers: covers2 } = tuneRef.current;
+          const over = covers2 || face2?.kitLight !== void 0 ? cover : 0;
+          const tint2 = over ? lerp(tuneRef.current.tint, Math.max(tuneRef.current.tint, OVER_TEXT.tint), over) : tuneRef.current.tint;
+          const blur2 = over ? lerp(tuneRef.current.blur, Math.max(tuneRef.current.blur, OVER_TEXT.blur), over) : tuneRef.current.blur;
+          const own = clamp2(darkGlass ? o3?.dark?.tint ?? tint2 : tint2);
+          if (face2?.kitLight !== void 0) face2.kitLight = own;
+          const strength = Math.max(clamp2(o3?.light ?? 1, 0, 3), 1e-4);
+          const bridge = h4 * 0.34 * py * smooth(0, 0.15, t3) * (1 - smooth(0.8, 1, t3));
+          const dip = Math.hypot(hy * py, pull2 * k3 * px2 / 2) - hy * py;
+          const droplets = !row ? void 0 : buds.flatMap((b2, i3) => {
+            const d3 = Math.min(budSprings[i3]?.x ?? 0, 1 + BUD.overshoot);
+            const size = lerp(BUD.seed, 1, smooth(0, Math.min(1, BUD.grown + i3 * BUD.grownStep), d3));
+            const x3 = lerp(lerp(buds[0].x, b2.x, clamp2(BUD.from)), b2.x, d3);
+            ride(i3, x3 - b2.x, size, clamp2(d3));
+            if (d3 <= 1e-3) return [];
+            const soft2 = sh * BUD.softness * smooth(0, 0.15, d3) * (1 - smooth(0.8, 1, d3));
+            return [{ x: x3, y: b2.y + rise2 / 2, r: b2.r * size, k: soft2 * (1 - 0.6 * closing) }];
+          });
+          const seen = refresh ? /* @__PURE__ */ new Map() : void 0;
+          return {
+            // The canvas is placed against the padding box; the glass is measured on the border box.
+            left: -padX - host.clientLeft,
+            top: -padTop - host.clientTop,
+            width: w3 + 2 * padX + spare,
+            height: h4 + padTop + padBottom,
+            room: pullRoom,
+            unit: unit2,
+            cx: padX + w3 / 2,
+            cy: padTop + h4 / 2 - rise2 / 2,
+            hx: ((w3 / 2 - pull2 / 2) * k3 + grow * growX.x) * px2 + aside / 2,
+            hy: hy * py + rise2 / 2,
+            radius,
+            corners: each,
+            bodyX: -pull2 / 2 * k3 * px2 + sideways * aside / 2,
+            droplets,
+            droplet: !row && t3 > 1e-3 ? {
+              x: dropX * px2,
+              r: hy * py,
+              k: lerp(bridge, Math.min(bridge, 4 * dip), closing)
+            } : void 0,
+            // Shading bands deeper than a square corner would meet in diagonal seams: the bevel
+            // stays within the corner, and the bend keeps the depth it has on a pill.
+            bevel: (corner === null ? bevel : Math.min(bevel, radius / unit2 * 1.2)) * Math.max(0.05, o3?.bevel ?? 1),
+            band: corner === null || hasDroplet ? void 0 : bevel * 0.35 * Math.max(0.05, o3?.bendDepth ?? 1),
+            face: face2,
+            frame: frame3,
+            shadow: 0.12 * lerp(0.55, 1, pc) * Math.max(0, o3?.shadow ?? 1) / strength,
+            shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o3?.shadowSoftness ?? 1),
+            shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o3?.shadowOffset ?? 1),
+            shadowFlush: o3?.shadowFlush,
+            strength,
+            tune: o3 && {
+              rim: o3.rim,
+              rimWidth: o3.rimWidth,
+              fresnel: o3.fresnel,
+              inner: o3.inner,
+              reflection: o3.reflection,
+              caustic: o3.caustic,
+              mirror: o3.mirror,
+              bendCurve: o3.bendCurve,
+              bendDepth: o3.bendDepth,
+              saturation: o3.saturation,
+              frostEdge: o3.frostEdge
+            },
+            color: mixRgb(color2[0], color2[1], colorT),
+            border: border ? mixRgb(border[0], border[1], colorT) : void 0,
+            borderAlpha: clear ? borderAlpha : void 0,
+            borderWidth: clear ? o3?.borderWidth : void 0,
+            outline: clear && outline ? { ...outline, width: Math.max(0, o3?.outlineWidth ?? 1) } : void 0,
+            surface,
+            edgeClear: 0.2,
+            cursorLight: o3?.cursorLight ?? true,
+            pointerLight: o3?.pointerLight ?? true,
+            // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
+            reflection: !clear ? void 0 : {
+              height: sh,
+              live: live2,
+              paint: /* @__PURE__ */ __name((around3, reach2) => {
+                const r3 = host.getBoundingClientRect();
+                const box = { left: r3.left + (r3.width - w3) / 2 - padX, top: r3.top + (r3.height - h4) / 2 - padTop, width: w3 + 2 * padX + spare, height: h4 + padTop + padBottom };
+                drawAround(around3, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach2, {
+                  skip: /* @__PURE__ */ __name((el) => el === host || el.hasAttribute("data-glass-skip") || !!except && el.matches(except), "skip"),
+                  onStale: dirty,
+                  seen
+                });
+              }, "paint")
+            },
+            refraction: clear ? {
+              front: false,
+              paint: /* @__PURE__ */ __name((back, _front, held2) => {
+                back.translate(padX, padTop);
+                const fill = rgbCss(surface);
+                const recoloured = fill !== page2.fill;
+                page2.fill = fill;
+                const root = (backdrop ? host.closest(backdrop) : null) ?? document.body;
+                const r3 = host.getBoundingClientRect();
+                const lx = r3.left + (r3.width - w3) / 2;
+                const ly = r3.top + (r3.height - h4) / 2;
+                const target3 = back.canvas;
+                const key5 = `${target3.width}:${target3.height}:${Math.round(lx * 2)}:${Math.round(ly * 2)}:${Math.round(scrollX)}:${Math.round(scrollY)}`;
+                const now2 = performance.now();
+                if (!page2.ctx) page2.ctx = page2.canvas.getContext("2d");
+                const region = { left: lx - padX, top: ly - padTop, right: lx + w3 + padX, bottom: ly + h4 + padBottom };
+                const dx = lx - page2.lx + scrollX - page2.sx;
+                const dy = ly - page2.ly + scrollY - page2.sy;
+                const touching = page2.pinned.filter((el) => {
+                  const b2 = el.getBoundingClientRect();
+                  return b2.width > 0 && b2.height > 0 && b2.right > region.left && b2.left < region.right && b2.bottom > region.top && b2.top < region.bottom;
+                });
+                const still2 = scrollX === page2.sx && scrollY === page2.sy ? touching.every((el) => page2.painted.includes(el)) : page2.rigid && !touching.length && !page2.pins.some((b2) => b2.right > dx - padX && b2.left < dx + w3 + padX && b2.bottom > dy - padTop && b2.top < dy + h4 + padBottom);
+                const rides = !live2 && still2 && page2.size === `${target3.width}:${target3.height}` && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05;
+                const at3 = back.getTransform();
+                const moved = key5 !== page2.key;
+                const holds = !live2 && page2.ex + page2.ey > 0 && still2 && at3.a === page2.a && at3.d === page2.d && dx - padX > page2.box.left - 0.05 && dy - padTop > page2.box.top - 0.05 && dx + w3 + padX < page2.box.right + 0.05 && dy + h4 + padBottom < page2.box.bottom + 0.05;
+                const byScroll = page2.scrolled;
+                page2.scrolled = false;
+                if (page2.near !== view.near) {
+                  page2.near = view.near;
+                  page2.stale = true;
+                }
+                const aged = now2 - page2.at > (live2 ? 12 : 120);
+                const carried = rides && byScroll;
+                let same = false;
+                const again = !!page2.ctx && (page2.stale || (holds ? recoloured : moved && !rides || aged && !carried));
+                clearTimeout(page2.timer);
+                page2.timer = 0;
+                if (page2.ctx && again) {
+                  page2.stale = false;
+                  page2.key = key5;
+                  page2.at = now2;
+                  page2.size = `${target3.width}:${target3.height}`;
+                  page2.lx = lx;
+                  page2.ly = ly;
+                  page2.sx = scrollX;
+                  page2.sy = scrollY;
+                  const rx = live2 ? 0 : roomX;
+                  const ry = live2 ? 0 : roomY;
+                  const ex = Math.round(rx * at3.a);
+                  const ey = Math.round(ry * at3.d);
+                  page2.ex = ex;
+                  page2.ey = ey;
+                  page2.a = at3.a;
+                  page2.d = at3.d;
+                  page2.e = at3.e;
+                  page2.f = at3.f;
+                  page2.box = { left: -padX - rx, top: -padTop - ry, right: w3 + padX + rx, bottom: h4 + padBottom + ry };
+                  const reach2 = { left: region.left - rx, top: region.top - ry, right: region.right + rx, bottom: region.bottom + ry };
+                  if (page2.canvas.width !== target3.width + 2 * ex || page2.canvas.height !== target3.height + 2 * ey) {
+                    page2.canvas.width = target3.width + 2 * ex;
+                    page2.canvas.height = target3.height + 2 * ey;
+                  }
+                  const watched2 = page2.others < 4 || page2.taken % 24 < 2;
+                  page2.taken++;
+                  if (!watched2) page2.notes.length = 0;
+                  const pc2 = watched2 ? noting(page2.ctx, page2.notes) : page2.ctx;
+                  pc2.setTransform(1, 0, 0, 1, 0, 0);
+                  pc2.clearRect(0, 0, page2.canvas.width, page2.canvas.height);
+                  pc2.setTransform(at3.a, at3.b, at3.c, at3.d, at3.e + ex, at3.f + ey);
+                  const found = { pinned: [], touched: false, loose: false, text: false, within: { left: lx, top: ly, right: lx + w3, bottom: ly + h4 } };
+                  drawDom(pc2, root, {
+                    origin: { left: lx, top: ly },
+                    region: reach2,
+                    // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
+                    pinnedIn: region,
+                    skip: /* @__PURE__ */ __name((el) => el === host || el.hasAttribute("data-glass-skip") || !!view.near?.includes(el) || !!except && el.matches(except), "skip"),
+                    onStale: /* @__PURE__ */ __name(() => {
+                      page2.stale = true;
+                      view.dirty = true;
+                      engine2.wake();
+                    }, "onStale"),
+                    found,
+                    seen
+                  });
+                  same = watched2 && isSame();
+                  if (watched2) page2.others = same ? 0 : page2.others + 1;
+                  if (!same) page2.changes++;
+                  if (tuneRef.current.covers || tuneRef.current.surfaced === "hybrid") overText(found.text);
+                  if (adapting) readPage({ x: at3.e + ex, y: at3.f + ey, a: at3.a, d: at3.d });
+                  page2.pinned = found.pinned;
+                  page2.rigid = !found.loose;
+                  page2.painted = [];
+                  page2.pins = [];
+                  for (const el of found.touched ? found.pinned : []) {
+                    const b2 = el.getBoundingClientRect();
+                    if (!(b2.width > 0 && b2.height > 0 && b2.right > region.left && b2.left < region.right && b2.bottom > region.top && b2.top < region.bottom)) continue;
+                    page2.painted.push(el);
+                    page2.pins.push({ left: b2.left - lx, top: b2.top - ly, right: b2.right - lx, bottom: b2.bottom - ly });
+                  }
+                }
+                const kept = holds && !again;
+                const ox = kept ? -Math.round(page2.ex + page2.a * dx + page2.e - at3.e) : -page2.ex;
+                const oy = kept ? -Math.round(page2.ey + page2.d * dy + page2.f - at3.f) : -page2.ey;
+                const read5 = `${target3.width}:${target3.height}:${ox}:${oy}`;
+                const shifted = read5 !== page2.read;
+                page2.read = read5;
+                const news = recoloured || shifted || again && !same;
+                if (news || !held2) {
+                  back.fillStyle = fill;
+                  back.fillRect(-padX, -padTop, w3 + 2 * padX + spare, h4 + padTop + padBottom);
+                  back.save();
+                  back.setTransform(1, 0, 0, 1, 0, 0);
+                  back.drawImage(page2.canvas, ox, oy);
+                  back.restore();
+                }
+                if (kept ? !rides || !byScroll && now2 - page2.at > SETTLE2.after : carried && aged && !again) {
+                  whenSettled(
+                    (timer) => page2.timer = timer,
+                    () => {
+                      page2.stale = true;
+                      view.repaint = true;
+                      engine2.wake();
+                    }
+                  );
+                }
+                if (kept && shifted) movedAt = now2;
+                return news || same && "same";
+              }, "paint"),
+              refract: lerp(44, 37, pc) * Math.max(0, o3?.refraction ?? 1),
+              magnify: Math.max(0, o3?.magnify ?? 0),
+              dispersion: Math.max(0, o3?.dispersion ?? 0.12),
+              blurCenter: Math.max(0, o3?.clearBlur ?? 0.35),
+              blurEdge: Math.max(0, o3?.clearBlurEdge ?? 2.2),
+              frost: face2 ? 0 : own,
+              blur: face2 ? face2.frost ?? FROSTED.frost : blur2,
+              blurMix: o3?.frostMix,
+              radial: o3?.bendMode === "radial" ? 0.065 * Math.max(0, o3?.refraction ?? 1) : void 0,
+              bezel
+            } : void 0,
+            screenX: rect.left + rect.width / 2,
+            screenY: rect.top + rect.height / 2,
+            // The host's scale on screen (its own and its ancestors'), without a pull's stretch, which the canvas undoes.
+            scale: rect.width / Math.max(w3 * px2, 1e-3)
+          };
+        }, "lens"),
+        drawn: /* @__PURE__ */ __name(() => {
+          if (ready) return;
+          ready = true;
+          host.dataset.glassReady = "";
+        }, "drawn"),
+        lost: /* @__PURE__ */ __name(() => {
+          delete host.dataset.glassReady;
+          if (!ready) delete host.dataset.glassTone;
+          view.grow = 1;
+        }, "lost")
+      };
+      const isDisabled = /* @__PURE__ */ __name(() => host.matches(":disabled, [aria-disabled='true']"), "isDisabled");
+      const dirty = /* @__PURE__ */ __name(() => {
+        view.dirty = true;
+        engine2.wake();
+      }, "dirty");
+      pokeRef.current = dirty;
+      nodRef.current = () => {
+        if (!swell || host.matches(":disabled")) return;
+        if (hasDroplet && dropletRef.current === "merged" && drop.x >= NOD_AT) nodDue = true;
+        else playNod();
+        dirty();
+      };
+      pulseRef.current = () => {
+        if (!swell || host.matches(":disabled")) return;
+        if (hovered) {
+          growX.v += PULSE_KICK.x;
+          growY.v += PULSE_KICK.y;
+        }
+        settle = Math.max(0, pulseHoldRef.current ?? PULSE);
+        engine2.light(view);
+        dirty();
+      };
+      lightOf.set(host, () => {
+        engine2.light(view);
+        dirty();
+      });
+      stretchOf.set(host, (sx, sy, most) => {
+        if (stretchRoom !== most) view.dirty = true;
+        stretchRoom = most;
+        view.pulled = { x: 0, y: 0, sx, sy };
+        view.repaint = true;
+        engine2.wake();
+      });
+      const unlit = /* @__PURE__ */ __name(() => {
+        lightOf.delete(host);
+        stretchOf.delete(host);
+      }, "unlit");
+      const onDown = /* @__PURE__ */ __name(() => {
+        if (!swell || isDisabled()) return;
+        pressed = true;
+        engine2.wake();
+      }, "onDown");
+      const onUp = /* @__PURE__ */ __name(() => {
+        pressed = false;
+        engine2.wake();
+      }, "onUp");
+      const onEnter = /* @__PURE__ */ __name((e3) => {
+        if (!swell || e3.pointerType !== "mouse" || isDisabled()) return;
+        hovered = true;
+        dirty();
+      }, "onEnter");
+      const onLeave = /* @__PURE__ */ __name(() => {
+        pressed = false;
+        hovered = false;
+        dirty();
+      }, "onLeave");
+      const target2 = (trigger3 ? host.closest(trigger3) : null) ?? host;
+      if (target2 !== host) view.pressArea = target2;
+      target2.addEventListener("pointerdown", onDown);
+      target2.addEventListener("pointerup", onUp);
+      target2.addEventListener("pointercancel", onUp);
+      target2.addEventListener("pointerenter", onEnter);
+      target2.addEventListener("pointerleave", onLeave);
+      const io = new IntersectionObserver((entries2) => {
+        const entry = entries2[entries2.length - 1];
+        view.visible = entry.isIntersecting;
+        const { width: width2, height } = entry.boundingClientRect;
+        if (clear && view.parts && !view.parts.includes("pass") && width2 * height * Math.min(window.devicePixelRatio || 1, 2) ** 2 >= 12e4) engine2.prepare(view.parts = [...view.parts, "pass"]);
+        dirty();
+      });
+      io.observe(host);
+      const ro = new ResizeObserver(dirty);
+      ro.observe(host);
+      host.addEventListener("glass-measure", dirty);
+      const mo = new MutationObserver(dirty);
+      mo.observe(host, {
+        childList: true,
+        attributes: true,
+        attributeFilter: ["class", "disabled", "aria-pressed", "aria-checked", "aria-selected", "aria-expanded", "data-state"]
+      });
+      const onScroll = /* @__PURE__ */ __name((e3) => {
+        const box = e3.target instanceof Element ? e3.target : null;
+        if (!box) page2.scrolled = true;
+        else if (box.contains(host)) page2.stale = true;
+        else {
+          const a3 = box.getBoundingClientRect();
+          const b2 = canvas2.getBoundingClientRect();
+          if (!(a3.right > b2.left && a3.left < b2.right && a3.bottom > b2.top && a3.top < b2.bottom)) return;
+        }
+        view.repaint = true;
+        engine2.wake();
+      }, "onScroll");
+      if (clear) addEventListener("scroll", onScroll, { passive: true, capture: true });
+      const parts2 = [];
+      if (clear) {
+        const { surfaced: surfaced2, surfacedDark: surfacedDark2, optics: own, squircle: card, restHeight: grows } = tuneRef.current;
+        let dark = false;
+        if (surfaced2 === "hybrid") {
+          const [r3, g4, b2] = engine2.resolveColor(surfaceColorOf(host.parentElement));
+          dark = 0.2126 * r3 + 0.7152 * g4 + 0.0722 * b2 <= 0.5;
+        }
+        const kind = dark ? surfacedDark2 : surfaced2;
+        const faced = !!kind && kind !== "liquid";
+        if (faced) parts2.push("face");
+        else if (own?.frame) parts2.push("frame");
+        if (faced && dark) parts2.push("lit");
+        if (!faced && own?.bendMode && own.bendMode !== "edge") parts2.push("bend");
+        if (card || own?.frame || own?.bendMode || grows !== void 0) parts2.push("pass");
+      }
+      const leaves = dropletRef.current === "merged" && !!host.querySelector(':scope > :is([data-glass-drop="beside"], [data-glass-drop="above"])');
+      view.parts = dropletRef.current === "apart" || leaves ? [...parts2, "drops"] : parts2;
+      engine2.add(view);
+      if (dropletRef.current === "merged" && !leaves) engine2.prepare([...parts2, "drops"], true);
+      return () => {
+        engine2.remove(view);
+        clearTimeout(page2.timer);
+        clearTimeout(letGo);
+        clearTimeout(readLater);
+        ctx.clearRect(0, 0, canvas2.width, canvas2.height);
+        io.disconnect();
+        ro.disconnect();
+        host.removeEventListener("glass-measure", dirty);
+        mo.disconnect();
+        removeEventListener("scroll", onScroll, { capture: true });
+        target2.removeEventListener("pointerdown", onDown);
+        target2.removeEventListener("pointerup", onUp);
+        target2.removeEventListener("pointercancel", onUp);
+        target2.removeEventListener("pointerenter", onEnter);
+        target2.removeEventListener("pointerleave", onLeave);
+        delete host.dataset.glassReady;
+        delete host.dataset.glassTone;
+        host.style.removeProperty("--glass-bend");
+        for (const b2 of buds) for (const name2 of ["--glass-drop-x", "--glass-drop-size", "--glass-drop-out"]) b2.el.style.removeProperty(name2);
+        canvas2.style.scale = "";
+        pokeRef.current = null;
+        pulseRef.current = null;
+        nodRef.current = null;
+        unlit();
+      };
+    }, [material, backdrop, live2, roomX, roomY, fixedWidth, except, trigger3, disabled2, swell, flash, pull]);
+    return /* @__PURE__ */ u3(S, { children: [
+      /* @__PURE__ */ u3(GlassStyles, {}),
+      /* @__PURE__ */ u3(
+        "canvas",
+        {
+          ref: canvasRef,
+          "aria-hidden": true,
+          style: { position: "absolute", zIndex: -1, maxWidth: "none", pointerEvents: "none", width: 0, height: 0 }
+        }
+      )
+    ] });
+  }
+  var PRESS_SCALE, HOVER_SCALE, HOVER_GROW, MAX_GROW_PX, DROPLET_GAP, lightOf, stretchOf, OVER_TEXT, READ_EVERY, PULSE, NOD_AT, PULSE_KICK, PULSE_BEND, SETTLE2, settleFrom, movedAt, GROW, GROW_WIDE, GLASS_CSS;
+  var init_glass_layer = __esm({
+    "src/vendor/liquid-glass/glass-layer.tsx"() {
+      "use client";
+      init_compat_module();
+      init_dom_snapshot();
+      init_engine();
+      init_glass_adapt();
+      init_glass_surface();
+      init_jsxRuntime_module();
+      PRESS_SCALE = 1.08;
+      HOVER_SCALE = 1.04;
+      HOVER_GROW = 0.08;
+      MAX_GROW_PX = 6;
+      DROPLET_GAP = 0.25;
+      lightOf = /* @__PURE__ */ new WeakMap();
+      stretchOf = /* @__PURE__ */ new WeakMap();
+      OVER_TEXT = { tint: 0.85, blur: 3, in: 14, out: 7, after: 500 };
+      READ_EVERY = 200;
+      PULSE = 0.16;
+      NOD_AT = 0.15;
+      PULSE_KICK = { x: 24, y: 20 };
+      PULSE_BEND = { amount: 0.5, in: 30, out: 5, even: 4, back: 12 };
+      SETTLE2 = { after: 120, apart: 50 };
+      settleFrom = 0;
+      movedAt = 0;
+      __name(whenSettled, "whenSettled");
+      GROW = 24;
+      GROW_WIDE = 128;
+      GLASS_CSS = `
+${TEMPO_CSS}
+/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
+@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+/* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
+/* No grey flash on a tap: the glass answers the press itself. */
+[data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
+[data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Focus as an outline: the reset above clears box-shadow, focus rings included, and forced colors draws no shadows. Unlayered, so it beats a host's outline-none. */
+[data-glass-host]:focus-visible{outline:2px solid #3291FF;outline-offset:2px}
+@keyframes glass-marquee{to{transform:translateX(-50%)}}
+[data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
+/* Swapped labels and icons rise from a soft blur; a check draws itself in. */
+@keyframes glass-in{from{opacity:0;filter:blur(3px);transform:translateY(4px)}}
+[data-glass-in]{animation:glass-in var(--glass-swap-time,.38s) var(--glass-swap-ease,cubic-bezier(.2,.8,.2,1)) both}
+/* What a button says changes letter by letter, each letter out of a blur and the dark (GlassSwap). */
+@keyframes glass-letter{from{opacity:0;filter:blur(10px) brightness(0)}}
+[data-glass-letter]{animation:glass-letter var(--glass-letter-time,.4s) var(--glass-letter-ease,ease-out) both;animation-delay:calc(var(--glass-c,0) * .01s)}
+@keyframes glass-draw{from{stroke-dashoffset:25}}
+[data-glass-draw]{stroke-dasharray:25;animation:glass-draw .42s cubic-bezier(.65,0,.35,1) .12s both}
+@keyframes glass-spin{to{transform:rotate(1turn)}}
+[data-glass-spin]{animation:glass-spin .8s linear infinite}
+[data-glass-ready] [data-glass-fallback]{visibility:hidden}
+/* A hidden fallback stops moving too. Its marquee ran on unseen, on the main thread, and made the browser work out the page's layers again on every frame of anything else on the page. */
+[data-glass-ready] [data-glass-fallback] [data-glass-marquee]{animation:none}
+/* Reduced motion keeps what is not movement: a swap fades, a spinner breathes instead of turning. */
+@keyframes glass-fade{from{opacity:0}}
+@keyframes glass-breathe{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){[data-glass-marquee],[data-glass-draw]{animation:none}[data-glass-in],[data-glass-letter]{animation:glass-fade .15s ease-out both}[data-glass-spin]{animation:glass-breathe 1.6s ease-in-out infinite}}
+`;
+      __name(GlassStyles, "GlassStyles");
+      __name(GlassLayer, "GlassLayer");
+    }
+  });
+
   // src/rating-glass.js
   function ratingGlass(track2) {
     const thumb = track2.querySelector(".m-slider__thumb");
@@ -38675,7 +38571,7 @@ html[data-nymx=on] body [data-ny-notice=loading][data-ny-notice-box]::before{
       active2 = true;
       thumb.setAttribute("data-glass-host", "");
       R(k(GlassLayer, {
-        surface: current.glass === "ultra" ? "clear" : "hybrid",
+        surface: "hybrid",
         trigger: ".m-slider",
         backdrop: ".rail",
         live: true,
@@ -41173,6 +41069,12 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query]
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]{flex-basis:100%!important}
  html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action]{flex:1 0 auto!important}
 }
+html[data-ny-shell][data-nymx=on] body :is(.selected-attr,[data-ny-summary]){
+ background:var(--ny-surface)!important;border-color:var(--ny-line)!important;color:var(--ny-body)!important
+}
+html[data-ny-shell][data-nymx=on] body [data-ny-summary] :is(dt,th,td,label,span,b,strong,div,p,li,h4,legend):not([data-ny-chosen-chip],[data-ny-chosen-chip] *){
+ color:var(--ny-body)!important;background-color:transparent!important
+}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=false]{display:none!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=true]{
  display:flex!important;flex-flow:row wrap!important;gap:8px 10px!important;align-items:center!important;background:none!important;
@@ -41450,6 +41352,7 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
       if (label3.closest(selector2 + ",[data-ny-selected],.ui-jqgrid,.ny-prefs,option,.ny-choice-host")) continue;
       const key5 = normalize2(label3);
       if (!fieldNames.test(key5) || label3.querySelector("input:not([type=hidden]),select,button") || caption3(label3).length > 15) continue;
+      if (key5.startsWith("已选") && [...label3.children].some((el) => normalize2(el) === key5)) continue;
       let row = label3.parentElement;
       for (let level = 0; row && row !== document.body && level < 5; level++, row = row.parentElement) {
         if (row.matches("table,tbody,form,.container,.container-fluid,[data-ny-selected]")) break;
@@ -41526,7 +41429,7 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
         h("div", { class: "filter-line" }, [
           h("strong", "课程筛选"),
           chips.length ? h("small", "已选 " + chips.length + " 项") : null,
-          advanced || view.value.hasNative ? h(Y2, { type: "default", "aria-expanded": extra.value, onClick: toggle2 }, () => extra.value ? "收起更多筛选" : "更多筛选" + (advanced ? "  " + advanced : "")) : null
+          advanced || view.value.hasNative ? h(Y, { type: "default", "aria-expanded": extra.value, onClick: toggle2 }, () => extra.value ? "收起更多筛选" : "更多筛选" + (advanced ? "  " + advanced : "")) : null
         ]),
         chips.length && !view.value.hasSummary ? h("div", { class: "selected-criteria" }, chips.map((item) => h("span", [h("em", item.name), item.value]))) : null
       ]));
@@ -41540,6 +41443,10 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
     let mountedRows = /* @__PURE__ */ new Set();
     return () => {
       const rows = rowsIn(document);
+      for (const node of document.querySelectorAll("[data-ny-summary]")) {
+        if (!rows.get(node)?.key.startsWith("已选")) node.removeAttribute("data-ny-summary");
+      }
+      for (const [row, { key: key5 }] of rows) if (key5.startsWith("已选")) row.toggleAttribute("data-ny-summary", true);
       if (rows.size < 2) return;
       const root = commonRoot([...rows.keys()]);
       if (!root || root === document.body || root.closest(selector2) || root.contains(document.querySelector("[data-ny-selected]"))) return;
@@ -41733,6 +41640,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid table:is(.ui-jqgrid-btable,.ui
 }
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid table.ui-jqgrid-htable th div.ui-jqgrid-sortable{
  position:relative!important;display:flex;align-items:center;justify-content:center;gap:3px;
+ color:var(--ny-body)!important;text-shadow:none!important;
  padding:12px 0!important;margin:0!important;width:100%!important;min-height:42px!important;box-sizing:border-box
 }
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-htable .ui-jqgrid-resize{
@@ -42473,7 +42381,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   init_pan();
 
   // src/material.css
-  var material_default = "@media screen{\n  html[data-nymx=on]{\n    --ny-accent:light-dark(#116ae5,#8bbaff);\n    --ny-ink:light-dark(#fff,#08294e);\n    --ny-track:color-mix(in srgb,var(--ny-body) 6%,var(--ny-surface));\n    --ny-float:var(--ny-surface);\n    --ny-rim:color-mix(in srgb,var(--ny-text) 5%,transparent);\n    --ny-elevation:0 1px 2px #1327450a,0 5px 16px #1327450b,0 0 0 1px var(--ny-rim);\n    --ny-frost:none;\n    user-select:none;-webkit-user-select:none\n  }\n  html[data-nymx=on] :is(body,dialog,table,a,button,img){user-select:none;-webkit-user-select:none;-webkit-user-drag:none}\n  html[data-nymx=on] :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text;-webkit-user-select:text}\n  @supports (backdrop-filter:blur(1px)){\n    html[data-nymx=on]:is([data-ny-glass=normal],[data-ny-glass=ultra]){\n      --ny-frost:blur(16px) saturate(1.45);\n      --ny-float:color-mix(in srgb,var(--ny-surface) 86%,transparent);\n      --ny-track:color-mix(in srgb,var(--ny-body) 7%,transparent);\n      --ny-elevation:inset 0 1px 1px #ffffff42,0 0 0 1px var(--ny-rim),0 3px 5px #10244a08,0 9px 26px #10244a0d\n    }\n    html[data-nymx=on][data-ny-glass=ultra]{\n      --ny-frost:blur(24px) saturate(1.8);\n      --ny-float:color-mix(in srgb,var(--ny-surface) 70%,transparent);\n      --ny-elevation:inset 0 1.5px 1px #ffffff68,inset 0 -1px 1px #ffffff36,0 1px 2px #1524340c,0 7px 25px #10244a1a\n    }\n  }\n}\n";
+  var material_default = "@media screen{\n  html[data-nymx=on]{\n    --ny-accent:light-dark(#116ae5,#8bbaff);\n    --ny-ink:light-dark(#fff,#08294e);\n    --ny-track:color-mix(in srgb,var(--ny-body) 6%,var(--ny-surface));\n    --ny-float:var(--ny-surface);\n    --ny-rim:color-mix(in srgb,var(--ny-text) 5%,transparent);\n    --ny-elevation:0 1px 2px #1327450a,0 5px 16px #1327450b,0 0 0 1px var(--ny-rim);\n    --ny-frost:none;\n    user-select:none;-webkit-user-select:none\n  }\n  html[data-nymx=on] :is(body,dialog,table,a,button,img){user-select:none;-webkit-user-select:none;-webkit-user-drag:none}\n  html[data-nymx=on] :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text;-webkit-user-select:text}\n  @supports (backdrop-filter:blur(1px)){\n    html[data-nymx=on][data-ny-glass=on]{\n      --ny-frost:blur(16px) saturate(1.45);\n      --ny-float:color-mix(in srgb,var(--ny-surface) 86%,transparent);\n      --ny-elevation:inset 0 1px 1px #ffffff42,0 0 0 1px var(--ny-rim),0 3px 5px #10244a08,0 9px 26px #10244a0d\n    }\n  }\n}\n";
 
   // src/main.js
   init_site();
@@ -42951,7 +42859,109 @@ html:is([data-nymx=on],[data-ny-login],[data-ny-pending]) {
   var school_default = '@media screen {\nhtml[data-nymx=on] [data-nyapps]{background:var(--ny-surface);border-radius:22px!important;box-shadow:0 4px 20px #2337540a!important}\nhtml[data-nymx=on] [data-nyapps] :is(h2,h3,h4,h5,.title,.panel-title){font-weight:600;color:var(--ny-text)}\nhtml[data-nymx=on] [data-nyapps] li a{border-radius:16px!important}\nhtml[data-nymx=on] [data-nyapps] li a:is(:hover,:focus-visible){background-color:var(--ny-tint)!important;color:var(--ny-blue)!important;text-decoration:none}\nhtml[data-nymx=on] [data-nyapps] li a img{border-radius:30%}\nhtml[data-nymx=on] body:is(.body-container,.body_main,.body_main_content,.body-content,.body_box,.body_jw,.body-main,.body_container),\nhtml[data-nymx=on][data-nyhome] body {background:var(--ny-bg)!important;color:var(--ny-text)}\nhtml[data-nymx=on] :is(body,.btn,.form-control,.ui-jqgrid,.ui-widget,.modal-content,.navbar,.panel,.dropdown-menu,.form-group,.table){\n font-family:var(--ny-font)!important\n}\nhtml[data-nymx=on] :is(.panel,.modal-content,.ui-dialog,.popover,.bootstrap-dialog .modal-content,.sl_mod,.searchbox,.tab-content.panel-body){\n background-color:var(--ny-surface);border-radius:18px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 14px #22365206!important\n}\nhtml[data-nymx=on] :is(.panel-default,.panel-info,.panel-primary)>.panel-heading,\nhtml[data-nymx=on] :is(.modal-header,.ui-dialog-titlebar,.sl_mod .sl_title){\n background:var(--ny-surface)!important;border-color:var(--ny-line)!important;color:var(--ny-text)!important;border-radius:18px 18px 0 0!important\n}\nhtml[data-nymx=on] :is(.panel-title,.modal-title,.panel-heading h3,.ui-dialog-title){font-weight:600;color:var(--ny-text)!important}\nhtml[data-nymx=on] :is(.panel-footer,.modal-footer){border-radius:0 0 18px 18px;background:var(--ny-surface);border-color:var(--ny-line)}\nhtml[data-nymx=on] :is(.navbar-default,.navbar_index,.navbar-nav,.navbar-header,.navbar-collapse,.navbar-static-top,.top2){\n border-color:transparent!important;box-shadow:none!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type{\n background:linear-gradient(108deg,#165ded,#3482ff 62%,#55a1ff)!important;color:#fff!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type :is(.navbar-brand,.navbar-brand span,.navbar-brand a){color:white!important;font-weight:600}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.dropdown,:has(.dropdown-menu))>a{\n color:var(--ny-text)!important;background:var(--ny-surface)!important;font-weight:500;border-radius:14px!important\n}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.open,:hover)>a.dropdown-toggle,\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li.dropdown>a:focus{\n color:var(--ny-blue)!important;background:var(--ny-tint)!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav,.btn-group) .dropdown-menu{\n background:var(--ny-surface)!important;padding:7px;border:1px solid var(--ny-line)!important;border-radius:16px!important;box-shadow:0 10px 35px #2337541c!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled,.active)>a{\n border-radius:11px;color:var(--ny-text);padding:9px 14px;background-color:transparent\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled)>a:is(:hover,:focus){\n background:var(--ny-tint)!important;color:var(--ny-blue)!important\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_grxx,.index_wdyy,.index_rctx,.index_xl,.index_gg,.index_kbcx,.index_news,.index_card,.index-box,.index_box,.index_panel,.index-panel,.content-box,.con-box,.index_zx,.index_xx,.index_kb,.index_tzgg,.index_ks,.index_xxts,.index_wdyy ul li a:hover,.index_wdyy .title,.index_content .panel){\n border-radius:19px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 16px #1f365908\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_wdyy,.index_grxx,.index-box,.index_box,.index_card,.index_panel,.index-panel,.index_content,.panel) a:hover{color:var(--ny-blue)}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index){background:var(--ny-rail)!important;color:var(--ny-sub)!important}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index) :is(p,a,span){color:var(--ny-sub)!important}\nhtml[data-nymx=on] :is(.btn,.ui-button,.pagination>li>a,.pagination>li>span){border-radius:11px!important;box-shadow:none!important;text-shadow:none!important}\nhtml[data-nymx=on] :is(.btn-primary,.pagination>.active>a,.pagination>.active>span){\n background:var(--ny-primary)!important;color:white!important;border-color:var(--ny-primary)!important\n}\nhtml[data-nymx=on] .btn-primary:not(:disabled):hover{background:#135dd2!important}\nhtml[data-nymx=on] .btn-default:not(.active,.disabled,:disabled){\n color:var(--ny-body)!important;border-color:var(--ny-line)!important;background:var(--ny-control)!important\n}\nhtml[data-nymx=on] .btn-default:not(.disabled,:disabled):hover{color:var(--ny-blue)!important;background:var(--ny-tint)!important}\nhtml[data-nymx=on] :is(.form-control,.chosen-container-single .chosen-single,.select2-selection,.input-group-addon,.chosen-container-multi .chosen-choices){\n border-radius:10px!important;box-shadow:none!important\n}\nhtml[data-nymx=on] :is(.form-control,.select2-selection,.chosen-single):not(:disabled,[readonly],.error,.is-invalid,.has-error *){\n border-color:var(--ny-line);background-color:var(--ny-subtle)\n}\nhtml[data-nymx=on] .form-control:not(.has-error *):focus{border-color:var(--ny-blue);box-shadow:0 0 0 2px #3482ff22!important}\nhtml[data-nymx=on] input:is([type=checkbox],[type=radio]){accent-color:var(--ny-blue)}\nhtml[data-nymx=on] :is(.ui-jqgrid,.ui-jqgrid .ui-jqgrid-pager,.ui-jqgrid .ui-jqgrid-hdiv,.table-bordered,.table-bordered>tbody>tr>td,.table-bordered>thead>tr>th,.ui-jqgrid .ui-jqgrid-htable th,.ui-jqgrid tr.jqgrow td){border-color:var(--ny-line)!important}\nhtml[data-nymx=on] :is(.table,.ui-jqgrid-htable)>thead>tr>th:not([style*="background"],.danger,.warning,.success),\nhtml[data-nymx=on] :is(.ui-jqgrid .ui-jqgrid-hdiv,.ui-jqgrid .ui-jqgrid-pager){\n background:var(--ny-header)!important;color:var(--ny-body)!important;font-weight:500\n}\nhtml[data-nymx=on] :is(.ui-jqgrid tr.ui-state-highlight,.ui-jqgrid tr.ui-state-hover){background:var(--ny-tint)!important;color:var(--ny-blue)!important}\nhtml[data-nymx=on] :is(#table1,#kbtable,.timetable,.kbtable) .kbcontent{border-radius:10px;line-height:1.55}\nhtml[data-nymx=on] .nav-tabs>li>a{border-radius:11px 11px 0 0}\nhtml[data-nymx=on] .nav-tabs>li.active>a{color:var(--ny-blue);font-weight:600}\n}\n';
 
   // src/pages.css
-  var pages_default = '@media print {#njupt-miuix{display:none!important}}\n@media screen{\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:auto!important;min-height:100%;overflow:auto!important;margin:0!important;padding:0!important;background:var(--ny-bg)!important}\nhtml[data-nymx=on][data-nyhome=desk] body>:not(#njupt-miuix,.modal,.modal-backdrop,.bootstrap-dialog,.ui-dialog,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.alert,.toast,[role=dialog],[role=alert],dialog,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[data-ny-live]){display:none!important}\nhtml[data-nymx=on][data-nyhome=desk] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body{background:var(--ny-bg)!important;color:var(--ny-text)}\nhtml[data-nymx=on][data-nytop] body{padding:0 clamp(12px,3.2vw,64px) 34px!important;margin:0!important;height:auto!important;overflow:auto!important;min-height:100vh}\nhtml[data-nymx=on][data-nytop] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body>:is(.container,.container-fluid,.body_main,.main-content,.body_main_content,form:not(.modal)){max-width:none;margin-inline:0}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.form-horizontal,.tab-content,.table-responsive,.ui-jqgrid,.panel,.toolbox,.bootbox-body,.formbox,.panel-body,.well,.table:not(.ui-jqgrid-btable)){background-color:var(--ny-surface);border-color:var(--ny-line);border-radius:17px;box-shadow:none}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.well,form.form-horizontal:not(.modal *,.ui-jqgrid *)){padding:16px 20px;margin-bottom:16px}\nhtml[data-nymx=on][data-nybiz] :is(.form-group,.form-inline) :is(select,input:not([type=checkbox],[type=radio],[type=submit],[type=button]),textarea):not(.has-error *,.error,[readonly],[disabled]){background-color:var(--ny-control);border-radius:11px;border:1px solid var(--ny-line);color:var(--ny-text)}\nhtml[data-nymx=on][data-nybiz] :is(.form-control,.btn,.input-group-addon,.chosen-single){font-size:calc(14px * var(--ny-scale))}\nhtml[data-nymx=on][data-nybiz] .control-label{font-weight:500;color:var(--ny-body)}\nhtml[data-nymx=on][data-nybiz] .btn-primary{font-weight:500}\nhtml[data-nymx=on][data-nybiz] .nav-tabs{border:0;margin:10px 0;background:var(--ny-control);padding:4px;border-radius:15px}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li>a{border:0!important;border-radius:12px!important;color:var(--ny-body)}\nhtml[data-nymx=on][data-nybiz] .nav-tabs:not([data-ny-native])>li.active>a{background:var(--ny-surface)!important;color:var(--ny-blue)!important}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-hdiv{border-radius:15px 15px 0 0}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-pager{border-radius:0 0 15px 15px}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid-btable tr.jqgrow:not(.ui-state-highlight,.ui-state-hover):nth-child(even){background-color:var(--ny-subtle)}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td{font-size:calc(14px * var(--ny-scale))}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable){border-collapse:separate;border-spacing:3px;background:transparent;border:0!important}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable) :is(td,th){border:0!important;background-color:var(--ny-surface);border-radius:12px;vertical-align:middle;padding:7px}\nhtml[data-nymx=on][data-nybiz=week] :is(.kbcontent,.kbcontent1){padding:10px;background:var(--ny-tint);color:var(--ny-body);line-height:1.65;border-radius:12px;text-align:left}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n) .kbcontent{background:var(--ny-success-bg);color:var(--ny-success)}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n+1) .kbcontent{background:var(--ny-purple-bg);color:var(--ny-purple)}\nhtml[data-nymx=on][data-nybiz=week] [data-ny-day]{box-shadow:inset 0 0 0 2px #3084ff}\nhtml[data-nymx=on][data-nybiz=evaluate] :is(.question,.pjzb,.pj-item,.pjzb-item,.panel){background:var(--ny-surface);border-radius:17px;box-shadow:0 3px 12px #24497607;margin-bottom:12px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input[type=radio]){padding:9px 13px 9px 26px;border-radius:13px;background:var(--ny-control);cursor:pointer;margin:4px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input:checked){background:var(--ny-tint);color:var(--ny-blue)}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group{padding-block:5px}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group:focus-within{background:var(--ny-hover);border-radius:12px}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.course-item,.list-group-item,.outer_xkxx,.tjxk_list,.panel-heading,.xk-list,.kcmc){border-radius:15px;border-color:var(--ny-line)}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.list-group-item,.course-item,.table tr,.jqgrow):hover{box-shadow:inset 4px 0 0 #377ff8}\nhtml[data-nymx=on] [data-ny-replaced]{display:none!important}\nhtml[data-nymx=on][data-nybiz] :is([data-ny-hit],[data-ny-hit]>td){background:var(--ny-warning-bg)!important}\nhtml[data-nymx=on][data-nybiz] .ny-jump{outline:3px solid #3981f7!important;outline-offset:-3px}\n@media(max-width:700px){html[data-nymx=on][data-nybiz] :is(.sl_mod,.searchbox,.query,form.form-horizontal){padding:10px!important}html[data-nymx=on][data-nybiz] .form-group{margin-inline:0}html[data-nymx=on][data-nybiz=week] .kbcontent{min-width:105px}}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid:has([data-ny-replaced]){height:auto!important}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td[style*="height: 0"]{font-size:0}\nhtml[data-nymx=on][data-nyhome=desk] body>.modal-backdrop{z-index:1040}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz=course] .right_table_head{background:var(--ny-tint)!important;color:var(--ny-body);border-radius:14px 14px 0 0;border-color:var(--ny-line)!important}\nhtml[data-nymx=on][data-nybiz=course] .right_table_head :is(th,td){background-color:transparent!important;border-color:var(--ny-line)!important;color:var(--ny-body)!important;font-weight:550}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div){border-color:var(--ny-line)!important;background:var(--ny-surface);border-radius:0 0 14px 14px}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div) tr:hover{background-color:var(--ny-hover)}\n}\n@media screen{\nhtml[data-nymx=on] #njupt-miuix{display:block!important;visibility:visible!important;width:100%;height:auto;float:none;position:relative}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(.modal.in,.modal.show,.ui-dialog,[role=dialog][aria-modal=true]){display:block!important}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room],[data-nybiz=query]) :is(.table-striped,.table-bordered,.table-hover) tr:hover>td{box-shadow:inset 0 -2px #3384fc44}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room]) :is(.panel-group,.treeview,.ztree){border-radius:17px;padding:14px;background:var(--ny-surface)}\n}\n@media screen {\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:100%!important;overflow:hidden!important;min-width:0!important}\nhtml[data-nymx=on][data-nyhome=desk] #njupt-miuix{position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(iframe.tab_iframe, .tab-pane.active iframe){display:block!important;position:fixed!important;inset:0!important;z-index:30!important;background:var(--ny-bg)!important}\nhtml[data-nymx=on][data-nyhome=desk] body>iframe.tab_iframe{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:30!important}\n}\n@media screen {\nhtml[data-nybiz=week][data-nymx=on]:not(.modal-open),html[data-nybiz=week][data-nymx=on] body:not(.modal-open){\n height:auto!important;max-height:none!important;overscroll-behavior-y:auto!important;overflow-y:visible!important\n}\nhtml[data-nybiz=week][data-nymx=on] :is(.table-responsive,.tab-pane,.tab-content,.panel,.panel-body,.container-fluid,.ny-table-frame,.sl_mod:not(.modal),.body_main,.main-content):has(.ny-output:not([hidden])){\n height:auto!important;max-height:none!important;overflow-y:visible!important;overscroll-behavior-y:auto!important\n}\n}\n@media screen{html[data-nybiz=week] body [data-ny-print-old]{display:none!important}}\n@media screen{\nhtml[data-nybiz=week] body [data-ny-mode-switch]{display:none!important}\nhtml[data-nybiz=week] body .btn-group:has(>[data-ny-mode-switch]):not(:has(>:not([data-ny-mode-switch]))){display:none!important}\n}\n/* The personal profile uses a fixed 600px PDF frame. Leave the viewer,\n   zoom, print and download actions intact and give it a viewport of its own. */\n@media screen{\n html[data-ny-shell][data-nymx=on] body #content_xsxxgl_pyfaxx,\n html[data-ny-shell][data-nymx=on] body .tab-content:has(>#content_xsxxgl_pyfaxx.active){\n   height:auto!important;max-height:none!important;min-width:0!important;overflow:visible!important\n }\n html[data-ny-shell][data-nymx=on] body :is(#pyfaFrame,#content_xsxxgl_pyfaxx>iframe,#content_xsxxgl_pyfaxx>embed,#content_xsxxgl_pyfaxx>object){\n   display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;\n   height:calc(100vh - 48px)!important;height:calc(100dvh - 48px - env(safe-area-inset-bottom, 0px))!important;\n   max-height:none!important;box-sizing:border-box!important;border:0!important;border-radius:15px\n }\n}\n@media screen {\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #fzymnrxx{height:auto!important;min-height:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body .sccon[data-ny-replaced]{display:none!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #dx-block:has(#zs){position:relative;z-index:4;margin:0 0 12px!important;padding:10px 16px!important;background:var(--ny-surface)!important;border-radius:18px!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zcview #zsli{align-items:center;gap:12px;box-sizing:border-box;max-width:100%}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli :is(.zs,.chosen-container){min-width:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli .chosen-drop{border:1px solid var(--ny-line)!important;border-radius:15px!important;overflow:hidden;padding:6px;box-shadow:0 10px 30px #192d5015}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li{line-height:1.5;padding:7px 12px;border-radius:10px}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li.highlighted{background:var(--ny-tint);color:var(--ny-blue)}\n}\n';
+  var pages_default = `@media print {#njupt-miuix{display:none!important}}
+@media screen{
+html[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:auto!important;min-height:100%;overflow:auto!important;margin:0!important;padding:0!important;background:var(--ny-bg)!important}
+html[data-nymx=on][data-nyhome=desk] body>:not(#njupt-miuix,.modal,.modal-backdrop,.bootstrap-dialog,.ui-dialog,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.alert,.toast,[role=dialog],[role=alert],dialog,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[data-ny-live]){display:none!important}
+html[data-nymx=on][data-nyhome=desk] body.modal-open{overflow:hidden!important}
+html[data-nymx=on][data-nybiz] body{background:var(--ny-bg)!important;color:var(--ny-text)}
+html[data-nymx=on][data-nytop] body{padding:0 clamp(12px,3.2vw,64px) 34px!important;margin:0!important;height:auto!important;overflow:auto!important;min-height:100vh}
+html[data-nymx=on][data-nytop] body.modal-open{overflow:hidden!important}
+html[data-nymx=on][data-nybiz] body>:is(.container,.container-fluid,.body_main,.main-content,.body_main_content,form:not(.modal)){max-width:none;margin-inline:0}
+html[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.form-horizontal,.tab-content,.table-responsive,.ui-jqgrid,.panel,.toolbox,.bootbox-body,.formbox,.panel-body,.well,.table:not(.ui-jqgrid-btable)){background-color:var(--ny-surface);border-color:var(--ny-line);border-radius:17px;box-shadow:none}
+html[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.well,form.form-horizontal:not(.modal *,.ui-jqgrid *)){padding:16px 20px;margin-bottom:16px}
+html[data-nymx=on][data-nybiz] :is(.form-group,.form-inline) :is(select,input:not([type=checkbox],[type=radio],[type=submit],[type=button]),textarea):not(.has-error *,.error,[readonly],[disabled]){background-color:var(--ny-control);border-radius:11px;border:1px solid var(--ny-line);color:var(--ny-text)}
+html[data-nymx=on][data-nybiz] :is(.form-control,.btn,.input-group-addon,.chosen-single){font-size:calc(14px * var(--ny-scale))}
+html[data-nymx=on][data-nybiz] .control-label{font-weight:500;color:var(--ny-body)}
+html[data-nymx=on][data-nybiz] .btn-primary{font-weight:500}
+/* Disable the portal's transition:all before the shell measures the rail. */
+html[data-nymx=on] [data-ny-native] .btn{transition:none!important}
+html[data-nymx=on][data-nybiz] .nav-tabs{border:0;margin:10px 0;background:var(--ny-control);padding:4px;border-radius:15px}
+html[data-nymx=on][data-nybiz] .nav-tabs>li>a{border:0!important;border-radius:12px!important;color:var(--ny-body)}
+html[data-nymx=on][data-nybiz] .nav-tabs:not([data-ny-native])>li.active>a{background:var(--ny-surface)!important;color:var(--ny-blue)!important}
+html[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-hdiv{border-radius:15px 15px 0 0}
+html[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-pager{border-radius:0 0 15px 15px}
+html[data-nymx=on][data-nybiz] .ui-jqgrid-btable tr.jqgrow:not(.ui-state-highlight,.ui-state-hover):nth-child(even){background-color:var(--ny-subtle)}
+html[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td{font-size:calc(14px * var(--ny-scale))}
+html[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable){border-collapse:separate;border-spacing:3px;background:transparent;border:0!important}
+html[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable) :is(td,th){border:0!important;background-color:var(--ny-surface);border-radius:12px;vertical-align:middle;padding:7px}
+html[data-nymx=on][data-nybiz=week] :is(.kbcontent,.kbcontent1){padding:10px;background:var(--ny-tint);color:var(--ny-body);line-height:1.65;border-radius:12px;text-align:left}
+html[data-nymx=on][data-nybiz=week] td:nth-child(3n) .kbcontent{background:var(--ny-success-bg);color:var(--ny-success)}
+html[data-nymx=on][data-nybiz=week] td:nth-child(3n+1) .kbcontent{background:var(--ny-purple-bg);color:var(--ny-purple)}
+html[data-nymx=on][data-nybiz=week] [data-ny-day]{box-shadow:inset 0 0 0 2px #3084ff}
+html[data-nymx=on][data-nybiz=evaluate] :is(.question,.pjzb,.pj-item,.pjzb-item,.panel){background:var(--ny-surface);border-radius:17px;box-shadow:0 3px 12px #24497607;margin-bottom:12px}
+html[data-nymx=on][data-nybiz=evaluate] label:has(input[type=radio]){padding:9px 13px 9px 26px;border-radius:13px;background:var(--ny-control);cursor:pointer;margin:4px}
+html[data-nymx=on][data-nybiz=evaluate] label:has(input:checked){background:var(--ny-tint);color:var(--ny-blue)}
+html[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group{padding-block:5px}
+html[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group:focus-within{background:var(--ny-hover);border-radius:12px}
+html[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.course-item,.list-group-item,.outer_xkxx,.tjxk_list,.panel-heading,.xk-list,.kcmc){border-radius:15px;border-color:var(--ny-line)}
+html[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.list-group-item,.course-item,.table tr,.jqgrow):hover{box-shadow:inset 4px 0 0 #377ff8}
+html[data-nymx=on] [data-ny-replaced]{display:none!important}
+html[data-nymx=on][data-nybiz] :is([data-ny-hit],[data-ny-hit]>td){background:var(--ny-warning-bg)!important}
+html[data-nymx=on][data-nybiz] .ny-jump{outline:3px solid #3981f7!important;outline-offset:-3px}
+@media(max-width:700px){html[data-nymx=on][data-nybiz] :is(.sl_mod,.searchbox,.query,form.form-horizontal){padding:10px!important}html[data-nymx=on][data-nybiz] .form-group{margin-inline:0}html[data-nymx=on][data-nybiz=week] .kbcontent{min-width:105px}}
+}
+@media screen {
+html[data-nymx=on][data-nybiz] .ui-jqgrid:has([data-ny-replaced]){height:auto!important}
+html[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td[style*="height: 0"]{font-size:0}
+html[data-nymx=on][data-nyhome=desk] body>.modal-backdrop{z-index:1040}
+}
+@media screen {
+html[data-nymx=on][data-nybiz=course] .right_table_head{background:var(--ny-tint)!important;color:var(--ny-body);border-radius:14px 14px 0 0;border-color:var(--ny-line)!important}
+html[data-nymx=on][data-nybiz=course] .right_table_head :is(th,td){background-color:transparent!important;border-color:var(--ny-line)!important;color:var(--ny-body)!important;font-weight:550}
+html[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div){border-color:var(--ny-line)!important;background:var(--ny-surface);border-radius:0 0 14px 14px}
+html[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div) tr:hover{background-color:var(--ny-hover)}
+}
+@media screen{
+html[data-nymx=on] #njupt-miuix{display:block!important;visibility:visible!important;width:100%;height:auto;float:none;position:relative}
+html[data-nymx=on][data-nyhome=desk] body>div:has(.modal.in,.modal.show,.ui-dialog,[role=dialog][aria-modal=true]){display:block!important}
+html[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room],[data-nybiz=query]) :is(.table-striped,.table-bordered,.table-hover) tr:hover>td{box-shadow:inset 0 -2px #3384fc44}
+html[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room]) :is(.panel-group,.treeview,.ztree){border-radius:17px;padding:14px;background:var(--ny-surface)}
+}
+@media screen {
+html[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:100%!important;overflow:hidden!important;min-width:0!important}
+html[data-nymx=on][data-nyhome=desk] #njupt-miuix{position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important}
+html[data-nymx=on][data-nyhome=desk] body>div:has(iframe.tab_iframe, .tab-pane.active iframe){display:block!important;position:fixed!important;inset:0!important;z-index:30!important;background:var(--ny-bg)!important}
+html[data-nymx=on][data-nyhome=desk] body>iframe.tab_iframe{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:30!important}
+}
+@media screen {
+html[data-nybiz=week][data-nymx=on]:not(.modal-open),html[data-nybiz=week][data-nymx=on] body:not(.modal-open){
+ height:auto!important;max-height:none!important;overscroll-behavior-y:auto!important;overflow-y:visible!important
+}
+html[data-nybiz=week][data-nymx=on] :is(.table-responsive,.tab-pane,.tab-content,.panel,.panel-body,.container-fluid,.ny-table-frame,.sl_mod:not(.modal),.body_main,.main-content):has(.ny-output:not([hidden])){
+ height:auto!important;max-height:none!important;overflow-y:visible!important;overscroll-behavior-y:auto!important
+}
+}
+@media screen{html[data-nybiz=week] body [data-ny-print-old]{display:none!important}}
+@media screen{
+html[data-nybiz=week] body [data-ny-mode-switch]{display:none!important}
+html[data-nybiz=week][data-nymx=on]{scrollbar-gutter:stable}
+html[data-nybiz=week] body .btn-group:has(>[data-ny-mode-switch]):not(:has(>:not([data-ny-mode-switch]))){display:none!important}
+}
+/* The personal profile uses a fixed 600px PDF frame. Leave the viewer,
+   zoom, print and download actions intact and give it a viewport of its own. */
+@media screen{
+ html[data-ny-shell][data-nymx=on] body #content_xsxxgl_pyfaxx,
+ html[data-ny-shell][data-nymx=on] body .tab-content:has(>#content_xsxxgl_pyfaxx.active){
+   height:auto!important;max-height:none!important;min-width:0!important;overflow:visible!important
+ }
+ html[data-ny-shell][data-nymx=on] body :is(#pyfaFrame,#content_xsxxgl_pyfaxx>iframe,#content_xsxxgl_pyfaxx>embed,#content_xsxxgl_pyfaxx>object){
+   display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+   height:calc(100vh - 48px)!important;height:calc(100dvh - 48px - env(safe-area-inset-bottom, 0px))!important;
+   max-height:none!important;box-sizing:border-box!important;border:0!important;border-radius:15px
+ }
+}
+@media screen {
+ html[data-ny-shell][data-nymx=on][data-nybiz=week] body #fzymnrxx{height:auto!important;min-height:0!important;max-width:100%!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=week] body .sccon[data-ny-replaced]{display:none!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=week] body #dx-block:has(#zs){position:relative;z-index:4;margin:0 0 12px!important;padding:10px 16px!important;background:var(--ny-surface)!important;border-radius:18px!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zcview #zsli{align-items:center;gap:12px;box-sizing:border-box;max-width:100%}
+ html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli :is(.zs,.chosen-container){min-width:0!important;max-width:100%!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli .chosen-drop{border:1px solid var(--ny-line)!important;border-radius:15px!important;overflow:hidden;padding:6px;box-shadow:0 10px 30px #192d5015}
+ html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li{line-height:1.5;padding:7px 12px;border-radius:10px}
+ html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li.highlighted{background:var(--ny-tint);color:var(--ny-blue)}
+}
+`;
 
   // src/main.js
   init_menu();
@@ -42991,6 +43001,7 @@ html:is([data-nymx=on],[data-ny-login],[data-ny-pending]) {
       if (kind === "exam") (init_exam_view2(), __toCommonJS(exam_view_exports)).mountExamView({ host });
       else (init_study_view2(), __toCommonJS(study_view_exports)).mountStudyView({ host });
       host.shadowRoot.addEventListener("keydown", keepSearchBackspace);
+      (init_disclaimer(), __toCommonJS(disclaimer_exports)).usageNotice(host.shadowRoot, read4, save2);
       page2.setAttribute(`data-ny-${kind}-page`, "on");
       (init_dialogs2(), __toCommonJS(dialogs_exports)).installDialogs();
     } catch (err) {

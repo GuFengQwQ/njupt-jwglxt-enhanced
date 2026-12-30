@@ -31,6 +31,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid table:is(.ui-jqgrid-btable,.ui
 }
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid table.ui-jqgrid-htable th div.ui-jqgrid-sortable{
  position:relative!important;display:flex;align-items:center;justify-content:center;gap:3px;
+ color:var(--ny-body)!important;text-shadow:none!important;
  padding:12px 0!important;margin:0!important;width:100%!important;min-height:42px!important;box-sizing:border-box
 }
 html[data-ny-shell][data-nymx=on] body .ui-jqgrid .ui-jqgrid-htable .ui-jqgrid-resize{

@@ -10,7 +10,7 @@ const rows='<tr><th>节次</th>'+[...'一二三四五六日'].map(x=>'<th>周'+x
 const weekly=head('学生课表查询（按周次）')+'<div id="fzymnrxx"><form class="form-horizontal">学年<select id="xnm"><option value="2026">2026-2027</option></select>学期<select id="xqm"><option value="3">1</option><option value="12" selected>2</option></select><label><input type="radio" name="radio1" value="1" checked>周次课表</label><button type="button" id="to-search" class="btn-primary">查询</button></form><div id="dx-block"><form id="zcview"><div id="zsli">周次　<select id="zs"><option value="1">1(2027-02-22至2027-02-28)</option></select></div></form></div><div class="sccon"><div class="kbsec"><table class="weui-table" id="myTab" style="display:none">'+rows+'</table></div><div class="fixtop">旧表头</div></div></div><script>'+
  'xqm.onchange=()=>{zs.innerHTML="<option value=1>1(2026-08-31至2026-09-06)</option><option value=15>15(2026-12-07至2026-12-13)</option><option value=16>16(2026-12-14至2026-12-20)</option>"};'+
  'function lesson(day,n,title,teacher,room){document.getElementById("td_"+day+"-"+n).innerHTML="<div class=lesson data-kcmc="+title+" data-cdmc="+room+" data-jsxm="+teacher+" data-jcor="+n+"-"+(n+1)+" data-xqj="+day+" data-zcd=1-18周><table><tr><td><p class=weui-grid__label>"+title+"</p></td></tr></table></div>"}'+
- 'document.getElementById("to-search").onclick=()=>{myTab.style.display="table";if(zs.value==="16"){lesson(1,1,"通信原理","黄老师","教三201");lesson(4,3,"计算机网络","林老师","教二305");lesson(5,1,"智能感知","江老师","教四201")}else lesson(2,3,"其他周的课程","老师","教一101")}</script></body></html>'
+ 'document.getElementById("to-search").onclick=()=>{myTab.style.display="table";myTab.querySelectorAll(".lesson").forEach(n=>n.remove());if(zs.value==="16"){lesson(1,1,"通信原理","黄老师","教三201");lesson(4,3,"计算机网络","林老师","教二305");lesson(5,1,"智能感知","江老师","教四201")}else lesson(2,3,"其他周的课程","老师","教一101")}</script></body></html>'
 const grades=head('学生成绩查询')+'<table class="table"><thead><tr><th>学年</th><th>学期</th><th>课程代码</th><th>课程名称</th><th>学分</th><th>成绩</th><th>绩点</th><th>课程归属</th></tr></thead><tbody>'+
  [['2025','1','A1','工程训练',3,85,3.5,'必修'],['2025','1','A2','文艺鉴赏',2,95,'0.0','全校任选课'],['2025','1','A3','体育竞技',1,80,3,'全校任选课'],['2025','1','A4','实践课',1,59,0,'必修']].map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>'
 const teacher=head('教师课表查询')+'<div id="searchBot"><div class="extra"><div><i id="xszdConfig">⚙</i></div><div><label class="checkbox-inline"><input type="checkbox" id="zxszjjs">只显示主讲教师</label></div></div></div><div id="dyModal" class="modal" role="dialog"><div class="modal-dialog"><div class="modal-content"><div class="modal-header"><button class="close" data-dismiss="modal">×</button><h4>自定义查询</h4></div><div class="modal-body"><div class="bootbox-body"><div class="row dy-box">'+
@@ -66,6 +66,18 @@ const teacher=head('教师课表查询')+'<div id="searchBot"><div class="extra"
  assert.equal(await p.locator('.weekday small').count(),7)
  assert(await p.locator('.sccon').isHidden())
  await snap('dated-grid')
+ await p.locator('#zsli [aria-haspopup=listbox]').click()
+ await p.getByRole('option',{name:/15\(2026-12-07/}).click()
+ assert.equal(await p.locator('#zs').inputValue(),'15')
+ // An update within a lesson must not stamp the pending query's dates on the old results.
+ await p.locator('#myTab .lesson').first().evaluate(el=>{el.dataset.cdmc='新教室';el.append('新教室')})
+ await p.locator('.course').getByText('新教室').waitFor()
+ assert.equal(await p.locator('.data-week').innerText(),'第 16 教学周')
+ assert.equal(await p.locator('.weekday small').first().innerText(),'12月14日')
+ await p.locator('#to-search').click()
+ await p.locator('.course').getByText('其他周的课程').waitFor()
+ assert.equal(await p.locator('.data-week').innerText(),'第 15 教学周')
+ assert.equal(await p.locator('.weekday small').first().innerText(),'12月7日')
  await open('/cjcx/cjcx_cxDgXscj.html')
  assert.equal(await p.locator('.gpa-main strong').innerText(),'2.63')
  assert.equal(await p.locator('.grade-row').nth(1).evaluate(n=>n.style.getPropertyValue('--ny-fill')),'100%')

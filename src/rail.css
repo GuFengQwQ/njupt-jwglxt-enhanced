@@ -1,24 +1,21 @@
-/* GlassTabBar's track and at-rest selection, scoped to the Vue control.
-   GlassLayer takes over the track only after its first successful draw. */
+/* The rail is the stationary hit area. Only the selection is rendered as glass. */
 :host,dialog{user-select:none;-webkit-user-select:none}
 input,textarea,[contenteditable]:not([contenteditable=false]){user-select:text;-webkit-user-select:text}
 .ny-rail:not(.ny-pocket){display:flex;align-items:stretch;flex-wrap:nowrap;width:fit-content;min-width:0;max-width:100%}
 .ny-rail:not(.ny-pocket),.ny-pocket[data-ready]{
   position:relative;isolation:isolate;box-sizing:border-box;touch-action:pan-y pinch-zoom;
   color:var(--ny-text);border:0;border-radius:99px;gap:0;padding:4px;
-  background:light-dark(rgb(255 255 255/.7),rgb(23 23 23/.7));backdrop-filter:blur(12px);
-  box-shadow:inset 0 0 0 1px light-dark(#0000001a,#ffffff26);
+  background:var(--ny-track);box-shadow:none;
   overflow:clip;overflow-clip-margin:16px;scrollbar-width:none;overscroll-behavior-x:contain;
   --ny-selected:light-dark(#0055b3,#7ac0ff);
   --ny-pill:light-dark(rgb(0 0 0/.075),rgb(0 0 0/.34));
-  --ny-snap:calc(320ms * var(--ny-speed)) cubic-bezier(.23,1.25,.33,1)
+  --ny-snap:calc(320ms * var(--ny-speed)) cubic-bezier(.23,1,.33,1)
 }
-.ny-rail:is([data-material=off],[data-overflow]){background:var(--ny-track)}
-.ny-rail[data-material=off]{--ny-pill:var(--ny-surface);--ny-selected:var(--ny-blue);backdrop-filter:none;box-shadow:none}
+.ny-rail[data-material=off]{--ny-pill:var(--ny-surface);--ny-selected:var(--ny-blue)}
 .ny-rail[data-overflow]{overflow:auto hidden;touch-action:pan-x pan-y pinch-zoom}
 .ny-rail[data-overflow] button[aria-pressed=true]{touch-action:pan-y pinch-zoom}
 .ny-rail:not(.ny-pocket)>button{
-  flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:550;font-size:14px;
+  flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;font-size:14px;
   border:none;box-shadow:none;min-height:36px;min-width:0;border-radius:99px;padding:6px 16px;
   white-space:nowrap;cursor:pointer;background:transparent;color:var(--ny-body);line-height:1.35
 }
@@ -54,9 +51,10 @@ input,textarea,[contenteditable]:not([contenteditable=false]){user-select:text;-
 .ny-rail.day-filter>button{flex:1 0 4.3em;min-height:40px;padding-inline:.75em;box-sizing:border-box}
 .ny-rail.month-pills>button{flex:1 0 max-content}
 .ny-rail.month-pills>button,.ny-rail.small-seg>button{font-size:13px;padding-inline:12px;min-height:33px}
-.ny-rail.grade-switch>button{min-width:76px}
+.ny-rail:is(.seg:not(.small-seg),.grade-switch,.ny-views)>button{min-width:5.8em;padding-inline:1.4em}
 @media(max-width:740px){
   .ny-rail:not(.ny-pocket, .week-pick)>button{padding-inline:12px}
+  .ny-rail:is(.seg:not(.small-seg),.grade-switch,.ny-views)>button{min-width:min(5.8em,33%);padding-inline:10px}
   .ny-rail:is(.small-seg,.grade-switch){width:100%}
   .desktop:not(.app) .shared-rail nav.ny-pocket{position:relative;align-self:center;align-items:stretch;max-width:100%;box-sizing:border-box;gap:0;padding:4px;border-radius:99px;scrollbar-width:none}
   .desktop:not(.app) .shared-rail nav.ny-pocket:not([data-overflow]){overflow:visible}

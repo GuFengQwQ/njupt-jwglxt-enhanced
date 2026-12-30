@@ -28,6 +28,7 @@ export function independentNav(icon){
   const term=ref(''),rows=shallowRef(read(catalogKey,[])),opened=ref(''),mobileOpen=ref(false)
   function toggleMenu(e){
     if(!mobileOpen.value){
+      term.value=''
       const top=Math.min(innerHeight*.45,e.currentTarget.getBoundingClientRect().bottom+8)
       e.currentTarget.closest('.direct').style.setProperty('--ny-menu-top',top+'px')
       fetchMenu()
@@ -167,10 +168,15 @@ export function independentNav(icon){
     const link=x=>h('button',{type:'button',class:'direct-link',...navigation(newTab=>go(x,newTab))},[x.title,x.path!==x.group?h('small',x.path):null])
     return h('div',{class:'direct',onKeydown:e=>{if(e.key==='Escape')mobileOpen.value=false}},[
       h('div',{class:'global-search',onFocusin:fetchMenu,onKeydown:e=>{if(e.key==='Escape')term.value=''}},[
-        h(Search,{label:'搜索全部教务功能',cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{term.value=v;if(!pending.size)message.value='';fetchMenu()},onSearch:()=>{if(found.length===1)go(found[0])}}),
+        h(Search,{label:'搜索全部教务功能',cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{
+          term.value=v
+          if(v)mobileOpen.value=false
+          if(!pending.size)message.value=''
+          fetchMenu()
+        },onSearch:()=>{if(found.length===1)go(found[0])}}),
         h('button',{type:'button',class:'mobile-nav','aria-expanded':mobileOpen.value,onClick:toggleMenu},'菜单'),
         settingsButton(),
-        message.value?h('div',{class:'direct-found',role:pending.size?'status':'alert'},message.value):null,
+        message.value&&!mobileOpen.value?h('div',{class:'direct-found',role:pending.size?'status':'alert'},message.value):null,
         q&&!message.value?h('div',{class:'direct-found'},found.length?found.map(link):'未找到匹配的功能'):null
       ]),
       mobileOpen.value?h('button',{class:'direct-dismiss',type:'button','aria-label':'关闭菜单',onClick:()=>mobileOpen.value=false}):null,

@@ -22,21 +22,42 @@ export function weekRanges(doc){
   }
   return rows
 }
-export function weeklyGrid(table){
+// The form changes before the query completes. Scope dates to the returned
+// grid, not the current selection: the portal replaces the header and some
+// layouts only replace the lesson nodes.
+const resultDates=new WeakMap()
+function datesFor(table,lessons){
+  const cached=resultDates.get(table)
+  const header=table.rows[0]
+  if(cached&&header===cached.header&&lessons.length===cached.lessons.length){
+    let i=0
+    while(i<lessons.length&&lessons[i]===cached.lessons[i])i++
+    if(i===lessons.length)return cached
+  }
   const doc=table.ownerDocument
-  const selector=doc.querySelector('select#zs,select[name=zs]')
-  if(!table.matches('table#myTab')||(!selector&&!table.querySelector('.lesson[data-kcmc]')))return null
   const range=weekRanges(doc).find(x=>x.option.selected)
   const semester=doc.querySelector('input[name=radio1]:checked')?.value==='2'
-  const headers=new Map(),events=[]
+  const headers=new Map()
   if(range&&!semester){
     for(let day=range.start;day<=range.end;day++){
       const date=new Date(day*dayMs)
       headers.set((date.getUTCDay()+6)%7,(date.getUTCMonth()+1)+'月'+date.getUTCDate()+'日')
     }
   }
+  const dates={header,lessons,headers,selectedWeek:semester?0:range?.number||0}
+  if(range||semester)resultDates.set(table,dates)
+  else resultDates.delete(table)
+  return dates
+}
+export function weeklyGrid(table){
+  const doc=table.ownerDocument
+  const selector=doc.querySelector('select#zs,select[name=zs]')
+  if(!table.matches('table#myTab')||(!selector&&!table.querySelector('.lesson[data-kcmc]')))return null
+  const lessons=table.querySelectorAll('.lesson')
+  const {headers,selectedWeek}=datesFor(table,lessons)
+  const events=[]
   const count=Math.max(12,table.rows.length-1)
-  for(const node of table.querySelectorAll('.lesson')){
+  for(const node of lessons){
     const cell=node.closest('td')
     const slot=cell?.id?.match(/td_(\d+)-(\d+)/)
     const data=node.dataset
@@ -56,7 +77,7 @@ export function weeklyGrid(table){
     events.push({d,from,to,title,room,teacher,weeks,lines,full:lines.join(' · '),cell,links})
   }
   return {table,events,headers,periods:new Map(),notes:[],other:[],count:Math.max(count,...events.map(e=>e.to)),
-    days:[0,1,2,3,4,5,6],datedGrid:true,selectedWeek:semester?0:range?.number||0}
+    days:[0,1,2,3,4,5,6],datedGrid:true,selectedWeek}
 }
 
 export function weeklyURL(items){

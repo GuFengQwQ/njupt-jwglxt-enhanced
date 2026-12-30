@@ -13,6 +13,8 @@ html[data-nymx=on][data-nybiz] :is(.form-group,.form-inline) :is(select,input:no
 html[data-nymx=on][data-nybiz] :is(.form-control,.btn,.input-group-addon,.chosen-single){font-size:14px}
 html[data-nymx=on][data-nybiz] .control-label{font-weight:500;color:var(--ny-body)}
 html[data-nymx=on][data-nybiz] .btn-primary{font-weight:500}
+/* Disable the portal's transition:all before the shell measures the rail. */
+html[data-nymx=on] [data-ny-native] .btn{transition:none!important}
 html[data-nymx=on][data-nybiz] .nav-tabs{border:0;margin:10px 0;background:var(--ny-control);padding:4px;border-radius:15px}
 html[data-nymx=on][data-nybiz] .nav-tabs>li>a{border:0!important;border-radius:12px!important;color:var(--ny-body)}
 html[data-nymx=on][data-nybiz] .nav-tabs:not([data-ny-native])>li.active>a{background:var(--ny-surface)!important;color:var(--ny-blue)!important}
@@ -72,6 +74,7 @@ html[data-nybiz=week][data-nymx=on] :is(.table-responsive,.tab-pane,.tab-content
 @media screen{html[data-nybiz=week] body [data-ny-print-old]{display:none!important}}
 @media screen{
 html[data-nybiz=week] body [data-ny-mode-switch]{display:none!important}
+html[data-nybiz=week][data-nymx=on]{scrollbar-gutter:stable}
 html[data-nybiz=week] body .btn-group:has(>[data-ny-mode-switch]):not(:has(>:not([data-ny-mode-switch]))){display:none!important}
 }
 /* The personal profile uses a fixed 600px PDF frame. Leave the viewer,

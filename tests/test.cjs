@@ -305,6 +305,43 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  await p.locator('li:has(> [href="#end"])').evaluate(li=>li.style.removeProperty('display'))
  await native.locator('[href="#one"]').press('End')
  await p.waitForURL('**#end')
+ await check('查询个人信息','profile','<style>.nav-tabs>li>a{font-size:12px}</style><div class="col-md-12 col-sm-12"><ul class="nav nav-tabs">'+['基本信息','学籍信息','其他信息','联系方式','家庭成员','学习经历'].map((v,i)=>
+   '<li'+(i?'':' class="active"')+'><a href="#p'+i+'">'+v+'</a></li>').join('')+'</ul></div><div id="p0" class="tab-pane active"></div>')
+ await native.waitFor()
+ const profileWidth=await native.evaluate(el=>{
+   el.addEventListener('click',e=>{
+     e.preventDefault()
+     el.querySelector('.active').classList.remove('active')
+     e.target.closest('li').classList.add('active')
+   })
+   return el.clientWidth/el.parentElement.clientWidth
+ })
+ assert(profileWidth>.90,'profile tabs use the available width')
+ assert(await native.locator('a').first().evaluate(a=>getComputedStyle(a).fontSize===getComputedStyle(a.parentElement).fontSize),'profile labels follow the selected font size')
+ await native.locator('a').last().click({delay:90})
+ await native.locator('[data-ny-chosen] [href="#p5"]').waitFor()
+ assert(await p.locator('#p0.active').count(),'a stale pane must not overrule the newly active tab')
+ await check('查询个人信息','profile','<style>.btn{transition:all 150ms linear;background:#2870c9}</style>'+
+   '<div class="btn-group" data-toggle="buttons"><label class="btn btn-primary active"><input type="radio" name="view" checked>第一项</label><label class="btn btn-primary"><input type="radio" name="view" disabled>不可用</label><label class="btn btn-primary"><input type="radio" name="view">最后一项</label></div>')
+ const radios=native.locator('input')
+ await radios.first().press('End')
+ assert(await radios.last().isChecked())
+ assert(await native.locator('label').evaluateAll(labels=>labels.every(l=>getComputedStyle(l).backgroundColor==='rgba(0, 0, 0, 0)')),'primary radio buttons must not hide the moving selection')
+ await radios.last().press('ArrowLeft')
+ assert(await radios.first().isChecked())
+ await check('报名申请','request','<style>.btn-group .btn+.btn{margin-left:-1px}a.clj{text-shadow:3px 3px 3px #eee}</style>'+
+   '<div class="btn-toolbar"><div class="btn-group">'+['申请','修改','删除','撤销申请'].map(text=>'<button class="btn">'+text+'</button>').join('')+'</div></div>'+
+   '<table class="ui-jqgrid-btable"><tr class="jqgrow"><td><a href="#flow" class="clj">流程跟踪</a></td><td><a href="#detail" class="clj">查看</a></td></tr></table>')
+ assert(await p.locator('.btn-group .btn').evaluateAll(buttons=>buttons.every((b,i)=>!i||b.getBoundingClientRect().left-buttons[i-1].getBoundingClientRect().right>=8)))
+ assert(await p.locator('a.clj').evaluateAll(links=>links.every(a=>getComputedStyle(a).textShadow==='none')))
+ await p.emulateMedia({colorScheme:'dark'})
+ await check('自主选课','course','<div class="left_div"><div class="row selected-attr" style="background:#fcf7d9"><div class="col-sm-12 col-md-12"><div class="form-group form-group-sm"><label class="control-label" style="color:#999">已选条件：</label><div></div></div></div></div><div class="panel panel-info"><div class="panel-body"><div class="nodata"><span style="color:#333">对不起，当前不属于选课阶段，如有需要，请与管理员联系！</span></div></div></div></div>')
+ await p.waitForFunction(()=>{
+   const label=document.querySelector('.selected-attr label')
+   const color=s=>Number(s.match(/\d+/)?.[0])
+   return color(getComputedStyle(label.closest('.selected-attr')).backgroundColor)<100&&color(getComputedStyle(label).color)>150&&color(getComputedStyle(document.querySelector('.nodata span')).color)>180
+ })
+ await p.emulateMedia({colorScheme:'light'})
  await check('个人课表查询','week',form+'<div id="school-timetable"></div>')
  const originalVisible=await p.evaluate(markup=>new Promise(resolve=>{
    const target=document.querySelector('#school-timetable')
@@ -361,6 +398,11 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  assert.equal(await cards.first().locator('.lesson-time').innerText(),'08:02–09:45')
  await p.getByRole('button',{name:'周三',exact:true}).click()
  assert.equal(await cards.count(),2)
+ const retained=await cards.first().elementHandle()
+ await p.getByRole('button',{name:'整周',exact:true}).click()
+ assert(await retained.evaluate(el=>el.isConnected&&el.getClientRects().length===1),'keep the current lesson mounted while expanding back to the full week')
+ assert.equal(await cards.count(),15)
+ await p.getByRole('button',{name:'周三',exact:true}).click()
  await cards.first().click()
  assert(await p.locator('.course-detail').isVisible())
  await p.getByRole('button',{name:'日程',exact:true}).click()

@@ -15,7 +15,7 @@ function syncLight(){
 
 function mount({el,native}){
   const itemButton=native?.button??(item=>item)
-  const pressed=native?.pressed??(item=>itemButton(item).getAttribute('aria-pressed')==='true')
+  const selection=native?.selection??(items=>items.findIndex(item=>item.getAttribute('aria-pressed')==='true'))
   const locked=item=>{
     if(!native)return false
     const control=itemButton(item)
@@ -50,7 +50,7 @@ function mount({el,native}){
       el.removeAttribute('data-ready')
       return
     }
-    let active=items.findIndex(pressed)
+    let active=selection(items)
     if(native)items.forEach((item,i)=>item.toggleAttribute('data-ny-chosen',i===active))
     const fallback=active<0
     if(fallback)active=items.findIndex(item=>item.classList.contains('today'))
@@ -83,7 +83,7 @@ function mount({el,native}){
     }
     if(!glass&&current.glass!=='off'&&speed){
       const slots=stops.map(({x,width})=>({x:x+width/2,w:width}))
-      glass=mountTabBar(el,pill,canvas,{w:Math.max(width,end),h:height,slots},active,current.glass==='ultra',speed)
+      glass=mountTabBar(el,pill,canvas,{w:Math.max(width,end),h:height,slots},active,speed)
     }else if(changed)glass?.select(active)
   }
   const observer=isSwitch?null:new ResizeObserver(()=>layout(true))
@@ -92,7 +92,7 @@ function mount({el,native}){
     const next=native?.items??Array.from(el.querySelectorAll(':scope > button'))
     const changed=items.length!==next.length||items.some((item,i)=>next[i]!==item)
     if(changed){
-      if(press)finish()
+      if(press)finish(undefined,false)
       observer.disconnect()
       observer.observe(el)
       items=next
@@ -111,9 +111,13 @@ function mount({el,native}){
   function choose(i,keyboard=false){
     if(isSwitch){if((el.getAttribute('aria-checked')==='true')!==Boolean(i))el.click();return}
     if(locked(items[i]))return
+    // Firefox can drop the label's forwarded activation after a mouse drag.
     const btn=itemButton(items[i])
-    if(keyboard){btn.focus({preventScroll:true});reveal(i)}
-    if(!pressed(items[i]))btn.click()
+    const target=btn.querySelector('input[type=radio]')||btn
+    if(keyboard){
+      target.focus({preventScroll:true});reveal(i)
+    }
+    if(selection(items)!==i)target.click()
   }
   function key(e){
     if(e.altKey||e.ctrlKey||e.metaKey||press||!isSwitch&&!el.hasAttribute('data-ready'))return
@@ -122,7 +126,7 @@ function mount({el,native}){
       if(!e.repeat)el.click()
       return
     }
-    const i=isSwitch?Number(el.getAttribute('aria-checked')==='true'):items.findIndex(item=>itemButton(item)===e.target)
+    const i=isSwitch?Number(el.getAttribute('aria-checked')==='true'):items.findIndex(item=>itemButton(item).contains(e.target))
     if(i<0)return
     const last=isSwitch?1:items.length-1
     let next={Home:0,End:last,ArrowLeft:i-1,ArrowRight:i+1}[e.key]
@@ -142,7 +146,7 @@ function mount({el,native}){
     const ctrl=new AbortController(),opts={capture:true,signal:ctrl.signal}
     const {left,top}=el.getBoundingClientRect()
     const x=isSwitch?e.clientX-left:stops[i].x+stops[i].width/2
-    press={id:e.pointerId,start:e.clientX,y:e.clientY,ctrl,x,top,left,scroll:el.scrollLeft}
+    press={i,id:e.pointerId,start:e.clientX,y:e.clientY,ctrl,x,top,left,scroll:el.scrollLeft}
     if(isSwitch)control.press(x)
     else glass?.press(x,e.clientY-top)
     window.addEventListener('pointermove',move,{...opts,passive:false})
@@ -193,7 +197,7 @@ function mount({el,native}){
   function cancel(e){
     if(e.pointerId===press.id&&(e.type==='pointercancel'||e.composedPath()[0]===el))finish()
   }
-  function finish(e){
+  function finish(e,relayout=true){
     if(!press)return
     const commit=!!(press.drag&&e)
     let next
@@ -204,7 +208,10 @@ function mount({el,native}){
         glass?.move(center,e.clientY-press.top)
         next=i
       }
-      glass?.release(commit&&!locked(items[next]))
+      // A tap still gets its native click. Keep moving to the pressed option
+      // during the gap between pointerup and Bootstrap/Vue selecting it.
+      const tap=e&&!press.drag&&itemButton(items[press.i]).contains(e.composedPath()[0])
+      glass?.release(commit?!locked(items[next]):!!tap)
     }
     if(press.drag||!e)blockClick(press.id)
     press.ctrl.abort()
@@ -212,11 +219,11 @@ function mount({el,native}){
     press.over?.removeAttribute('data-over')
     press=null
     el.removeAttribute('data-sliding')
-    layout(true)
+    if(relayout)layout(true)
     return next
   }
   function dispose(){
-    finish();detach();control?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame)
+    finish(undefined,false);detach();control?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame)
     window.removeEventListener('ny-preferences',preferences)
     el.removeEventListener('pointerdown',down);el.removeEventListener('keydown',key)
     mounted.delete(el)
@@ -240,10 +247,17 @@ export function mountNativeRail(el,native){
   el.setAttribute('data-ny-native','')
   mount({el,native})
   const handle=mounted.get(el)
+  // A dropped frame can finish the spring before the page's debounced refresh.
+  // Commit the school's actual selection before paint, including delegated clicks.
+  const selectionObserver=new MutationObserver(native.refresh)
+  selectionObserver.observe(el,{subtree:true,childList:true,attributeFilter:['class','aria-selected','aria-pressed','aria-current','checked']})
+  el.addEventListener('change',native.refresh)
   return {
     intact:()=>pill.parentNode===el&&canvas.parentNode===el,
     update(items){native.items=items;handle.update()},
     dispose(){
+      selectionObserver.disconnect()
+      el.removeEventListener('change',native.refresh)
       handle.dispose()
       pill.remove();canvas.remove()
       for(const attr of ['ny-native','material','highlight','today','overflow','ready','placed'])el.removeAttribute('data-'+attr)

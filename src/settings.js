@@ -53,7 +53,7 @@ function open(e){
         ]),
         h('h3','效果'),
         h('div',{class:'ny-group'},[
-          choices('glass','液态玻璃',[['off','关闭'],['normal','普通'],['ultra','极致']]),
+          choices('glass','液态玻璃',[['off','关闭'],['on','开启']]),
           choices('motion','动画速度',[['off','关闭'],['fast','快速'],['normal','一般'],['slow','缓慢']])
         ]),
         paused.value&&state.value.motion!=='off'?h('p',{role:'status'},'系统已开启减少动态效果，动画已暂停。'):null

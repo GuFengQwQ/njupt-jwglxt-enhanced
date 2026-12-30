@@ -12,16 +12,10 @@
   html[data-nymx=on] :is(body,dialog,table,a,button,img){user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
   html[data-nymx=on] :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text;-webkit-user-select:text}
   @supports (backdrop-filter:blur(1px)){
-    html[data-nymx=on]:is([data-ny-glass=normal],[data-ny-glass=ultra]){
+    html[data-nymx=on][data-ny-glass=on]{
       --ny-frost:blur(16px) saturate(1.45);
       --ny-float:color-mix(in srgb,var(--ny-surface) 86%,transparent);
-      --ny-track:color-mix(in srgb,var(--ny-body) 7%,transparent);
       --ny-elevation:inset 0 1px 1px #ffffff42,0 0 0 1px var(--ny-rim),0 3px 5px #10244a08,0 9px 26px #10244a0d
-    }
-    html[data-nymx=on][data-ny-glass=ultra]{
-      --ny-frost:blur(24px) saturate(1.8);
-      --ny-float:color-mix(in srgb,var(--ny-surface) 70%,transparent);
-      --ny-elevation:inset 0 1.5px 1px #ffffff68,inset 0 -1px 1px #ffffff36,0 1px 2px #1524340c,0 7px 25px #10244a1a
     }
   }
 }

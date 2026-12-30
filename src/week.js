@@ -228,7 +228,7 @@ export function dashboard(root,items,go){
         state.value||!list.length?h('p',{class:'week-empty'},state.value||'当天没有排课'):null,
         ...days.flatMap((d,i)=>{
           const day=list.filter(e=>e.d===i)
-          return day.length?[h('div',{class:'week-day'},[d,'　',dateText(view.first+i),i===active?h('small','今天'):null]),...day.map(e=>h('div',{class:'week-course',style:courseStyle(e.title)},[
+          return day.length?[h('div',{key:'day-'+i,class:'week-day'},[d,'　',dateText(view.first+i),i===active?h('small','今天'):null]),...day.map((e,j)=>h('div',{key:'lesson-'+i+'-'+j,class:'week-course',style:courseStyle(e.title)},[
             h('div',{class:'when'},[h('b',e.from===e.to?'第 '+e.from+' 节':e.from+'–'+e.to+' 节'),h('small',e.time)]),
             h('div',{class:'what'},[h('b',e.title),h('div',[courseIcon('room'),e.room||'地点待定',courseIcon('teacher'),e.teacher||'教师待定'])])
           ]))]:[]

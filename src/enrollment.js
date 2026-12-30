@@ -97,6 +97,9 @@ function rowsIn(root){
     if(label.closest(selector+',[data-ny-selected],.ui-jqgrid,.ny-prefs,option,.ny-choice-host'))continue
     const key=normalize(label)
     if(!fieldNames.test(key)||label.querySelector('input:not([type=hidden]),select,button')||caption(label).length>15)continue
+    // A summary with no chips also matches every ancestor containing just
+    // its label. Keep the actual row, not the outer course/search panel.
+    if(key.startsWith('已选')&&[...label.children].some(el=>normalize(el)===key))continue
     let row=label.parentElement
     for(let level=0;row&&row!==document.body&&level<5;level++,row=row.parentElement){
       if(row.matches('table,tbody,form,.container,.container-fluid,[data-ny-selected]'))break
@@ -186,6 +189,12 @@ function filterPanel(){
   let mountedRows=new Set()
   return ()=>{
     const rows=rowsIn(document)
+    // Outside the enrollment period the summary is often the only row.
+    // Theme it without creating a filter panel or hiding the school's message.
+    for(const node of document.querySelectorAll('[data-ny-summary]')){
+      if(!rows.get(node)?.key.startsWith('已选'))node.removeAttribute('data-ny-summary')
+    }
+    for(const [row,{key}] of rows)if(key.startsWith('已选'))row.toggleAttribute('data-ny-summary',true)
     if(rows.size<2)return
     const root=commonRoot([...rows.keys()])
     if(!root||root===document.body||root.closest(selector)||root.contains(document.querySelector('[data-ny-selected]')))return

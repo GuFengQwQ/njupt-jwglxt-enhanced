@@ -32,7 +32,7 @@ export const GlassFilter: FunctionalComponent<{ id: string; displacementScale: n
         <stop offset={`${Math.max(30, 80 - aberrationIntensity * 2)}%`} stopColor="black" stopOpacity="0" />
         <stop offset="100%" stopColor="white" stopOpacity="1" />
       </radialGradient>
-      <filter id={id} x="-35%" y="-35%" width="170%" height="170%" colorInterpolationFilters="sRGB">
+      <filter id={id} x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
         <feImage x="0" y="0" width="100%" height="100%" result="DISPLACEMENT_MAP" href={shaderMapUrl} preserveAspectRatio="xMidYMid slice" />
 
         {/* Create edge mask using the displacement map itself */}

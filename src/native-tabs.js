@@ -6,13 +6,19 @@ export const groups='.nav-tabs,.nav-pills,.tab-nav,.tab-list,[role=tablist],.vie
 const actionable='a,button,[role=tab],label:has(input[type=radio])'
 const active='.active,.selected,.current,.on,[aria-selected=true],[aria-pressed=true],[aria-current=page]'
 const button=item=>item.querySelector('a,button,label:has(input[type=radio])')||(item.matches(actionable)?item:item.querySelector(actionable))
-function pressed(item){
-  const b=button(item)
-  if(!b)return false
-  if(item.matches(active)||b.matches(active)||b.querySelector('input:checked'))return true
-  const href=b.getAttribute('data-target')||b.getAttribute('href')
-  const id=b.getAttribute('aria-controls')||(href?.startsWith('#')&&href.slice(1))
-  return !!id&&document.getElementById(id)?.classList.contains('active')
+// Bootstrap marks the new tab first; its old pane can stay active until the
+// fade finishes. A pane is evidence only if the strip has no selected control.
+function selection(items){
+  const radio=items.findIndex(item=>button(item).querySelector('input[type=radio]:checked'))
+  if(radio>=0)return radio
+  const marked=items.findIndex(item=>item.matches(active)||button(item).matches(active))
+  if(marked>=0)return marked
+  return items.findIndex(item=>{
+    const b=button(item)
+    const href=b.getAttribute('data-target')||b.getAttribute('href')
+    const id=b.getAttribute('aria-controls')||(href?.startsWith('#')&&href.slice(1))
+    return !!id&&document.getElementById(id)?.classList.contains('active')
+  })
 }
 function options(group){
   if(group.closest('.navbar,.navbar-nav,.dropdown-menu,.nav-stacked,.btn-toolbar,[aria-orientation=vertical],[hidden],.hide,.hidden'))return []
@@ -31,22 +37,18 @@ function options(group){
 
 export function nativeTabs(){
   const attached=new Map()
+  function reconcile(el){
+    const handle=attached.get(el)
+    const items=el.isConnected&&el.matches(groups)?options(el):[]
+    if(handle){
+      if(items.length&&handle.intact())return handle.update(items)
+      handle.dispose()
+      attached.delete(el)
+    }
+    if(items.length)attached.set(el,mountNativeRail(el,{button,selection,items,refresh:()=>reconcile(el)}))
+  }
   return ()=>{
-    for(const [el,handle] of attached){
-      if(el.isConnected&&el.matches(groups)&&handle.intact())continue
-      handle.dispose();attached.delete(el)
-    }
-    for(const el of document.querySelectorAll(groups)){
-      const items=options(el)
-      let handle=attached.get(el)
-      if(!items.length){
-        if(handle){handle.dispose();attached.delete(el)}
-        continue
-      }
-      if(!handle){
-        handle=mountNativeRail(el,{button,pressed,items})
-        attached.set(el,handle)
-      }else handle.update(items)
-    }
+    for(const el of attached.keys())if(!el.isConnected||!el.matches(groups))reconcile(el)
+    for(const el of document.querySelectorAll(groups))reconcile(el)
   }
 }

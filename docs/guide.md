@@ -7,7 +7,7 @@
 点击工作台或独立查询页顶部的滑杆图标进入「外观设置」。修改立即生效并保存在本地。可选日间、夜间或跟随系统；字号有小、标准、大、特大四档。
 
 - 字体使用默认字形，只调整字号。旧版保存的自选字体不再生效。
-- 关闭液态玻璃仍可拖动。普通模式是磨砂玻璃，极致模式使用更通透的折射透镜。分段选择和开关使用 [Liquid Glass](https://github.com/bilalgursen/liquid-glass/tree/64e81488d06060c6e5d3a4625a25d8fcf31afc0b)；没有 WebGL 2 时，分段选择改用 [liquid-glass-react](https://github.com/rdev/liquid-glass-react/tree/ac48eab18d1f7f444ae30002d240cae29c863a21) 的滤镜，开关使用普通滑块。动画可选关闭、快速、一般、缓慢；系统开启减少动态效果时优先暂停动画。
+- 液态玻璃可选择开启或关闭。开启时只有滑块产生折射效果，底轨保持静止。关闭后仍可拖动。分段选择和开关使用 [Liquid Glass](https://github.com/bilalgursen/liquid-glass/tree/64e81488d06060c6e5d3a4625a25d8fcf31afc0b)；没有 WebGL 2 时，分段选择改用 [liquid-glass-react](https://github.com/rdev/liquid-glass-react/tree/ac48eab18d1f7f444ae30002d240cae29c863a21) 的滤镜，开关使用普通滑块。动画可选关闭、快速、一般、缓慢；系统开启减少动态效果时优先暂停动画。
 - 左右拖动日期或分段按钮后松手选择。再次点击已选日期可返回整周。长条上拖动未选中的项目可滚动；键盘支持左右方向键和 Home、End。拖动其他区域可滚动页面或表格，不会误选文字；输入框仍可选字。
 
 ## 7.15.4 搜索框编辑

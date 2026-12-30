@@ -19,7 +19,7 @@ export function ratingGlass(track){
     active=true
     thumb.setAttribute('data-glass-host','')
     render(h(GlassLayer,{
-      surface:current.glass==='ultra'?'clear':'hybrid',
+      surface:'hybrid',
       trigger:'.m-slider',backdrop:'.rail',live:true,pull:false
     }),thumb)
   }

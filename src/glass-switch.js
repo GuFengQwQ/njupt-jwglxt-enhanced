@@ -16,14 +16,8 @@ const unit=28/TRACK.h // upstream md
 const travel=TRACK.w-KNOB.w-PAD*2
 const knobBounce=.3
 
-function lensOptions(lensScale,refraction){
-  return {
-    lens:{w:KNOB.w*lensScale,h:KNOB.h*lensScale},
-    optics:{...scaleOptics(sliderOptics,KNOB.h*lensScale/120),refraction,cornerRadius:999}
-  }
-}
-const normal=lensOptions(1.55,26)
-const ultra=lensOptions(1.75,37)
+const lens={w:KNOB.w*1.55,h:KNOB.h*1.55}
+const optics={...scaleOptics(sliderOptics,lens.h/120),refraction:26,cornerRadius:999}
 
 export function mountSwitch(el){
   let on=el.getAttribute('aria-checked')==='true'
@@ -61,7 +55,6 @@ export function mountSwitch(el){
         accent:tokens.accent,
         fillOpacity:saturate(pos.x)
       })
-      const {lens,optics}=current.glass==='ultra'?ultra:normal
       return {
         ...pressedLens(press.x,KNOB,lens,1,optics),
         x:MARGIN.x+PAD+KNOB.w/2+pos.x*travel,

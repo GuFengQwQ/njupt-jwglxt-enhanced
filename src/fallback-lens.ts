@@ -7,7 +7,7 @@ import { surfaceColorOf } from './vendor/liquid-glass/engine'
 import { TAB_BAR, type TabBarFrame } from './vendor/liquid-glass/glass-tab-bar-motion'
 
 let serial = 0
-export function fallbackLens(host: HTMLElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, ultra: boolean) {
+export function fallbackLens(host: HTMLElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   const defs = document.createElement('span')
   defs.setAttribute('data-glass-skip', '')
   const id = 'ny-optics-' + ++serial
@@ -21,7 +21,7 @@ export function fallbackLens(host: HTMLElement, canvas: HTMLCanvasElement, ctx: 
     if (!map) {
       map = generateShaderDisplacementMap(Math.round(width), Math.round(height))
       render(h(GlassFilter, {id, mode: 'shader', shaderMapUrl: map,
-        displacementScale: ultra ? 70 : 25, aberrationIntensity: 2}), defs)
+        displacementScale: 25, aberrationIntensity: 2}), defs)
       canvas.style.filter = 'url(#' + id + ')'
       // Clip after the displacement pass, as in rdev's overflow-hidden shell.
       // A pre-filter canvas border-radius alone leaves square RGB fringes.

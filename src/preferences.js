@@ -3,13 +3,13 @@ import {MotionGlobalConfig} from 'motion-utils'
 const key='njupt:appearance:1'
 const sizes={small:.9,normal:1,large:1.1,xl:1.2}
 const durations={off:0,fast:.55,normal:1,slow:1.65}
-export const defaults=Object.freeze({theme:'system',glass:'normal',motion:'normal',size:'normal'})
+export const defaults=Object.freeze({theme:'system',glass:'on',motion:'normal',size:'normal'})
 export const current={...defaults}
 export let speed=1,scale=1
 
 export const fontFamily='"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif'
 
-const choices={theme:['system','light','dark'],glass:['off','normal','ultra'],motion:Object.keys(durations),size:Object.keys(sizes)}
+const choices={theme:['system','light','dark'],glass:['off','on'],motion:Object.keys(durations),size:Object.keys(sizes)}
 const fields=Object.keys(defaults)
 function normalize(value){
   const prefs={...defaults}
@@ -17,6 +17,8 @@ function normalize(value){
   return prefs
 }
 
+// Both former glass strengths map to the enabled default. Keep all other settings.
+const needsMigration=value=>value&&(Object.hasOwn(value,'font')||value.glass==='normal'||value.glass==='ultra')
 let managed=false,channel
 function load(){
   if(typeof GM_getValue==='function'){
@@ -24,7 +26,7 @@ function load(){
       const stored=GM_getValue(key,null)
       managed=typeof GM_setValue==='function'
       if(stored&&typeof stored==='object'){
-        if(managed&&Object.hasOwn(stored,'font')){
+        if(managed&&needsMigration(stored)){
           try{GM_setValue(key,normalize(stored))}catch{/* Read-only storage. */}
         }
         return stored
@@ -33,7 +35,7 @@ function load(){
   }
   let stored
   try{stored=JSON.parse(localStorage.getItem(key))}catch{return null}
-  if(stored&&Object.hasOwn(stored,'font')){
+  if(needsMigration(stored)){
     try{localStorage.setItem(key,JSON.stringify(normalize(stored)))}catch{/* Read-only storage. */}
   }
   return stored
