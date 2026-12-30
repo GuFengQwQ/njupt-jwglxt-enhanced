@@ -1,4 +1,5 @@
 import {rail} from './rail.js'
+import {navigation} from './navigation.js'
 import {schoolSite,siteURL,sitePath,siteRoot,sameSite} from './site.js'
 import {weeklyURL,readDatedWeek} from './weekly-grid.js'
 import {enrichCalendar} from './course-list.js'
@@ -217,7 +218,7 @@ export function dashboard(root,items,go){
     const route=items.value.find(r=>/个人课表|学生课表|我的课表/.test(r.title))
     const list=view.rows.filter(e=>selected.value<0||selected.value===e.d)
     return h('div',{class:'weekly'},[
-      h('div',{class:'week-title'},[h('b','本周课表'),manual.button(),route?h('button',{type:'button',onClick:()=>go(route)},'完整课表 ›'):null]),
+      h('div',{class:'week-title'},[h('b','本周课表'),manual.button(),route?h('button',{type:'button',...navigation(newTab=>go(route,newTab))},'完整课表 ›'):null]),
       h(Card,{},()=>h('div',{class:'week-box'},[
         manual.editor(),
         h('div',{class:'today-label'},[h('strong',view.week?'第 '+view.week+' 教学周':'教学周待确认'),h('span',dateText(today.value)+' · '+days[active])]),

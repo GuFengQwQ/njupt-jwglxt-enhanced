@@ -160,6 +160,18 @@ exports.testEnrollment=async function(p,check,assert,errors){
   await p.getByRole('button',{name:/更多筛选/}).click()
   await p.locator('#lazy-fields').getByText('软件工程').waitFor()
   assert.equal(await p.evaluate(()=>nativeExpands),3)
+  // The keyword field also exists without the advanced filter section. The
+  // school's joined input group uses negative margins that cover the ring.
+  await check('自主选课','course','<style>.input-group-btn button{margin-left:-4px}.input-group{display:table}.input-group-btn{display:table-cell}</style>'+shell)
+  const field=p.getByPlaceholder(/可输入课程号/)
+  for(const width of [390,1440]){
+    await p.setViewportSize({width,height:850})
+    await field.focus()
+    await p.locator('[data-ny-keyword]').waitFor()
+    const [input,search,reset]=await Promise.all([field,p.locator('#run-query'),p.locator('#clear-all')].map(n=>n.boundingBox()))
+    assert(search.x-input.x-input.width>=7||search.y-input.y-input.height>=7,'keep the focus outline separate')
+    assert(reset.x-search.x-search.width>=7&&reset.x+reset.width<=width)
+  }
   assert.deepEqual(errors,[])
   console.log('PASS delayed native expansion, replaced form, single activation, chip removal, card alignment')
   console.log('PASS dynamic filters, reset, native delegated ranking events, replaced list, legacy rail removal, mobile fit')

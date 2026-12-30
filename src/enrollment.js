@@ -214,7 +214,6 @@ function filterPanel(){
     info.hasSummary=normalizeFilters(root,rows,expanded.value)
     root.dataset.nyExpanded=String(expanded.value)
     control.view.value=info
-    queryLayout(root)
     for(const el of document.querySelectorAll('button,input[type=button],a,.btn')){
       const text=(el.value||caption(el)).trim()
       if(!/^(查询|搜索|重置条件|重置|清空条件)$/.test(text)||el.closest(selector+',[data-ny-selected],table,.ny-filter-title'))continue
@@ -223,6 +222,7 @@ function filterPanel(){
       section.dataset.nyCourseQuery=''
       el.dataset.nyQueryAction=/查询|搜索/.test(text)?'search':'reset'
     }
+    return root
   }
 }
 const labelFor=cell=>caption(cell).replace(/[:：]$/,'')
@@ -301,7 +301,8 @@ export function installEnrollment(){
       suppressEmptyRail(area)
       rankPanel(area,document.querySelector('.ny-sheet-handle'))
     }
-    filters()
+    // The course keyword row can load before, or without, the advanced filters.
+    queryLayout(filters()||document)
     decorateOfferings()
     loadCourses()
   }

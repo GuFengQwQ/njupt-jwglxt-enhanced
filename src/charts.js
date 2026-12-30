@@ -1,4 +1,4 @@
-import {current,familyCSS,scale,speed} from './preferences.js'
+import {fontFamily,scale,speed} from './preferences.js'
 
 // Use ECharts' public configuration API. Leave data, actions and event handlers
 // in the existing instance so zooming, brushing and exports keep working.
@@ -56,7 +56,7 @@ function applyChart(element){
   const style=getComputedStyle(element)
   const color=name=>style.getPropertyValue('--ny-'+name).trim()
   const surface=color('surface')
-  const font={fontFamily:familyCSS(current.font),fontSize:12*scale}
+  const font={fontFamily,fontSize:12*scale}
   if(options.backgroundColor===surface&&options.animationDurationUpdate===260*speed&&
     options.textStyle?.fontFamily===font.fontFamily&&options.textStyle.fontSize===font.fontSize&&
     options.series.every(s=>s.type!=='bar'||s.barMaxWidth===36))return

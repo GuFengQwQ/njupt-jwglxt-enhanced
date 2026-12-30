@@ -2,6 +2,7 @@ import {createApp,h,ref,shallowRef} from 'vue'
 import {MiuixSlider} from 'miuix-vue'
 import theme from 'miuix-vue/style.css'
 import sliderStyle from './evaluation-slider.css'
+import {ratingGlass} from './rating-glass.js'
 import pageStyle from './evaluation.css'
 
 const text=n=>String(n?.textContent||'').replace(/\s+/g,' ').trim()
@@ -124,6 +125,7 @@ function mountSlider(container,initial){
   }})
   container.append(host)
   app.mount(target)
+  const removeGlass=ratingGlass(target.querySelector('.m-slider'))
   const tabOrder=new Map()
   for(const {wrapper,input} of initial.options){
     wrapper.dataset.nyOriginalRating=''
@@ -133,6 +135,7 @@ function mountSlider(container,initial){
   container.dataset.nyScaleCell=''
   function destroy(){
     cancel()
+    removeGlass()
     for(const {wrapper,input} of initial.options){
       delete wrapper.dataset.nyOriginalRating
       const tabindex=tabOrder.get(input)

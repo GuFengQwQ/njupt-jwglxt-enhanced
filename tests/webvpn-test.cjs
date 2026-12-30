@@ -49,8 +49,9 @@ const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1
   assert(requests.some(u=>u.pathname===base+weekly))
   for(const [title,path] of [['考试信息查询','/exam?from=home'],['查询空闲教室','/room'],['教师课表查询','/lecturer']]){
    await p.locator('#njupt-miuix .link').filter({hasText:title}).click()
-   assert.equal(await p.locator('iframe.work-frame:visible').getAttribute('src'),root+path)
-   await p.locator('.navitem').first().click()
+   await p.waitForURL(root+path)
+   assert.equal(p.context().pages().length,1)
+   await load(root)
   }
   dashboard=home(link('个人课表查询',base+personal+'?term=3'))
   await load(root+menu+'?jsdm=xs')
@@ -69,7 +70,115 @@ const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1
   assert(requests.some(u=>u.pathname===base+menu&&!u.search))
   assert(requests.some(u=>u.pathname===base+score&&u.searchParams.get('gnmkdm')==='N42'&&u.searchParams.get('test')==='1'))
   assert(requests.every(u=>u.origin===origin&&(u.pathname===base||u.pathname.startsWith(base+'/'))&&!u.pathname.includes(base+base)),requests.map(u=>u.href))
+  // A deep page must never become the dashboard while the real entry is loading.
+  // The first menu batch exists, but does not contain the requested function yet.
+  for(const [host,width] of [['https://jwglxt.njupt.edu.cn',1440],[root,390]]){
+   const tab=await browser.newPage({viewport:{width,height:860}})
+   tab.setDefaultTimeout(6500)
+   const top=[]
+   tab.on('pageerror',e=>errors.push(e.message))
+   tab.on('framenavigated',frame=>{if(frame===tab.mainFrame())top.push(frame.url())})
+   await tab.context().route('**/*',r=>{
+    const req=r.request(),url=new URL(req.url())
+    const entry=`<li><a href="#" onclick="clickMenu('N253512','/xsxk/choose.html?term=3','自主选课')">自主选课</a></li>`
+    const extra='<li><a href="#" onclick="window.open(\'../notices\',\'_blank\')">校内公告</a></li>'+
+     '<li><a href="#" onclick="document.getElementById(\'form_index\').submit();return false">报名结果</a></li>'
+    const catalog=home(link('考试信息查询','../exam?from=menu')+link('不可用','https://other.invalid/redirect')+extra)+
+     '<form id="form_index" method="post" target="_blank" action="../post"><input name="type" value="results"></form>'+
+     `<script>setTimeout(()=>document.querySelector('.dropdown-menu').insertAdjacentHTML('beforeend',${JSON.stringify(entry)}),220)</script>`
+    return r.fulfill({contentType:'text/html; charset=utf-8',body:url.href===host+menu?catalog:url.pathname.endsWith('/profile')?profile:'<title>自主选课</title><body>课程列表</body>'})
+   })
+   await tab.addInitScript({content:js})
+   await tab.goto(host+menu)
+   await tab.getByText('我已知晓').click()
+   await tab.locator('.link').filter({hasText:'自主选课'}).waitFor()
+   const entryLink=name=>tab.locator('#njupt-miuix .link').filter({hasText:name})
+   const [notice]=await Promise.all([tab.context().waitForEvent('page'),entryLink('校内公告').click({modifiers:['Control']})])
+   await notice.waitForURL(host+'/notices')
+   assert.equal(tab.url(),host+menu)
+   await notice.close()
+   const [postTab]=await Promise.all([tab.context().waitForEvent('page'),entryLink('报名结果').click({button:'middle'})])
+   await postTab.waitForURL(host+'/post')
+   assert.equal(tab.url(),host+menu)
+   await postTab.close()
+   const [post]=await Promise.all([tab.waitForRequest(host+'/post'),entryLink('报名结果').click()])
+   assert.equal(post.method(),'POST')
+   assert.equal(post.postData(),'type=results')
+   assert.equal(tab.context().pages().length,1)
+   await tab.goto(host+'/profile')
+   const choose=async name=>{
+    if(width<740)await tab.locator('.mobile-nav').click()
+    const rail=tab.locator('.direct-rail')
+    await rail.locator('.navitem').filter({hasText:'信息查询'}).click()
+    await rail.locator('.direct-link').filter({hasText:name}).click()
+   }
+   top.length=0
+   const [separate]=await Promise.all([tab.context().waitForEvent('page'),(async()=>{
+    if(width<740)await tab.locator('.mobile-nav').click()
+    await tab.locator('.direct-rail .navitem').filter({hasText:'信息查询'}).click()
+    await tab.locator('.direct-rail .direct-link').filter({hasText:'自主选课'}).click({button:'middle'})
+   })()])
+   let bulletin
+   if(width>740){
+    ;[bulletin]=await Promise.all([tab.context().waitForEvent('page'),tab.locator('.direct-rail .direct-link').filter({hasText:'校内公告'}).click({modifiers:['Control']})])
+    await bulletin.waitForURL(host+'/notices')
+    await bulletin.close()
+   }
+   await separate.waitForURL(host+'/xsxk/choose.html?term=3&gnmkdm=N253512&layout=default')
+   assert.equal(tab.url(),host+'/profile')
+   await separate.close()
+   if(width<740)assert(!await tab.locator('.direct-rail').isVisible())
+   else await tab.locator('.direct-rail .navitem').filter({hasText:'信息查询'}).click()
+   await choose('自主选课')
+   await tab.waitForURL(host+'/xsxk/choose.html?term=3&gnmkdm=N253512&layout=default')
+   assert.deepEqual(top,[tab.url()])
+   await tab.goto(host+'/profile')
+   const [submitted]=await Promise.all([tab.waitForRequest(host+'/post'),choose('报名结果')])
+   assert.equal(submitted.method(),'POST')
+   assert.equal(submitted.postData(),'type=results')
+   await tab.waitForURL(host+'/post')
+   await tab.goto(host+'/profile')
+   if(width>740){
+    const sidebar=tab.locator('.direct-rail')
+    await sidebar.locator('.navitem').filter({hasText:'信息查询'}).click()
+    const [delayed]=await Promise.all([tab.context().waitForEvent('page'),sidebar.getByText('自主选课').click({button:'middle'})])
+    await sidebar.getByText('考试信息查询').click()
+    await tab.waitForURL(host+'/exam?from=menu')
+    await delayed.waitForURL(host+'/xsxk/choose.html?term=3&gnmkdm=N253512&layout=default')
+    await delayed.close()
+    await tab.goto(host+'/profile')
+   }
+   await tab.locator('.global-search input').fill('考试')
+   await tab.locator('.direct-found .direct-link').click()
+   await tab.waitForURL(host+'/exam?from=menu')
+   await tab.goto(host+'/profile')
+   await choose('不可用')
+   await tab.getByRole('alert').filter({hasText:'无法打开'}).waitFor()
+   assert.equal(tab.url(),host+'/profile')
+   await tab.evaluate(()=>{
+     document.body.insertAdjacentHTML('beforeend','<a id="old-link" target="_blank" href="./links">公告详情</a>')
+     document.querySelector('#old-link').click()
+   })
+   await tab.waitForURL(host+'/links')
+   await tab.goto(host+'/profile')
+   await tab.evaluate(()=>{
+     const form=document.createElement('form');form.target='_blank';form.method='post';form.action='./links'
+     document.body.appendChild(form);form.requestSubmit()
+   })
+   await tab.waitForURL(host+'/links')
+   assert.equal(tab.context().pages().length,1)
+   await tab.evaluate(()=>{
+     const entry=document.createElement('button')
+     entry.setAttribute('onclick',"clickMenu('N42','/exam?term='+currentTerm,'考试信息查询')")
+     document.body.appendChild(entry)
+     window.currentTerm='spring'
+     window.clickMenu=(_,url)=>location.assign('.'+url)
+     entry.click()
+   })
+   await tab.waitForURL(host+'/exam?term=spring')
+   await tab.close()
+  }
   assert.deepEqual(errors,[])
-  console.log('PASS WebVPN scope, login exclusion, homepage, in-page tabs, weekly and personal schedule, GPA only in grade tab')
+  console.log('PASS WebVPN scope, homepage, same-tab navigation, explicit new tabs, late menu, weekly and personal schedule, GPA')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

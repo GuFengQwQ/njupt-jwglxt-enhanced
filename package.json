@@ -1,6 +1,6 @@
 {
   "name": "njupt-jwglxt-enhanced",
-  "version": "7.18.0",
+  "version": "7.19.0",
   "private": true,
   "description": "南邮教务 · Miuix 用户脚本",
   "license": "MIT",
@@ -16,11 +16,12 @@
   "dependencies": {
     "miuix-vue": "0.1.1",
     "motion-utils": "15.0.0",
+    "preact": "10.29.8",
     "vue": "3.5.48"
   },
   "devDependencies": {
-    "esbuild": "0.25.12",
     "echarts": "5.6.0",
+    "esbuild": "0.25.12",
     "playwright": "1.62.1",
     "postcss": "8.5.35"
   }

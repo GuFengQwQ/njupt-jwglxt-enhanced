@@ -1,7 +1,8 @@
 import {accountButton} from './account.js'
 import {dashboard} from './week.js'
 import dashboardCSS from './dashboard.css'
-import {remember,resume,matches,useWorkspace,rail,groupIcon} from './workspace.js'
+import {remember,matches,rail,groupIcon} from './workspace.js'
+import {navigation,visitMenu} from './navigation.js'
 import workspaceCSS from './workspace.css'
 import {createApp,h,ref,shallowRef,nextTick} from 'vue'
 import {MiuixButton as Button,MiuixCard as Card,MiuixSearchBar as Search} from 'miuix-vue'
@@ -44,7 +45,6 @@ export function mount({root,read,save,scan,notice}){
   root.append(style,target)
   const list=shallowRef([]),stored=ref(read('favorites',[])),category=ref('全部功能'),term=ref(''),tip=ref('')
   const scrollHome=()=>root.querySelector('main')?.scrollTo(0,0)
-  const workspace=useWorkspace(()=>{term.value=''})
   const home=dashboard(root,list,go)
   const account=accountButton(root,icon,home.photo)
   const missed=ref([])
@@ -85,28 +85,24 @@ export function mount({root,read,save,scan,notice}){
     list.value=items
     home.refresh()
     remember(items)
-    if(window===window.top)resume(items,go)
     if(!['全部功能','我的收藏'].includes(category.value)&&!items.some(r=>r.group===category.value))category.value='全部功能'
     if(manual)tip.value='已更新，共 '+items.length+' 个入口'
     layout()
   }
   function choose(group){
-    workspace.current.value=''
     category.value=group
     term.value=''
     tip.value=''
     page.dataset.nyhome='desk'
     scrollHome()
   }
-  function go(row){
+  function go(row,newTab=false){
     if(!row.node.isConnected || row.node.closest('.disabled,[aria-disabled=true],[disabled]')||row.node.matches('[hidden],.hidden,.hide')){
       refresh()
       tip.value='学校菜单已更新，请重新选择'
       return
     }
-
-    workspace.visit(row)
-
+    visitMenu(row.node,newTab)
   }
   function favorite(row){
     const keys=new Set(stored.value)
@@ -122,17 +118,16 @@ export function mount({root,read,save,scan,notice}){
     const q=clean(term.value)
     const title=q?'搜索结果':category.value
     const shown=q?rows.filter(r=>matches(r,term.value)):title==='全部功能'?rows:title==='我的收藏'?favorites:rows.filter(r=>r.group===title)
-    const inTab=!!workspace.current.value&&!q
-    const heading=inTab?workspace.title():(title==='全部功能'?'教务工作台':title)
+    const heading=title==='全部功能'?'教务工作台':title
     const card=row=>{
       const fav=stored.value.includes(row.key), glyph=itemIcon(row.title,groupIcon(row.group))
       return h('div',{class:'item',key:row.key},[
-        h('button',{class:'link',onClick:()=>go(row)},[
+        h('button',{class:'link',...navigation(newTab=>go(row,newTab))},[
           h('i',{class:glyph},icon(glyph,22)),h('span',[row.title,row.path!==row.group?h('small',row.path):null])
         ]),btn((fav?'取消收藏':'收藏')+row.title,'star',()=>favorite(row),{class:'fav','aria-pressed':fav})
       ])
     }
-    const homePage=title==='全部功能'&&!inTab
+    const homePage=title==='全部功能'
     const ranked=[...favorites,...rows.filter(r=>!favorites.includes(r)&&/个人课表|学生成绩|考试信息|自主选课/.test(r.title)),...rows.filter(r=>!favorites.includes(r)&&!/个人课表|学生成绩|考试信息|自主选课/.test(r.title))]
     const blocks=groups.map(g=>{
       const groupRows=shown.filter(r=>r.group===g)
@@ -142,7 +137,7 @@ export function mount({root,read,save,scan,notice}){
       ]):null
     })
     return h('section',[
-      rail({icon,rows,favorites,groups,active:inTab?'':title,onPick:choose,opened:workspace.list(inTab)}),
+      rail({icon,rows,favorites,groups,active:title,onPick:choose}),
       missed.value.length?h('dialog',{class:'menu-gap',onCancel:()=>missed.value=[],'aria-label':'脚本可能已过时'},[
         h('h2','脚本可能已过时'),
         h('p','学校菜单中还有以下入口未能加入工作台。'),
@@ -154,18 +149,17 @@ export function mount({root,read,save,scan,notice}){
       ]):null,
       h('article',[
         h('header',{class:'page-heading'},[
-          h('h1',[heading,inTab?null:h('small',shown.length+' 项')]),
+          h('h1',[heading,h('small',shown.length+' 项')]),
           h(Search,{label:'搜索全部教务功能',onSearch:()=>{if(q&&shown.length===1)go(shown[0])},cancelText:'取消',modelValue:term.value,'onUpdate:modelValue':v=>{term.value=v;tip.value='';scrollHome()}}),
           btn('重新读取菜单','refresh',()=>refresh(true)),settingsButton(),account()
         ]),
-        workspace.render(inTab),
-        h('main',{tabindex:0,style:{display:inTab?'none':''}},[
+        h('main',{tabindex:0},[
           tip.value?h('p',{role:'status'},tip.value):null,
           !rows.length?h('p',{role:'status'},'正在读取教务菜单…'):null,
           homePage?h('div',{class:'dashboard'},[
             h('div',{class:'frequent'},[
               h('div',{class:'week-title'},[h('b','常用功能'),h('small','星标优先')]),
-              h('div',{class:'quick'},ranked.slice(0,4).map(r=>h('button',{type:'button',onClick:()=>go(r)},[icon(itemIcon(r.title,'book'),24),r.title]))),
+              h('div',{class:'quick'},ranked.slice(0,4).map(r=>h('button',{type:'button',...navigation(newTab=>go(r,newTab))},[icon(itemIcon(r.title,'book'),24),r.title]))),
               ...blocks
             ]),
             home.render()
@@ -187,6 +181,6 @@ export function mount({root,read,save,scan,notice}){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
   // Only retry during initial menu hydration.
   for(const ms of [250,1100,3500])setTimeout(()=>{if(!list.value.length)refresh()},ms)
-  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){if(workspace.current.value)term.value='';else choose('全部功能')}})
+  root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing)choose('全部功能')})
   return {refresh}
 }

@@ -3,29 +3,17 @@ import {MotionGlobalConfig} from 'motion-utils'
 const key='njupt:appearance:1'
 const sizes={small:.9,normal:1,large:1.1,xl:1.2}
 const durations={off:0,fast:.55,normal:1,slow:1.65}
-export const defaults=Object.freeze({theme:'system',glass:'normal',motion:'normal',font:'',size:'normal'})
+export const defaults=Object.freeze({theme:'system',glass:'normal',motion:'normal',size:'normal'})
 export const current={...defaults}
 export let speed=1,scale=1
 
-function fontName(value){
-  // Login pages can replace String.trim with an implementation that strips spaces inside names.
-  const name=typeof value==='string'?value.trimStart().trimEnd():''
-  return name.length<=128&&!/[\x00-\x1f\x7f]/.test(name)?name:''
-}
-const fallback='"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif'
-export function familyCSS(value){
-  const name=fontName(value)
-  if(!name)return fallback
-  if(name==='@system')return 'system-ui,sans-serif'
-  // Keep commas and CSS keywords inside one family, including in canvas fonts.
-  return `"${name.replace(/["\\]/g,'\\$&')}",${fallback}`
-}
+export const fontFamily='"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif'
 
 const choices={theme:['system','light','dark'],glass:['off','normal','ultra'],motion:Object.keys(durations),size:Object.keys(sizes)}
 const fields=Object.keys(defaults)
 function normalize(value){
-  const prefs={...defaults,font:fontName(value?.font)}
-  for(const field of fields)if(choices[field]?.includes(value?.[field]))prefs[field]=value[field]
+  const prefs={...defaults}
+  for(const field of fields)if(choices[field].includes(value?.[field]))prefs[field]=value[field]
   return prefs
 }
 
@@ -35,10 +23,20 @@ function load(){
     try{
       const stored=GM_getValue(key,null)
       managed=typeof GM_setValue==='function'
-      if(stored&&typeof stored==='object')return stored
+      if(stored&&typeof stored==='object'){
+        if(managed&&Object.hasOwn(stored,'font')){
+          try{GM_setValue(key,normalize(stored))}catch{/* Read-only storage. */}
+        }
+        return stored
+      }
     }catch{managed=false}
   }
-  try{return JSON.parse(localStorage.getItem(key))}catch{return null}
+  let stored
+  try{stored=JSON.parse(localStorage.getItem(key))}catch{return null}
+  if(stored&&Object.hasOwn(stored,'font')){
+    try{localStorage.setItem(key,JSON.stringify(normalize(stored)))}catch{/* Read-only storage. */}
+  }
+  return stored
 }
 
 let reduced
@@ -52,7 +50,7 @@ function apply(){
   root.dataset.nyTheme=current.theme
   root.dataset.nyGlass=current.glass
   root.dataset.nyMotion=motion
-  root.style.setProperty('--ny-font',familyCSS(current.font))
+  root.style.setProperty('--ny-font',fontFamily)
   root.style.setProperty('--ny-scale',scale)
   root.style.setProperty('--ny-speed',speed)
   window.dispatchEvent(new Event('ny-preferences'))
@@ -108,8 +106,7 @@ export function installPreferences(){
       return
     }catch{/* Fall back to same-origin notifications. */}
   }
-  // Managers with synchronous storage but no change listener: signal only,
-  // never put the private font preference into the page's messaging channel.
+  // Managers with synchronous storage but no change listener: signal a reload.
   if(managed&&typeof BroadcastChannel==='function'){
     channel=new BroadcastChannel(key)
     channel.onmessage=refresh

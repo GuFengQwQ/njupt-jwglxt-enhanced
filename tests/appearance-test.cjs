@@ -24,23 +24,42 @@ async function check(browser,width){
     await page.mouse.move(...await mid(from));await page.mouse.down()
     await page.mouse.move(...await mid(to),{steps:5})
     if(cancel){
-      const lens=await from.evaluate(e=>{
-        const style=getComputedStyle(e.parentElement,'::before')
-        return {fill:style.backgroundImage,layer:Number(style.zIndex)}
-      })
-      assert.notEqual(lens.fill,'none','a lifted thumb must be translucent, not the resting solid fill')
-      assert(lens.layer>0,'the lens must refract the labels, not sit behind them')
+      const rail=from.locator('..')
+      // Read the actual lens: its pixels should include both a bright rim and
+      // magnified text, not a solid thumb or a transparent canvas.
+      await page.waitForFunction(host=>{
+        const lens=host.querySelector('.ny-lens')
+        if(!lens||!lens.width||!lens.height||Number(getComputedStyle(lens).opacity)<.9)return false
+        const data=lens.getContext('2d').getImageData(0,0,lens.width,lens.height).data
+        let min=255,max=0,opaque=0
+        for(let i=0;i<data.length;i+=4)if(data[i+3]>150){
+          min=Math.min(min,data[i]);max=Math.max(max,data[i]);opaque++
+        }
+        return opaque>150&&max-min>36
+      },await rail.elementHandle())
+      await capture('lift-'+(await q('html').getAttribute('data-ny-glass')))
     }
     if(cancel)await page.keyboard.press('Escape')
     await page.mouse.up();await paint()
   }
   const go=path=>page.goto('https://fixture.invalid'+path)
   await page.route('**/*',r=>r.fulfill({contentType:'text/html;charset=utf-8',body:new URL(r.request().url()).pathname===home?html:grade}))
+  await page.addInitScript(()=>{
+    if(!localStorage.getItem('njupt:appearance:1'))localStorage.setItem('njupt:appearance:1',JSON.stringify({font:'Legacy custom font',size:'normal'}))
+  })
   await page.addInitScript({path:'../dist/njupt-miuix.user.js'})
   try{
     await go(home)
     const days=q('.week-pick button'),panel=q('.ny-settings'),open=q('.ny-settings-button')
     await days.first().waitFor();await paint();await capture('home')
+    const capsule=()=>q('.week-pick').evaluate(el=>[el,el.querySelector('[data-glass-highlight]')].every(node=>{
+      const radius=parseFloat(getComputedStyle(node).borderTopLeftRadius)
+      return radius>=Math.min(node.offsetWidth,node.offsetHeight)/2
+    }))
+    assert(await capsule())
+    await days.first().press('End');await paint();assert.equal(await q('.week-total span').innerText(),'周日安排')
+    await days.last().press('Home');await paint();assert.equal(await q('.week-total span').innerText(),'周一安排')
+    assert(await capsule())
     await drag(days.first(),days.nth(4))
     assert.equal(await q('.week-total span').innerText(),'周五安排')
     await drag(days.nth(4),days.nth(2),true)
@@ -53,6 +72,7 @@ async function check(browser,width){
     assert.equal(await page.evaluate(()=>String(getSelection())),'')
     assert.equal(await q('.week-total span').innerText(),'本周安排')
     const size=()=>q('.page-heading h1').evaluate(el=>parseFloat(getComputedStyle(el).fontSize))
+    assert.doesNotMatch(await q('.page-heading h1').evaluate(e=>getComputedStyle(e).fontFamily),/Legacy custom font/)
     const before=await size()
     await open.click();await panel.waitFor();await capture('settings')
     const scheme=()=>q('html').evaluate(e=>getComputedStyle(e).colorScheme)
@@ -61,7 +81,7 @@ async function check(browser,width){
     await panel.getByText('日间',{exact:true}).click();assert.equal(await scheme(),'light')
     await panel.getByText('跟随系统',{exact:true}).click();assert.equal(await scheme(),'dark')
     const motion=q('.ny-motion button'),glass=q('.ny-glass button')
-    const speed=()=>q('.ny-glass').evaluate(el=>parseFloat(getComputedStyle(el,'::before').transitionDuration))
+    const speed=()=>q('.ny-glass button').first().evaluate(el=>parseFloat(getComputedStyle(el).transitionDuration))
     await paint()
     const standard=await speed();assert(standard>0)
     await motion.nth(1).click();assert(await speed()<standard)
@@ -74,15 +94,12 @@ async function check(browser,width){
     await drag(glass.last(),glass.first(),true);assert(await panel.isVisible());assert.equal(await glass.last().getAttribute('aria-pressed'),'true')
     await q('.ny-size button').first().press('End');assert(await size()>before)
     await capture('night')
-    await q('.ny-font-link').click()
-    const name=q('.ny-font-search input')
-    await name.fill('DejaVu Sanss');await name.press('Backspace');assert.equal(await name.inputValue(),'DejaVu Sans')
-    await name.press('Enter');await q('.ny-font-link').waitFor();await page.keyboard.press('Escape')
+    assert.doesNotMatch(await panel.innerText(),/字体样式|选择字体|读取系统字体/)
+    await page.keyboard.press('Escape')
     await panel.waitFor({state:'detached'})
     const search=q('.page-heading .m-search-bar__input')
     await search.fill('考试')
-    await open.click();await q('.ny-font-link').click()
-    await page.keyboard.press('Escape');await q('.ny-font-link').waitFor()
+    await open.click()
     await page.keyboard.press('Escape');await panel.waitFor({state:'detached'})
     assert.equal(await search.inputValue(),'考试')
     if(width>740){
@@ -94,22 +111,20 @@ async function check(browser,width){
       await paint()
       const delta=await nav.evaluate(el=>{
         const selected=el.querySelector('[aria-pressed=true]')
-        return new DOMMatrix(getComputedStyle(el,'::before').transform).m41-selected.offsetLeft
+        return el.querySelector('[data-glass-highlight]').getBoundingClientRect().left-selected.getBoundingClientRect().left
       })
       assert(Math.abs(delta)<1,'resized mobile thumb aligned with its option')
       await page.setViewportSize({width,height:870})
       await open.click();await glass.last().click();await motion.nth(2).click();await q('.ny-round').click()
     }else{
-      await q('.link').first().click()
-      await q('.work-tabs').waitFor()
       await search.fill('成绩')
-      await q('main').waitFor()
       await q('.ny-pocket > .navitem').first().press('End')
-      await q('.work-tabs').waitFor()
+      assert.match(await q('.page-heading h1').innerText(),/报名申请/)
       assert.equal(await search.inputValue(),'')
     }
     await page.reload();await days.first().waitFor()
-    assert.match(await q('.page-heading h1').evaluate(e=>getComputedStyle(e).fontFamily),/^"?DejaVu Sans/)
+    assert(await size()>before)
+    assert(!('font' in await page.evaluate(()=>JSON.parse(localStorage.getItem('njupt:appearance:1')))))
     assert.equal(await q('html').getAttribute('data-ny-glass'),'ultra')
     await go('/cjcx/cjcx_cxDgXscj.html')
     const views=q('.grade-switch button')
@@ -119,7 +134,7 @@ async function check(browser,width){
     await drag(views.last(),views.first());await q('.grade-row').first().waitFor();assert.equal(await q('.grade-row').count(),9)
     await open.click();await q('.ny-reset').click()
     assert.equal(await q('html').getAttribute('data-ny-glass'),'normal')
-    assert.doesNotMatch(await q('.page-heading h1').evaluate(e=>getComputedStyle(e).fontFamily),/DejaVu Sans/)
+    assert.equal(await q('html').evaluate(e=>getComputedStyle(e).getPropertyValue('--ny-scale')),'1')
     assert.deepEqual(errors,[])
     console.log('PASS appearance, keyboard, date & grade drags, pan, persistence',width,browser.version())
   }finally{await page.close()}

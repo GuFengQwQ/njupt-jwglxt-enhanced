@@ -19,7 +19,6 @@ const menu=`<nav><ul class="navbar-nav"><li><a class="dropdown-toggle">信息查
     await p.clock.install()
     await p.route('**/*',async r=>{
       const path=new URL(r.request().url()).pathname
-      if(path==='/userscript.js')return r.fulfill({contentType:'application/javascript; charset=utf-8',body:script})
       if(path==='/block.js'){
         await parser.promise
         return r.fulfill({contentType:'application/javascript',body:''})
@@ -28,14 +27,11 @@ const menu=`<nav><ul class="navbar-nav"><li><a class="dropdown-toggle">信息查
         await image.promise
         return r.fulfill({status:204})
       }
-      const tail=r.request().frame()===p.mainFrame()?'<script src="/block.js"></script>':path==='/native'?'':'<img src="/slow.png">'
-      // Firefox can run addInitScript on the provisional empty window only.
-      // Load the script in the actual child document, before its body parses.
-      const head=useFirefox&&path==='/normal'?'<script src="/userscript.js"></script>':''
-      return r.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><title>教务查询</title>${head}<body style="background:red">
+      const tail=path==='/late'?'<img src="/slow.png">':'<script src="/block.js"></script>'
+      return r.fulfill({contentType:'text/html; charset=utf-8',body:`<!doctype html><title>教务查询</title><body style="background:red">
         <div id="original">学校原页面</div>${path===home?menu:''}${tail}`})
     })
-    await p.addInitScript({content:`if(location.origin==='${origin}'&&(window===top||(${!useFirefox}&&location.pathname==='/normal'))){\n${script}\n}`})
+    await p.addInitScript({content:`if(location.origin==='${origin}'&&!['/late','/native'].includes(location.pathname)){\n${script}\n}`})
     const original=p.locator('#original')
     const painted=()=>original.evaluate(el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true}))
     for(const path of ['/sso/login','/print','/request',home]){
@@ -58,28 +54,22 @@ const menu=`<nav><ul class="navbar-nav"><li><a class="dropdown-toggle">信息查
       parser.resolve()
       await p.waitForLoadState('domcontentloaded')
     }
-    const open=title=>p.locator('.link').filter({hasText:title}).click()
-    const late=p.locator('iframe[title="考试信息查询"]')
-    await open('考试信息查询')
-    await late.contentFrame().locator('#original').waitFor({state:'attached'})
-    assert(await late.isHidden(),'a late userscript must not expose the native frame')
-    await p.locator('.navitem').first().click()
+    const open=title=>p.locator('.link').filter({hasText:title}).click({noWaitAfter:true})
+    // In-page workspace tabs have been replaced with normal browser history.
     await open('查询空闲教室')
-    const normal=p.locator('iframe[title="查询空闲教室"]')
-    await normal.waitFor()
-    await normal.contentFrame().locator('#njupt-miuix h1').waitFor()
-    await p.locator('.work-tab').filter({hasText:'考试信息查询'}).locator('button').first().click()
-    assert(await late.isHidden(),'a pending tab stays covered when selected again')
-    assert(await p.locator('.work-status').isVisible())
-    await p.frame({url:origin+'/late'}).addScriptTag({content:script})
-    await late.waitFor()
-    await late.contentFrame().locator('#njupt-miuix h1').waitFor()
-    assert(await p.locator('.work-status').isHidden(),'mount should not wait for slow images')
+    await p.waitForURL(origin+'/normal')
+    await p.locator('#njupt-miuix h1').waitFor()
+    await p.goBack()
+    await Promise.all([p.waitForURL(origin+'/late',{waitUntil:'domcontentloaded'}),open('考试信息查询')])
+    await p.addScriptTag({content:script})
+    await p.locator('#njupt-miuix h1').waitFor()
+    assert.notEqual(await p.evaluate(()=>document.readyState),'complete','mount does not wait for images')
     image.resolve()
-    await p.locator('.navitem').first().click()
+    await p.goBack()
     await open('个人信息维护')
-    await p.frameLocator('iframe[title="个人信息维护"]:visible').locator('#original').waitFor()
+    await p.waitForURL(origin+'/native')
+    assert(await painted(),'the original page remains usable without injection')
     assert.deepEqual(errors,[])
-    console.log('PASS first paint, theme, timeout, exclusions, concurrent tabs, late and missing injection')
+    console.log('PASS first paint, theme, timeout, exclusions, history, late and missing injection')
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

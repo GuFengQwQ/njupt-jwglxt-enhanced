@@ -5,6 +5,7 @@ import {pdfAction} from './timetable-pdf.js'
 import {liveLists} from './native-lists.js'
 import {enrichCalendar,hideSchoolSwitch} from './course-list.js'
 import {independentNav} from './workspace.js'
+import {nativeTabs,groups as nativeGroups} from './native-tabs.js'
 import workspaceCSS from './workspace.css'
 import choicesCSS from './choices.css'
 import {createDataView} from './data-view.js'
@@ -15,6 +16,7 @@ import {icon,action,Card,Search,theme,css} from './panel.js'
 import local from './business.css'
 import gradeStyles from './grade.css'
 import railCSS from './rail.css'
+import switchCSS from './glass-switch.css'
 import {speed} from './preferences.js'
 import {evaluationPage} from './evaluation.js'
 import {evaluationReview} from './evaluation-review.js'
@@ -100,7 +102,7 @@ function jump(node){
 }
 export function mountBusiness({root,topLevel}){
   const style=document.createElement('style')
-  style.textContent=theme+'\n'+css+'\n'+local+'\n'+calendarCSS+'\n'+workspaceCSS+'\n'+choicesCSS+'\n'+gradeStyles+'\n'+railCSS
+  style.textContent=theme+'\n'+css+'\n'+local+'\n'+calendarCSS+'\n'+workspaceCSS+'\n'+choicesCSS+'\n'+gradeStyles+'\n'+railCSS+'\n'+switchCSS
   const target=document.createElement('div')
   target.className='desktop app'+(topLevel?'':' frame')
   root.append(style,target)
@@ -129,6 +131,7 @@ export function mountBusiness({root,topLevel}){
   const nativeLists=liveLists()
   const syncDialogs=queryDialogs(style,report)
   const syncEvaluation=evaluationPage()
+  const syncTabs=nativeTabs()
   const reviewOpen=ref(false)
   const renderCalendar=calendarView()
   const renderData=createDataView()
@@ -188,6 +191,7 @@ export function mountBusiness({root,topLevel}){
     if(topLevel)rootPage.dataset.nytop=''
     syncDialogs(kind)
     syncEvaluation(kind==='evaluate')
+    syncTabs()
     const visible=el=>!el.closest(special+',.tab-pane:not(.active),[hidden],.hidden,.hide') && el.getClientRects().length
     const weekTables=all('table').filter(t=>t.matches('.timetable,.timetable1,#kbtable,.kbtable,table#myTab')||t.querySelector('.kbcontent')||kind==='week'&&[...t.rows].slice(0,8).some(row=>/课表信息|课程详情|课程信息/.test(row.textContent)&&/节次/.test(row.textContent))).filter(visible)
     let calendar=weekTables.map(parseTimetable).filter(Boolean).sort((a,b)=>b.events.length-a.events.length)[0]
@@ -308,17 +312,45 @@ export function mountBusiness({root,topLevel}){
     timer=setTimeout(refresh,100)
   }
   const observer=new MutationObserver(rs=>{
+    // The school injects the timetable after DOMContentLoaded, sometimes even
+    // inside requestAnimationFrame. Reconcile a completed DOM batch here, before
+    // the browser paints it; a timer (or a second frame) exposes the native grid.
+    const switched=rs.some(r=>r.type==='attributes'&&r.target.matches('.tab-pane[id^="content_xsxxgl_"]')&&
+      (r.attributeName==='class'||r.attributeName==='hidden'||r.attributeName==='style'))
+    if(switched||rootPage.dataset.nybiz==='week'&&rs.some(r=>{
+      const el=r.target
+      if(el===holder)return false
+      if(r.type==='attributes')return ['hidden','class','style','aria-hidden'].includes(r.attributeName)&&
+        (el.matches('table')||el.querySelector('table'))
+      return r.type==='childList'&&(el.closest?.('table')||[...r.addedNodes].some(n=>
+        n.nodeType===1&&n!==holder&&(n.matches('table')||n.querySelector('table'))))
+    })){
+      clearTimeout(timer)
+      refresh()
+      return
+    }
     const evaluation=rootPage.dataset.nybiz==='evaluate'
-    if(rs.some(r=>r.target!==holder && (r.type!=='attributes'||(r.attributeName!=='aria-label'&&r.target.matches('.tab-pane,table,tbody,tr,.ui-jqgrid,.panel,.container-fluid,select,input,button,textarea,.modal,.collapse')) ||
-      evaluation&&r.target.closest?.('.table-xspj,.question,.pj-item,.pjzb-item,[data-evaluation-question]')||
-      rootPage.dataset.nybiz==='week'&&r.target.matches('div,section,li,a,label')&&
-      (r.target.querySelector('table')||r.target.matches('[role=tab],.active,label.btn')))))schedule()
+    if(rs.some(r=>{
+      const el=r.target
+      if(el===holder)return false
+      if(r.type!=='attributes')return true
+      const rail=el.closest('[data-ny-native]')
+      if(rail){
+        // The adapter animates the rail and its decorative layers. The school
+        // can still show/hide a real option by changing only its inline style.
+        return r.attributeName!=='style'||(el!==rail&&!el.closest('canvas,[data-glass-highlight],[data-glass-skip]'))
+      }
+      if(r.attributeName!=='aria-label'&&(el.matches('.tab-pane,table,tbody,tr,.ui-jqgrid,.panel,.container-fluid,select,input,button,textarea,.modal,.collapse')||el.closest(nativeGroups)))return true
+      if(evaluation&&el.closest('.table-xspj,.question,.pj-item,.pjzb-item,[data-evaluation-question]'))return true
+      return rootPage.dataset.nybiz==='week'&&el.matches('div,section,li,a,label')&&
+        (el.querySelector('table')||el.matches('[role=tab],.active,label.btn'))
+    }))schedule()
   })
   document.addEventListener('click',e=>{
     if(rootPage.dataset.nybiz==='evaluate'&&e.target.closest?.('.jxb-body,.table-xspj,.xspj-body'))schedule()
     if(rootPage.dataset.nybiz==='week'&&e.target.closest?.('[role=tab],a,button,.nav-tabs li'))schedule()
   },true)
-  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled','class','style','aria-selected','aria-hidden','checked','aria-disabled','name','value','aria-label']})
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled','class','style','aria-selected','aria-current','aria-pressed','aria-hidden','checked','aria-disabled','name','value','aria-label']})
   document.addEventListener('change',schedule,true)
   document.addEventListener('reset',schedule,true)
   document.addEventListener('input',e=>{if(e.target.matches?.('input,textarea,select'))schedule()},true)

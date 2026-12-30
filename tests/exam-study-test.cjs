@@ -223,6 +223,7 @@ async function fits(page){
     await direct.getByRole('heading',{name:'个人考试信息',exact:true}).waitFor()
     await direct.locator('.direct-rail .navitem').filter({hasText:'信息查询'}).waitFor()
     assert.equal(visits,1)
+    await direct.locator('iframe[name="ny-menu-source"]').waitFor({state:'detached'})
     assert.equal(await direct.locator('iframe[name="ny-menu-source"]').count(),0)
     assert.equal(await direct.getByText(/读取学校菜单|获取学校菜单/).count(),0)
     await direct.goto('https://jwglxt.njupt.edu.cn'+studyPath)

@@ -37,10 +37,17 @@ export function siteURL(raw,base=document.baseURI){
   }catch{return null}
 }
 
+// Zhengfang publishes the function code and route as two string arguments.
+// Never evaluate the handler or treat an arbitrary JavaScript URI as a path.
+export function menuAction(node){
+  const call=node.getAttribute('onclick')||node.getAttribute('href')
+  return call?.match(/^(?:\s*javascript:)?\s*(?:return\s+)?(?:window\.)?clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"]([^'"\\]+)['"]\s*(?=[,)])/i)
+}
+
 // Only accept the exact read-only query named by the caller. Read the
 // school's menu parameters without running any inline event handler.
 export function queryURL(node,path){
-  const match=node.getAttribute('onclick')?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"]([^'"]+)['"]/i)
+  const match=menuAction(node)
   for(const raw of [match?.[2],node.dataset.url,node.dataset.href,node.getAttribute('href')]){
     const url=siteURL(raw,siteRoot)
     if(!url||sitePath(url).toLowerCase()!==path.toLowerCase())continue

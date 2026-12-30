@@ -1,13 +1,13 @@
 .ny-settings{
   --pad:22px;box-sizing:border-box;width:min(536px,calc(100vw - 36px));height:fit-content;max-width:100vw;max-height:90dvh;
   margin:auto;padding:0;border:0;border-radius:30px;overflow:hidden;box-shadow:0 32px 96px #070f2733;
-  background:var(--ny-bg);color:var(--ny-text);font:15px/1.5 MiSans,system-ui,sans-serif;text-align:start;
+  background:var(--ny-bg);color:var(--ny-text);font:15px/1.5 var(--ny-font);text-align:start;
   overscroll-behavior:contain;container-type:inline-size
 }
 .ny-settings[open]{display:flex;flex-direction:column;animation:ny-appear .26s cubic-bezier(.17,.85,.2,1)}
 .ny-settings::backdrop{background:light-dark(#101c3647,#05091188);backdrop-filter:var(--ny-frost)}
 @keyframes ny-appear{from{opacity:0;transform:translateY(16px) scale(.985)}}
-.ny-settings-head,.ny-setting,.ny-setting-label,.ny-family{display:flex;align-items:center;gap:10px}
+.ny-settings-head,.ny-setting,.ny-setting-label{display:flex;align-items:center;gap:10px}
 .ny-settings-head{padding:20px var(--pad) 14px;flex:none}
 .ny-settings-head h2{color:inherit;letter-spacing:-.3px;font-size:21px;font-weight:650;line-height:1.35;margin:0 auto 0 0}
 .ny-settings .ny-round{display:grid;place-items:center;border-radius:50%;width:35px;height:35px;color:var(--ny-text);background:var(--ny-track);flex:none}
@@ -32,12 +32,10 @@
 .ny-setting+.ny-setting::after{content:'';height:1px;background:var(--ny-line);position:absolute;inset:0 17px auto 48px}
 .ny-setting-label{flex:none;font-weight:550}
 .ny-setting-label svg{color:var(--ny-blue)}
-.ny-family{color:var(--ny-sub);min-width:0;gap:5px}
-.ny-family span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ny-setting .ny-rail{width:58%;backdrop-filter:none;box-shadow:none}
 .ny-setting .ny-rail:not(.ny-pocket)>button{flex:1 0 0;padding-inline:4px}
 @container (max-width:450px){
-  .ny-setting:not(.ny-font-link){align-items:stretch;flex-direction:column;gap:12px;padding-block:15px}
+  .ny-setting{align-items:stretch;flex-direction:column;gap:12px;padding-block:15px}
   .ny-setting .ny-rail{width:100%}
   .ny-modes{gap:11px;padding-inline:13px}
   .ny-sample{height:62px}

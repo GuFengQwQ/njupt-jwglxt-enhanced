@@ -23,8 +23,15 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-query-box]{
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query]{
  display:flex!important;align-items:center!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:10px!important;
  background:transparent!important;box-sizing:border-box!important;margin:0 0 12px!important;padding:0!important;
+ width:100%!important;min-width:0!important;isolation:isolate;overflow:visible!important
 }
 html[data-ny-shell][data-nybiz=course] body [data-ny-query-part]:not(.hidden,[hidden],.hide){display:contents!important}
+html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] :is([data-ny-keyword],[data-ny-query-action]){
+ box-sizing:border-box!important;position:relative!important;inset:auto!important;float:none!important;transform:none!important
+}
+html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]:focus{
+ outline:2px solid var(--ny-primary)!important;outline-offset:1px!important
+}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]{
  flex:1 1 260px!important;min-width:0!important;max-width:none!important;width:auto!important;height:43px!important;
  background:var(--ny-control)!important;border:0!important;border-radius:15px!important;color:var(--ny-text)!important;
@@ -33,9 +40,13 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query]
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]::placeholder{color:var(--ny-sub)!important;opacity:1}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action]{
  min-height:42px!important;line-height:1.4!important;display:inline-flex;align-items:center;justify-content:center;
- padding:9px 20px!important;border-radius:15px!important;box-shadow:none!important;margin:0!important;white-space:nowrap
+ padding:9px 20px!important;border-radius:15px!important;box-shadow:none!important;margin:0!important;white-space:nowrap;flex:0 0 auto!important
 }
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action=search]{background:var(--ny-primary)!important;color:white!important}
+@media(max-width:580px){
+ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] input[data-ny-keyword]{flex-basis:100%!important}
+ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-course-query] [data-ny-query-action]{flex:1 0 auto!important}
+}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=false]{display:none!important}
 html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-filters] [data-ny-filter-row=summary][data-ny-has-picks=true]{
  display:flex!important;flex-flow:row wrap!important;gap:8px 10px!important;align-items:center!important;background:none!important;

@@ -315,10 +315,9 @@ export function installGridFit(){
     if(!page.matches('[aria-disabled=true]'))page.click()
   })
   discover(document.body)
-  let {font,size}=current
+  let {size}=current
   window.addEventListener('ny-preferences',()=>{
-    if(font===current.font&&size===current.size)return
-    font=current.font
+    if(size===current.size)return
     size=current.size
     discover(document.body)
   })

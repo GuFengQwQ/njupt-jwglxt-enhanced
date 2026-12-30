@@ -1,0 +1,31 @@
+/* bilalgursen/liquid-glass Switch.tsx, md. The track is the hit area;
+   leave the canvas margins clear for the pressed lens and its shadow. */
+button.ny-toggle{
+  --unit:calc(28px / 60);
+  position:relative;display:inline-block;vertical-align:middle;flex:none;
+  width:calc(137 * var(--unit));height:28px;box-sizing:border-box;
+  padding:0;border:none;border-radius:99px;overflow:visible;
+  background:none;transition:none;touch-action:pan-y pinch-zoom;
+  user-select:none;-webkit-user-select:none;cursor:pointer;opacity:1
+}
+button.ny-toggle:focus-visible{outline:2px solid var(--ny-blue);outline-offset:3px}
+button.ny-toggle:disabled{opacity:.4;cursor:not-allowed}
+.ny-toggle>canvas{position:absolute;pointer-events:none;max-width:none;visibility:hidden;--glass-surface:var(--ny-surface)}
+.ny-toggle[data-ny-canvas]>canvas{visibility:visible}
+
+/* The same flat track and white knob when glass is off or WebGL2 is unavailable. */
+button.ny-toggle:not([data-ny-canvas]){background:var(--ny-switch-track);--checked:0}
+button.ny-toggle[aria-checked=true]{--checked:1}
+.ny-toggle:not([data-ny-canvas])::before,.ny-toggle:not([data-ny-canvas])::after{
+  content:"";position:absolute;pointer-events:none;border-radius:inherit
+}
+.ny-toggle:not([data-ny-canvas])::before{
+  inset:0;background:#3291ff;opacity:var(--ny-switch-pos,var(--checked));transition:opacity .2s
+}
+.ny-toggle:not([data-ny-canvas])::after{
+  left:calc(4.5 * var(--unit));top:calc(4.5 * var(--unit));
+  width:calc(81 * var(--unit));height:calc(51 * var(--unit));
+  box-sizing:border-box;border:1px solid #0000001a;background:white;
+  transform:translateX(calc(47 * var(--unit) * var(--ny-switch-pos,var(--checked))));transition:transform .2s
+}
+.ny-toggle[data-sliding]::before,.ny-toggle[data-sliding]::after{transition:none}

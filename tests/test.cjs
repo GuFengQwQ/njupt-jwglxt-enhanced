@@ -187,22 +187,25 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  assert.equal(await links.count(),4)
  await p.setViewportSize({width:1300,height:800})
  await p.emulateMedia({colorScheme:'light'})
- await p.route('**/simulated/*',r=>r.fulfill({contentType:'text/html',body:'<html><body><input placeholder="保留输入"></body></html>'}))
+ await p.context().route('**/simulated/*',r=>r.fulfill({contentType:'text/html',body:'<html><body><input placeholder="保留输入"></body></html>'}))
  await p.evaluate(()=>document.querySelector('.navbar-nav').insertAdjacentHTML('beforeend','<li><a href="/simulated/a">教室借用</a></li><li><a href="/simulated/b">我的选课</a></li>'))
- await links.filter({hasText:'教室借用'}).click()
- await p.frameLocator('.work-frame:visible').locator('input').fill('未提交')
- await p.locator('.m-search-bar__input').fill('我的 选课')
- await links.filter({hasText:'我的选课'}).click()
- assert.equal(await p.locator('.work-frame').count(),2)
- await p.locator('.opened button').filter({hasText:'教室借用'}).click()
- assert.equal(await p.frameLocator('.work-frame:visible').locator('input').inputValue(),'未提交')
- await p.locator('.navitem').first().click()
+ const initialURL=p.url()
+ for(const options of [{button:'middle'},{modifiers:['Control']},{modifiers:['Meta']}]){
+   const [tab]=await Promise.all([p.context().waitForEvent('page'),links.filter({hasText:'教室借用'}).click(options)])
+   await tab.waitForURL('**/simulated/a')
+   assert.equal(p.url(),initialURL)
+   await tab.close()
+ }
  const liveNav=await p.locator('body > nav').first().evaluate(n=>n.outerHTML)
  await p.evaluate(()=>document.querySelector('nav').remove())
  await p.getByText('正在读取教务菜单…').waitFor()
  assert(!await p.locator('.home').isVisible())
  await p.evaluate(html=>document.body.insertAdjacentHTML('beforeend',html),liveNav)
  await links.filter({hasText:'教室借用'}).waitFor()
+ await p.locator('.m-search-bar__input').fill('我的 选课')
+ await links.filter({hasText:'我的选课'}).click()
+ await p.waitForURL('**/simulated/b')
+ assert.equal(p.context().pages().length,1)
  console.log('PASS home, 13 actions, search, responsive, menu updates and recovery')
  await p.setViewportSize({width:1200,height:680})
  await p.emulateMedia({colorScheme:'light'})
@@ -270,7 +273,57 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  const extras='<tr><th>其他课程</th><td colspan="7">课程名称：工程训练　教师：邓老师　地点：工程中心　周次：第 15 周<br>课程名称：创新实践　教师：朱老师　地点：实验楼 101　周次：第 16 周</td></tr>'
  const calendar='<table class="timetable"><thead><tr><th>节次</th>'+[...'一二三四五六日'].map(x=>'<th>星期'+x+'</th>').join('')+'</tr></thead><tbody>'+layout.map((row,i)=>'<tr><th>第'+(i*2+1)+'节 '+clocks[2*i]+'</th>'+row.map(x=>'<td rowspan="2">'+(x===null?'':[].concat(x).map(lesson).join(''))+'</td>').join('')+'</tr><tr><th>第'+(i*2+2)+'节 '+clocks[2*i+1]+'</th></tr>').join('')+extras+'</tbody></table>'
  await p.setViewportSize({width:1920,height:1080})
- await check('个人课表查询','week',form+calendar)
+ await check('查询个人信息','profile','<ul role="tablist" class="nav-tabs">'+
+   '<li role="tab" aria-selected="true"><a href="#one">基本信息</a></li>'+
+   '<li role="tab"><a hidden href="#hidden">隐藏栏目</a></li>'+
+   '<li role="tab"><a aria-disabled="true" href="#disabled">停用栏目</a></li>'+
+   '<li role="tab"><a href="#end">学籍信息</a></li><li role="tab"><a href="#late" style="display:none">联系方式</a></li></ul>')
+ const native=p.locator('[data-ny-native]')
+ await native.waitFor()
+ await native.locator('[href="#one"]').press('ArrowRight')
+ await p.waitForURL('**#end')
+ await native.evaluate(group=>{
+   group.firstElementChild.removeAttribute('aria-selected')
+   group.querySelector('[href="#end"]').setAttribute('aria-current','page')
+ })
+ await native.locator('[data-ny-chosen] [href="#end"]').waitFor()
+ await native.evaluate(group=>{
+   group.querySelector('[href="#end"]').removeAttribute('aria-current')
+   group.querySelector('[href="#one"]').setAttribute('aria-pressed','true')
+ })
+ await native.locator('[data-ny-chosen] [href="#one"]').waitFor()
+ await native.locator('[href="#late"]').evaluate(link=>link.style.removeProperty('display'))
+ await native.locator('[href="#one"]').focus()
+ await p.waitForFunction(()=>document.querySelector('[data-ny-native] [href="#late"]').getClientRects().length)
+ await p.waitForTimeout(180)
+ await p.keyboard.press('End')
+ await p.waitForURL('**#late')
+ await native.evaluate(group=>{
+   for(const li of group.querySelectorAll('li:not(:first-child)'))li.style.display='none'
+ })
+ await native.waitFor({state:'detached'})
+ await p.locator('li:has(> [href="#end"])').evaluate(li=>li.style.removeProperty('display'))
+ await native.locator('[href="#one"]').press('End')
+ await p.waitForURL('**#end')
+ await check('个人课表查询','week',form+'<div id="school-timetable"></div>')
+ const originalVisible=await p.evaluate(markup=>new Promise(resolve=>{
+   const target=document.querySelector('#school-timetable')
+   requestAnimationFrame(()=>{
+     target.innerHTML=markup
+     requestAnimationFrame(()=>resolve(target.querySelector('table').checkVisibility({opacityProperty:true,visibilityProperty:true})))
+   })
+ }),calendar)
+ assert.equal(originalVisible,false,'an asynchronously inserted semester grid must be replaced before its first frame')
+ const revealed=await p.evaluate(markup=>new Promise(resolve=>{
+   const target=document.querySelector('#school-timetable')
+   target.hidden=true
+   target.innerHTML=markup
+   requestAnimationFrame(()=>{
+     target.hidden=false
+     requestAnimationFrame(()=>resolve(target.querySelector('table').checkVisibility()))
+   })
+ }),calendar)
+ assert.equal(revealed,false,'revealing a previously hidden grid must not flash the school version')
  const cards=p.locator('button.course')
  assert.equal(await cards.count(),16)
  assert(!await p.locator('.timetable').isVisible())
@@ -390,6 +443,13 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  '<tr><td>10-11</td><td colspan="5">'+details('离散数学','1-15周(单)','教四 210','林老师',3,'必修')+'</td></tr>'+
  '<tr><td>星期二</td><td>第 1–2 节</td><td colspan="5">'+details('地图学','1-16周','教一 310','王老师',2,'必修')+'</td></tr></tbody></table>'
  await check('个人课表查询','week',form+originalModes+byDay)
+ await p.setViewportSize({width:1440,height:840})
+ const weekdays=p.locator('.day-filter')
+ await weekdays.waitFor()
+ assert(await weekdays.evaluate(el=>{
+   const widths=[...el.querySelectorAll('button')].map(b=>b.offsetWidth)
+   return Math.max(...widths)-Math.min(...widths)<=1&&widths[0]>80&&el.clientWidth>=el.parentElement.clientWidth-70
+ }),'weekday choices fill the calendar width evenly')
  assert.equal(await p.locator('#grid-choice:visible,#list-choice:visible').count(),0)
  assert.equal(await p.getByRole('button',{name:'列表',exact:true}).count(),1)
  assert.deepEqual(await p.locator('.day-table thead th').allTextContents(),['星期','时间','课程详情'])

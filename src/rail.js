@@ -1,96 +1,95 @@
 import {h} from 'vue'
 import {current,speed} from './preferences.js'
 import {blockClick} from './pan.js'
-
-// A single pressed lens per shadow tree. Encode inward normals in R/G only
-// along the rounded lip: the middle must leave the small CJK labels readable.
-const lenses=new WeakMap()
-function refract(el,width,height){
-  const root=el.getRootNode()
-  let lens=lenses.get(root)
-  if(!lens){
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
-    svg.setAttribute('aria-hidden','true')
-    svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none'
-    svg.innerHTML='<filter id="ny-lip" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feImage preserveAspectRatio="none" result="normals"/><feDisplacementMap in="SourceGraphic" in2="normals" xChannelSelector="R" yChannelSelector="G" scale="13"/></filter>'
-    root.append(svg)
-    lens={map:svg.querySelector('feImage')}
-    lenses.set(root,lens)
-  }
-  const w=Math.round(width),h=Math.round(height)
-  if(lens.w===w&&lens.h===h)return
-  const canvas=document.createElement('canvas')
-  canvas.width=w;canvas.height=h
-  const ctx=canvas.getContext('2d')
-  if(!ctx)return
-  const pixels=ctx.createImageData(w,h),r=Math.min(w,h)/2
-  for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++){
-    const dx=Math.max(0,x+.5-w+r)+Math.min(0,x+.5-r)
-    const dy=Math.max(0,y+.5-h+r)+Math.min(0,y+.5-r)
-    const distance=Math.hypot(dx,dy)
-    const bend=distance?Math.pow(Math.max(0,1-(r-distance)/Math.min(9,r)),2)/distance:0
-    pixels.data[k++]=128-112*dx*bend
-    pixels.data[k++]=128-112*dy*bend
-    pixels.data[k++]=0
-    pixels.data[k++]=255
-  }
-  ctx.putImageData(pixels,0,0)
-  lens.map.setAttribute('width',w)
-  lens.map.setAttribute('height',h)
-  lens.map.setAttribute('href',canvas.toDataURL())
-  lens.w=w;lens.h=h
-}
+import {LIGHT} from './vendor/liquid-glass/engine'
+import {mountTabBar} from './glass-tab-bar'
+import {mountSwitch} from './glass-switch.js'
 
 const mounted=new WeakMap()
-const itemButton=item=>item.matches('button')?item:item.querySelector('button')
-function mount({el}){
-  let items=[],stops=[],selected,press,layoutFrame,railWidth
-  const toggle=el.classList.contains('ny-toggle')
+const {rise,fade}=LIGHT
+function syncLight(){
+  LIGHT.on=!!speed&&current.glass!=='off'
+  LIGHT.rise=rise*(speed||1)
+  LIGHT.fade=fade*(speed||1)
+}
+
+function mount({el,native}){
+  const itemButton=native?.button??(item=>item)
+  const pressed=native?.pressed??(item=>itemButton(item).getAttribute('aria-pressed')==='true')
+  const locked=item=>{
+    if(!native)return false
+    const control=itemButton(item)
+    return !control?.checkVisibility({visibilityProperty:true})||item.matches('.disabled,[aria-disabled=true]')||
+      control.matches(':disabled,[aria-disabled=true],.disabled,:has(input:disabled)')
+  }
+  const isSwitch=el.classList.contains('ny-toggle')
+  const control=isSwitch?mountSwitch(el):null
   const pocket=el.classList.contains('ny-pocket')
-  const set=(name,value)=>el.style.setProperty('--'+name,value)
-  const position=(x,width)=>{set('at',x+'px');set('thumb',width+'px')}
+  const pill=el.querySelector('[data-glass-highlight]'),canvas=el.querySelector('.ny-lens')
+  let items=[],stops=[],selected,press,glass,layoutFrame,railWidth,railHeight
+  const position=(x,width)=>{
+    el.style.setProperty('--at',x+'px')
+    el.style.setProperty('--thumb',width+'px')
+  }
   function reveal(i){
     const stop=stops[i]
-    if(!stop)return
+    if(!stop||!el.hasAttribute('data-overflow'))return
     const left=stop.x-4,right=stop.x+stop.width+4-el.clientWidth
     if(left<el.scrollLeft)el.scrollLeft=left
     else if(right>el.scrollLeft)el.scrollLeft=right
   }
+  function detach(){
+    glass?.dispose()
+    glass=null
+  }
   function layout(resized=false){
-    if(press)return
-    const enabled=!pocket||getComputedStyle(el).display==='flex'
-    if(!items.length||!enabled||!el.clientWidth){el.removeAttribute('data-ready');return}
-    let active=toggle?Number(el.getAttribute('aria-checked')==='true'):items.findIndex(item=>itemButton(item).getAttribute('aria-pressed')==='true')
+    if(press||isSwitch)return
+    const width=el.clientWidth,height=el.clientHeight
+    if(!items.length||!width||!height||pocket&&getComputedStyle(el).display!=='flex'){
+      detach()
+      el.removeAttribute('data-ready')
+      return
+    }
+    let active=items.findIndex(pressed)
+    if(native)items.forEach((item,i)=>item.toggleAttribute('data-ny-chosen',i===active))
     const fallback=active<0
     if(fallback)active=items.findIndex(item=>item.classList.contains('today'))
     el.toggleAttribute('data-today',fallback)
     el.toggleAttribute('data-highlight',active>=0)
     const changed=selected!==items[active]
-    if(!resized&&!changed&&el.hasAttribute('data-ready'))return
-    stops=items.map(item=>({x:item.offsetLeft,width:item.offsetWidth}))
-    const last=stops.at(-1)
-    // Transforms on the lens temporarily expand scrollWidth; measure the
-    // buttons instead so an edge press never changes the next gesture.
-    el.toggleAttribute('data-overflow',!toggle&&last.x+last.width+4>el.clientWidth+1)
+    const first=!el.hasAttribute('data-ready')
+    if(!first&&!resized&&!changed)return
+    const measured=items.map(item=>({x:item.offsetLeft,width:item.offsetWidth}))
+    const reflow=first||railWidth!==width||railHeight!==height||stops.length!==measured.length||
+      measured.some(({x,width},i)=>stops[i].x!==x||stops[i].width!==width)
+    stops=measured
     selected=items[active]
-    if(!el.hasAttribute('data-ready')||el.clientWidth!==railWidth){
-      railWidth=el.clientWidth
+    // The upstream canvas extends beyond the track. Only actual option widths
+    // decide whether it needs to scroll, never its shadow or its stretched size.
+    const last=stops.at(-1),end=last.x+last.width+4
+    el.toggleAttribute('data-overflow',end>width+1)
+    if(reflow){
+      detach()
+      railWidth=width;railHeight=height
       el.toggleAttribute('data-ready',true)
       el.removeAttribute('data-placed')
       cancelAnimationFrame(layoutFrame)
       layoutFrame=requestAnimationFrame(()=>el.toggleAttribute('data-placed',true))
     }
-    // A search can leave every category unselected while the school is
-    // still populating the rail. Gestures and keys still need its new stops.
     if(selected){
       const {x,width}=stops[active]
       position(x,width)
       if(changed||resized)reveal(active)
     }
+    if(!glass&&current.glass!=='off'&&speed){
+      const slots=stops.map(({x,width})=>({x:x+width/2,w:width}))
+      glass=mountTabBar(el,pill,canvas,{w:Math.max(width,end),h:height,slots},active,current.glass==='ultra',speed)
+    }else if(changed)glass?.select(active)
   }
-  const observer=new ResizeObserver(()=>layout(true))
+  const observer=isSwitch?null:new ResizeObserver(()=>layout(true))
   function update(){
-    const next=Array.from(el.querySelectorAll(':scope > button,:scope > .work-tab,:scope > .ny-stop,:scope > .opened > button'))
+    if(isSwitch){control.update();return}
+    const next=native?.items??Array.from(el.querySelectorAll(':scope > button'))
     const changed=items.length!==next.length||items.some((item,i)=>next[i]!==item)
     if(changed){
       if(press)finish()
@@ -101,37 +100,51 @@ function mount({el}){
     }
     layout(changed)
   }
+  function preferences(){
+    syncLight()
+    if(isSwitch)return
+    if(press)finish()
+    detach()
+    el.dataset.material=current.glass
+    layout(true)
+  }
   function choose(i,keyboard=false){
-    if(toggle){if(selected!==items[i])el.click();return}
+    if(isSwitch){if((el.getAttribute('aria-checked')==='true')!==Boolean(i))el.click();return}
+    if(locked(items[i]))return
     const btn=itemButton(items[i])
     if(keyboard){btn.focus({preventScroll:true});reveal(i)}
-    if(btn.getAttribute('aria-pressed')!=='true')btn.click()
+    if(!pressed(items[i]))btn.click()
   }
   function key(e){
-    if(e.altKey||e.ctrlKey||e.metaKey||press||!el.hasAttribute('data-ready'))return
-    if(toggle&&(e.key==='Enter'||e.key===' ')){
+    if(e.altKey||e.ctrlKey||e.metaKey||press||!isSwitch&&!el.hasAttribute('data-ready'))return
+    if(isSwitch&&(e.key==='Enter'||e.key===' ')){
       e.preventDefault();e.stopPropagation()
       if(!e.repeat)el.click()
       return
     }
-    const i=toggle?items.indexOf(selected):items.findIndex(item=>itemButton(item)===e.target)
+    const i=isSwitch?Number(el.getAttribute('aria-checked')==='true'):items.findIndex(item=>itemButton(item)===e.target)
     if(i<0)return
-    const next={Home:0,End:items.length-1,ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(items.length-1,i+1)}[e.key]
+    const last=isSwitch?1:items.length-1
+    let next={Home:0,End:last,ArrowLeft:i-1,ArrowRight:i+1}[e.key]
     if(next==null)return
+    if(!isSwitch){
+      const step=e.key==='Home'||e.key==='ArrowRight'?1:-1
+      while(next>=0&&next<=last&&locked(items[next]))next+=step
+    }
+    if(next<0||next>last)return
     e.preventDefault();e.stopPropagation();choose(next,true)
   }
   function down(e){
-    if(e.button!==0||!e.isPrimary||press||el.disabled||!el.hasAttribute('data-ready'))return
-    const i=toggle?items.indexOf(selected):items.findIndex(item=>itemButton(item).contains(e.target))
-    // A long strip has two gestures: drag its selected thumb, or pan anywhere else.
-    if(i<0||(items[i]!==selected&&el.hasAttribute('data-overflow')))return
+    if(e.button!==0||!e.isPrimary||press||el.disabled||!isSwitch&&!el.hasAttribute('data-ready'))return
+    const i=isSwitch?0:items.findIndex(item=>itemButton(item).contains(e.target))
+    // On long strips, starting outside the selection pans the list instead.
+    if(i<0||!isSwitch&&locked(items[i])||items[i]!==selected&&el.hasAttribute('data-overflow'))return
     const ctrl=new AbortController(),opts={capture:true,signal:ctrl.signal}
-    const x=e.clientX
-    press={id:e.pointerId,start:x,y:e.clientY,last:x,time:e.timeStamp,i,ctrl,velocity:0,scroll:el.scrollLeft}
-    if(current.glass!=='off'){
-      if(current.glass==='ultra')refract(el,stops[i].width,items[i].offsetHeight)
-      el.dataset.lift=current.glass
-    }
+    const {left,top}=el.getBoundingClientRect()
+    const x=isSwitch?e.clientX-left:stops[i].x+stops[i].width/2
+    press={id:e.pointerId,start:e.clientX,y:e.clientY,ctrl,x,top,left,scroll:el.scrollLeft}
+    if(isSwitch)control.press(x)
+    else glass?.press(x,e.clientY-top)
     window.addEventListener('pointermove',move,{...opts,passive:false})
     window.addEventListener('pointerup',up,opts)
     window.addEventListener('pointercancel',cancel,opts)
@@ -140,13 +153,9 @@ function mount({el}){
     window.addEventListener('keydown',escape,opts)
   }
   function follow(e){
-    const {start,i,scroll}=press
-    const center=stops[i].x+stops[i].width/2+e.clientX-start+el.scrollLeft-scroll
+    const center=press.x+e.clientX-press.start+el.scrollLeft-press.scroll
     let next=0
-    for(let k=1;k<stops.length;k++){
-      if(center<(stops[k-1].x+stops[k-1].width+stops[k].x)/2)break
-      next=k
-    }
+    while(next+1<stops.length&&center>=(stops[next].x+stops[next].width+stops[next+1].x)/2)next++
     return {center,next}
   }
   function move(e){
@@ -161,19 +170,11 @@ function mount({el}){
       if(el.hasPointerCapture(e.pointerId)||e.isTrusted)el.setPointerCapture(e.pointerId)
     }
     e.preventDefault()
-    const {center,next}=follow(e),width=stops[next].width
-    const x=center-width/2,left=stops[0].x,last=stops.at(-1),right=last.x+last.width-width
-    const clamped=Math.max(left,Math.min(right,x))
-    const lift=!!el.dataset.lift
-    position(clamped+(lift?9*Math.tanh((x-clamped)/35):0),width)
-    if(lift){
-      const v=(e.clientX-press.last)/Math.max(8,e.timeStamp-press.time)
-      press.velocity=.5*press.velocity+.5*v
-      const stretch=speed?Math.min(Math.abs(press.velocity)*.065,.19):0
-      set('stretch',1.06+stretch);set('rise',1.12-stretch*.6)
-      set('shine',Math.max(15,Math.min(85,50+15*press.velocity))+'%')
-      press.last=e.clientX;press.time=e.timeStamp
-    }
+    if(isSwitch){control.move(e.clientX-press.left);return}
+    const {center,next}=follow(e)
+    if(glass){glass.move(center,e.clientY-press.top);return}
+    const width=stops[next].width,last=stops.at(-1)
+    position(Math.max(stops[0].x,Math.min(last.x+last.width-width,center-width/2)),width)
     if(press.over!==items[next]){
       press.over?.removeAttribute('data-over')
       press.over=items[next];press.over.setAttribute('data-over','')
@@ -181,9 +182,8 @@ function mount({el}){
   }
   function up(e){
     if(e.pointerId!==press.id)return
-    const next=press.drag?follow(e).next:-1
-    finish(false)
-    if(next>=0)choose(next)
+    const next=finish(e)
+    if(next!=null)choose(next)
   }
   function escape(e){
     if(e.key!=='Escape')return
@@ -191,35 +191,77 @@ function mount({el}){
   }
   function blur(){finish()}
   function cancel(e){
-    // Transferring implicit touch capture from a child is not a cancellation.
     if(e.pointerId===press.id&&(e.type==='pointercancel'||e.composedPath()[0]===el))finish()
   }
-  function finish(cancelled=true){
+  function finish(e){
     if(!press)return
-    if(press.drag||cancelled)blockClick(press.id)
+    const commit=!!(press.drag&&e)
+    let next
+    if(isSwitch)next=control.release(!commit,e&&e.clientX-press.left)
+    else{
+      if(commit){
+        const {center,next:i}=follow(e)
+        glass?.move(center,e.clientY-press.top)
+        next=i
+      }
+      glass?.release(commit&&!locked(items[next]))
+    }
+    if(press.drag||!e)blockClick(press.id)
     press.ctrl.abort()
     if(el.hasPointerCapture(press.id))el.releasePointerCapture(press.id)
     press.over?.removeAttribute('data-over')
     press=null
-    delete el.dataset.lift;el.removeAttribute('data-sliding')
-    for(const name of ['stretch','rise','shine'])el.style.removeProperty('--'+name)
+    el.removeAttribute('data-sliding')
     layout(true)
+    return next
   }
   function dispose(){
-    finish();observer.disconnect();cancelAnimationFrame(layoutFrame)
+    finish();detach();control?.dispose();observer?.disconnect();cancelAnimationFrame(layoutFrame)
+    window.removeEventListener('ny-preferences',preferences)
     el.removeEventListener('pointerdown',down);el.removeEventListener('keydown',key)
     mounted.delete(el)
   }
   mounted.set(el,{update,dispose})
+  syncLight()
+  if(!isSwitch)el.dataset.material=current.glass
+  window.addEventListener('ny-preferences',preferences)
   el.addEventListener('pointerdown',down);el.addEventListener('keydown',key)
   update()
+}
+
+// Decorate native lists in place. No second copy of a school tab or click handler.
+export function mountNativeRail(el,native){
+  const pill=document.createElement('span'),canvas=document.createElement('canvas')
+  pill.setAttribute('data-glass-highlight','')
+  canvas.className='ny-lens'
+  canvas.width=canvas.height=0
+  for(const node of [pill,canvas])node.setAttribute('aria-hidden','true')
+  el.append(pill,canvas)
+  el.setAttribute('data-ny-native','')
+  mount({el,native})
+  const handle=mounted.get(el)
+  return {
+    intact:()=>pill.parentNode===el&&canvas.parentNode===el,
+    update(items){native.items=items;handle.update()},
+    dispose(){
+      handle.dispose()
+      pill.remove();canvas.remove()
+      for(const attr of ['ny-native','material','highlight','today','overflow','ready','placed'])el.removeAttribute('data-'+attr)
+      el.style.removeProperty('--thumb');el.style.removeProperty('--at')
+      for(const item of native.items)item.removeAttribute('data-ny-chosen')
+    }
+  }
 }
 
 const lifecycle={onVnodeMounted:mount,onVnodeUpdated:({el})=>mounted.get(el)?.update(),onVnodeBeforeUnmount:({el})=>mounted.get(el)?.dispose()}
 export function rail(className,label,children){
   const nav=className==='ny-pocket'
-  return h(nav?'nav':'div',{...lifecycle,key:'ny-rail-'+className,class:'ny-rail '+className,role:nav?undefined:'group','aria-label':label},children)
+  return h(nav?'nav':'div',{...lifecycle,key:'ny-rail-'+className,class:'ny-rail '+className,role:nav?undefined:'group','aria-label':label},[
+    h('span',{key:'thumb','data-glass-highlight':'','aria-hidden':'true'}),
+    ...children,
+    h('canvas',{key:'lens',class:'ny-lens','aria-hidden':'true',width:0,height:0})
+  ])
 }
 export function toggle(name,on,disabled,change){
-  return h('button',{...lifecycle,type:'button',class:'ny-toggle',role:'switch',disabled,'aria-label':name,'aria-checked':on,'aria-disabled':disabled,onClick:()=>change(!on)},[h('span',{class:'ny-stop'}),h('span',{class:'ny-stop'})])
+  return h('button',{...lifecycle,type:'button',class:'ny-toggle',role:'switch',disabled,'aria-label':name,'aria-checked':on,'aria-disabled':disabled,onClick:()=>change(!on)})
 }

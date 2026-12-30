@@ -114,7 +114,7 @@ export function queryLayout(root){
     !el.closest(omit+',.ui-jqgrid,table.right_table_head')&&/课程号|课程名|教学班名|教师姓名|课程代码|教师工号/.test(el.placeholder||el.title||''))
   for(const input of inputs){
     let line=input.parentElement
-    const actions=n=>[...n.querySelectorAll('button,a,input[type=button],input[type=submit],.btn,[role=button]')].filter(b=>/^(查询|搜索|检索|重置|重置条件|清空条件)$/.test(caption(b)))
+    const actions=n=>[...n.querySelectorAll('button,a,input[type=button],input[type=submit],input[type=reset],.btn,[role=button]')].filter(b=>/^(查询|搜索|检索|重置|重置条件|清空条件)$/.test(caption(b)))
     for(let k=0;k<6&&line&&line!==document.body;k++,line=line.parentElement){
       if(line.contains(root)&&line!==root||line.querySelector('[data-ny-filter-row]'))break
       const buttons=actions(line)

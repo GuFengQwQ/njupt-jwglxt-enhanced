@@ -9,6 +9,7 @@ import colors from './theme.css'
 import skin from './school.css'
 import pages from './pages.css'
 import {scan,menuRoots} from './menu.js'
+import {installNavigation,visitMenu} from './navigation.js'
 
 const read=(k,d)=>{try{return typeof GM_getValue==='function'?GM_getValue(k,d):d}catch{return d}}
 const save=(k,v)=>{try{if(typeof GM_setValue==='function')GM_setValue(k,v)}catch{}}
@@ -84,7 +85,8 @@ function start(){
           btn.type='button'
           btn.textContent=row.title
           btn.style.cssText='padding:10px 14px;border:none;border-radius:14px;color:var(--ny-blue);background:var(--ny-surface);cursor:pointer'
-          btn.addEventListener('click',()=>row.node.click())
+          btn.addEventListener('click',e=>visitMenu(row.node,e.ctrlKey||e.metaKey))
+          btn.addEventListener('auxclick',e=>{if(e.button===1)visitMenu(row.node,true)})
           nav.appendChild(btn)
         }
         root.replaceChildren(bar,nav)
@@ -166,17 +168,12 @@ function boot(){
   if(loginPage)installLoginEarly()
   if(!loginPage&&/login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(path))return
   installPreferences()
+  if(!loginPage)installNavigation()
   const mount=loginPage?styleLogin:start
   const waiting=document.readyState==='loading'||!document.body
   const release=waiting&&!loginPage?coverPage():null
   function ready(){
-    try{mount()}finally{
-      release?.()
-      // A workspace tab can appear as soon as it is styled, even if an
-      // unrelated image or other resource is still delaying window.load.
-      const frame=window.frameElement
-      if(frame?.classList.contains('work-frame'))frame.dispatchEvent(new Event('ny-ready'))
-    }
+    try{mount()}finally{release?.()}
   }
   if(waiting)document.addEventListener('DOMContentLoaded',ready,{once:true})
   else ready()
